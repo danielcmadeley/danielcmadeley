@@ -1,0 +1,71 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing');
+  return posts
+    .filter((post) => post.data.status === 'published')
+    .map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+interface Props { post: CollectionEntry<'writing'> }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const readingMinutes = Math.max(
+  1,
+  Math.round((post.body ?? '').split(/\s+/).filter(Boolean).length / 220),
+);
+const canonicalPath = `/writing/${post.id}/`;
+const blogLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.summary,
+  datePublished: post.data.date.toISOString(),
+  author: {
+    '@type': 'Person',
+    name: 'Daniel Madeley',
+    url: 'https://danielcmadeley.com/',
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `https://danielcmadeley.com${canonicalPath}`,
+  },
+  image: 'https://danielcmadeley.com/village/poster.webp',
+  keywords: post.data.tags.join(', '),
+};
+---
+<Layout
+  title={post.data.title}
+  section="writing"
+  description={post.data.summary}
+  ogType="article"
+  publishedTime={post.data.date.toISOString()}
+  image="/village/poster.webp"
+  jsonLd={blogLd}
+>
+  <article class="article-shell">
+    <header class="article-head wrap">
+      <a class="back-link" href="/writing/">← Writing</a>
+      <p class="eyebrow article-meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes} min read</span>
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="page-lede">{post.data.summary}</p>
+      <div class="tags">{post.data.tags.map((tag) => <span>{tag}</span>)}</div>
+    </header>
+    <div class="prose wrap">
+      <Content />
+    </div>
+    <footer class="article-end wrap">
+      <a href="/writing/">← All writing</a>
+      <a href="/contact/">Work with me →</a>
+    </footer>
+  </article>
+</Layout>

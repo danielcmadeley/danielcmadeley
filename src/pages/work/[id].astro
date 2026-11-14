@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('work')).map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+interface Props { project: CollectionEntry<'work'> }
+const { project } = Astro.props;
+const { Content } = await render(project);
+const isDraft = project.data.status !== 'approved';
+---
+<Layout
+  title={project.data.title}
+  section="work"
+  description={project.data.summary}
+  noindex={isDraft}
+>
+  <article class="article-shell">
+    <header class="article-head wrap">
+      <a class="back-link" href="/work/">← Work</a>
+      <p class="eyebrow">{project.data.category}</p>
+      <h1>{project.data.title}</h1>
+      <p class="page-lede">{project.data.summary}</p>
+      <div class="tags">{project.data.tags.map((tag) => <span>{tag}</span>)}</div>
+      <aside class="draft-notice">
+        <strong>Draft case study · Not approved for publication</strong>
+        Working outline from the site brief. Details, personal contributions, imagery, and outcomes need review before release.
+      </aside>
+    </header>
+    <figure class="article-art wrap">
+      <ProjectArt kind={project.data.visual} />
+      <figcaption>Concept illustration for this portfolio — not a project diagram.</figcaption>
+    </figure>
+    <div class="prose wrap"><Content /></div>
+    <footer class="article-end wrap">
+      <a href="/work/">← All work</a>
+      <a href="/contact/">Work with me →</a>
+    </footer>
+  </article>
+</Layout>

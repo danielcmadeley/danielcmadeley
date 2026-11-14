@@ -1,0 +1,11 @@
+---
+interface Props { kind: 'network' | 'frame' | 'grid' }
+const { kind } = Astro.props;
+---
+<svg class={`project-art art-${kind}`} viewBox="0 0 320 180" fill="none" aria-hidden="true">
+  <defs><pattern id={`dots-${kind}`} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".18" /></pattern></defs>
+  <rect width="320" height="180" fill={`url(#dots-${kind})`} />
+  {kind === 'network' && <g stroke="currentColor"><path d="m64 93 60-49 73 15 58 41-61 43-70-19-60-31 133-34-73 65 131-24M124 44v80l70 19 3-84" opacity=".5" />{[[64,93],[124,44],[197,59],[255,100],[194,143],[124,124]].map(([cx,cy],i)=><><circle cx={cx} cy={cy} r={i === 2 ? 12 : 8} fill="var(--art-bg)" /><circle cx={cx} cy={cy} r="3" fill="currentColor" /></>)}</g>}
+  {kind === 'frame' && <g stroke="currentColor" stroke-width="1.5"><path d="M70 133V79l70-40 69 40v54M111 154V99l70-41 69 41v55M70 79l41 20m29-60 41 19m28 21 41 20M70 133l41 21m98-21 41 21M70 79l41 75m98-75 41 75" /><path d="M48 142 156 177 274 112M59 143v-7m193 7v-7" opacity=".35"/><path d="M140 39v94m-70 0h139" stroke-dasharray="4 5" opacity=".4" /></g>}
+  {kind === 'grid' && <g stroke="currentColor"><path d="m63 66 134-32 66 65-134 40zM63 86l66 74 134-40M63 106l66 74 134-40M96 58l66 73m2-89 66 73M85 91l134-32m-112 55 134-32" opacity=".6"/><path d="m169 87 20-5v22l-20 5z" fill="currentColor"/><circle cx="94" cy="128" r="4" fill="currentColor" /></g>}
+</svg>

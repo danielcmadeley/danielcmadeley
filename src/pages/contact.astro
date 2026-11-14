@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const email = 'daniel@madeleydesignstudio.com';
+const [emailUser, emailDomain] = email.split('@');
+const subject = encodeURIComponent('Work with Daniel Madeley');
+const body = encodeURIComponent(
+  'Hi Daniel,\n\nI would like to talk about:\n\n',
+);
+const mailto = `mailto:${email}?subject=${subject}&body=${body}`;
+
+const offers = [
+  'Engineering problems that need software or automation',
+  'Structural and geospatial tools for construction workflows',
+  'Questions about the workshop projects or a possible collaboration',
+] as const;
+---
+<Layout
+  title="Contact"
+  section="contact"
+  description="Work with Daniel Madeley on engineering, automation, and useful software for construction."
+>
+  <div class="page wrap">
+    <header class="page-head">
+      <p class="eyebrow">The post office</p>
+      <h1>Contact</h1>
+      <p class="page-lede">
+        If you have a problem worth solving — or a question about the work — write in. Email is the fastest way to start a proper conversation.
+      </p>
+    </header>
+
+    <div class="work-with">
+      <section class="work-with-mail" aria-labelledby="mail-title">
+        <h2 id="mail-title" class="section-title">Email</h2>
+        <a class="email-link" href={mailto}>{emailUser}<wbr />@{emailDomain}</a>
+        <p class="actions">
+          <a class="button" href={mailto}>Open in mail app <span aria-hidden="true">→</span></a>
+        </p>
+        <p class="fine-print">Replies usually within a few weekdays. Mention the village if you found this place through the map.</p>
+        <p class="fine-print">Preview address from the project brief. Public contact details will be confirmed before launch.</p>
+      </section>
+
+      <section class="work-with-offer" aria-labelledby="offer-title">
+        <h2 id="offer-title" class="section-title">Good fits</h2>
+        <ul class="rows">
+          {offers.map((item) => <li class="row-plain">{item}</li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+</Layout>

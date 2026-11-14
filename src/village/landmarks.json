@@ -1,0 +1,128 @@
+[
+ {
+  "id": "derby",
+  "city": "Derby",
+  "name": "Derby Cathedral",
+  "x": 416,
+  "y": 48,
+  "story": "I was born in Derby and went to primary school, secondary school and college here. Nottingham was also part of those years.",
+  "area": "derby",
+  "description": "Cathedral Quarter · brick terraces · riverside mills",
+  "map": [
+   36,
+   26.6
+  ]
+ },
+ {
+  "id": "nottingham",
+  "city": "Nottingham",
+  "name": "Council House",
+  "x": 416,
+  "y": 32,
+  "story": "Nottingham was also part of my school and college years, alongside Derby.",
+  "area": "nottingham",
+  "description": "Old Market Square · lace warehouses · old town lanes",
+  "map": [
+   60.7,
+   28.6
+  ]
+ },
+ {
+  "id": "leeds",
+  "city": "Leeds",
+  "name": "Leeds Town Hall",
+  "x": 432,
+  "y": 32,
+  "story": "I went to university in Leeds.",
+  "area": "leeds",
+  "description": "University quarter · civic square · canal wharves",
+  "map": [
+   48,
+   2.6
+  ]
+ },
+ {
+  "id": "cardiff",
+  "city": "Cardiff",
+  "name": "Cardiff Castle",
+  "x": 416,
+  "y": 48,
+  "story": "My first job brought me to Cardiff. It is also where I met my wife.",
+  "area": "cardiff",
+  "description": "Castle park · civic gardens · colourful terraces",
+  "map": [
+   11.3,
+   77.6
+  ]
+ },
+ {
+  "id": "reading",
+  "city": "Reading",
+  "name": "Reading Abbey",
+  "x": 720,
+  "y": 32,
+  "story": "I lived in Reading after moving jobs to work in London.",
+  "area": "reading",
+  "description": "Abbey gardens · railway quarter · riverside shops",
+  "map": [
+   62.7,
+   78.6
+  ]
+ },
+ {
+  "id": "london",
+  "city": "London",
+  "name": "Elizabeth Tower",
+  "x": 416,
+  "y": 32,
+  "story": "I worked in London while living in Reading.",
+  "area": "london",
+  "description": "Westminster · Thames embankment · city skyline",
+  "map": [
+   88,
+   75.5
+  ]
+ },
+ {
+  "id": "oxford",
+  "city": "Oxford",
+  "name": "Radcliffe Camera",
+  "x": 432,
+  "y": 80,
+  "story": "A new job brought me to Oxford, while I made my home in the Cotswolds.",
+  "area": "oxford",
+  "description": "College lanes · Radcliffe Square · riverside meadows",
+  "map": [
+   59.3,
+   54.7
+  ]
+ },
+ {
+  "id": "cotswolds",
+  "city": "Cotswolds",
+  "name": "Cotswolds village",
+  "x": 48,
+  "y": 416,
+  "story": "I moved to the Cotswolds when I changed jobs to work in Oxford. The honey-coloured cottages here represent home.",
+  "area": "cotswolds",
+  "description": "Stone cottages · village green · church · orchard",
+  "map": [
+   34,
+   51.6
+  ]
+ },
+ {
+  "id": "peak-district",
+  "city": "Peak District",
+  "name": "Mam Tor",
+  "x": 112,
+  "y": 16,
+  "story": "I spent lots of time in the Peak District. A place I kept coming back to.",
+  "area": "peak-district",
+  "description": "Mam Tor · gritstone edges · stepping stones · stone hamlet",
+  "map": [
+   12.7,
+   20.3
+  ]
+ }
+]

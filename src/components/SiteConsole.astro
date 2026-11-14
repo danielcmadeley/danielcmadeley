@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('writing'))
+  .filter((post) => post.data.status === 'published')
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((post) => ({
+    title: post.data.title,
+    href: `/writing/${post.id}/`,
+    summary: post.data.summary,
+    date: post.data.date.toISOString(),
+    tags: post.data.tags,
+  }));
+
+const projects = (await getCollection('work'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((project) => ({
+    title: project.data.title,
+    href: `/work/${project.id}/`,
+    summary: project.data.summary,
+    category: project.data.category,
+  }));
+
+const catalog = { posts, projects };
+---
+<div class="console-layer" id="site-console" hidden>
+  <div
+    class="console-window"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="console-title"
+  >
+    <div class="console-bar" data-console-drag>
+      <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="console-title">Console</span>
+      <button type="button" class="console-close" data-console-close aria-label="Close console">×</button>
+    </div>
+    <div class="console-screen" id="console-log"></div>
+    <form class="console-form" id="console-form">
+      <label class="visually-hidden" for="console-input">Command</label>
+      <span aria-hidden="true">$</span>
+      <input id="console-input" name="command" autocomplete="off" spellcheck="false" autocapitalize="off" />
+    </form>
+  </div>
+</div>
+<script type="application/json" id="site-catalog" set:html={JSON.stringify(catalog).replace(/</g, '\\u003c')} />
+<script>
+  import { mountSiteChrome } from '../scripts/site-chrome';
+  mountSiteChrome();
+</script>

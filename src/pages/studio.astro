@@ -1,0 +1,156 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { studioHost, studioUrl } from '../lib/studio';
+
+const posts = (await getCollection('writing'))
+  .filter((post) => post.data.status === 'published')
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const latest = posts[0];
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+const email = 'daniel@madeleydesignstudio.com';
+---
+<Layout
+  title="Studio"
+  section="home"
+  description="Studio notes from Daniel Madeley — writing, workshop drafts, and a way back to the village."
+>
+  <div class="studio-home page wrap">
+    <header class="page-head">
+      <p class="eyebrow">Studio notes</p>
+      <h1>Welcome to the studio.</h1>
+      <p class="page-lede">
+        Madeley Design Studio builds software, sites, and tools for the AEC industry. The practice lives at {studioHost}. These pages are the notes.
+      </p>
+    </header>
+
+    <div class="cards home-spotlights">
+      <a class="card" href={studioUrl}>
+        <span class="card-media studio-mark-panel" aria-hidden="true"><span>MDS</span></span>
+        <span class="card-body">
+          <span class="eyebrow">The studio</span>
+          <span class="card-title">Software for how a team actually works.</span>
+          <span class="card-text">AEC systems, marketing sites, and custom tools.</span>
+          <span class="card-link">{studioHost} <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+      {latest && (
+        <a class="card" href={`/writing/${latest.id}/`}>
+          <img
+            class="card-media"
+            src={latest.id === 'building-this-site' ? '/writing/building-this-site/village-day.webp' : '/village/poster.webp'}
+            alt=""
+            width="720"
+            height="450"
+          />
+          <span class="card-body">
+            <span class="eyebrow">Latest note · {formatDate(latest.data.date)}</span>
+            <span class="card-title">{latest.data.title}</span>
+            <span class="card-text">{latest.data.summary}</span>
+          </span>
+        </a>
+      )}
+      <a class="card" href="/">
+        <img class="card-media" src="/village/poster.webp" alt="" width="1024" height="576" />
+        <span class="card-body">
+          <span class="eyebrow">Village</span>
+          <span class="card-title">Walk the places I have lived.</span>
+          <span class="card-text">The homepage: enter a building, or skip straight to the page.</span>
+        </span>
+      </a>
+    </div>
+
+    <section aria-labelledby="featured-title" data-home-index>
+      <div class="section-head">
+        <h2 id="featured-title" class="section-title">Featured <span class="count">{posts.length + projects.length}</span></h2>
+        <div class="chips" role="group" aria-label="Filter featured">
+          <button type="button" data-home-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-home-filter="note" aria-pressed="false">Notes</button>
+          <button type="button" data-home-filter="work" aria-pressed="false">Workshop</button>
+        </div>
+      </div>
+      <ul class="rows date-index">
+        {posts.map((post) => (
+          <li data-kind="note">
+            <a class="row" href={`/writing/${post.id}/`}>
+              <time class="row-meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span class="row-title">{post.data.title}</span>
+              <span class="row-end" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+        {projects.map((project) => (
+          <li data-kind="work">
+            <a class="row" href={`/work/${project.id}/`}>
+              <span class="row-meta">Draft</span>
+              <span class="row-title">{project.data.title}</span>
+              <span class="row-text">{project.data.summary}</span>
+              <span class="row-end" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="empty-note" data-home-empty hidden>Nothing in this shelf yet.</p>
+    </section>
+
+    <section aria-labelledby="places-title">
+      <h2 id="places-title" class="section-title">Places</h2>
+      <div class="places-grid">
+        <article>
+          <h3>Workshop</h3>
+          <p>Draft case studies. Names stay labelled until they are approved.</p>
+          <ul>
+            {projects.map((project) => (
+              <li><a href={`/work/${project.id}/`}>{project.data.title}</a></li>
+            ))}
+          </ul>
+          <a class="more-link" href="/work/">All work <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Library</h3>
+          <p>Notes on how the work is built, including the limits.</p>
+          <ul>
+            {posts.map((post) => (
+              <li><a href={`/writing/${post.id}/`}>{post.data.title}</a></li>
+            ))}
+          </ul>
+          <a class="more-link" href="/writing/">All writing <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Post office</h3>
+          <p>A conversation starts with a message, not a form.</p>
+          <ul>
+            <li><a href={`mailto:${email}`}>Email</a></li>
+            <li><a href="/rss.xml">RSS</a></li>
+          </ul>
+          <a class="more-link" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+  </div>
+</Layout>
+<script>
+  const root = document.querySelector("[data-home-index]");
+  if (root) {
+    const buttons = [...root.querySelectorAll("[data-home-filter]")];
+    const rows = [...root.querySelectorAll("[data-kind]")];
+    const empty = root.querySelector("[data-home-empty]");
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const filter = button.getAttribute("data-home-filter") || "all";
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        let shown = 0;
+        for (const row of rows) {
+          const match = filter === "all" || row.getAttribute("data-kind") === filter;
+          row.toggleAttribute("hidden", !match);
+          if (match) shown += 1;
+        }
+        empty?.toggleAttribute("hidden", shown !== 0);
+      });
+    }
+  }
+</script>

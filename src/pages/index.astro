@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import VillageOverlay from '../components/VillageOverlay.astro';
+import { destinations } from '../lib/destinations';
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Daniel Madeley',
+  url: 'https://danielcmadeley.com/',
+  jobTitle: 'Computational engineer',
+  description:
+    'Computational engineer building software, automation, and geospatial tools for the construction industry.',
+  email: 'mailto:daniel@madeleydesignstudio.com',
+  knowsAbout: [
+    'Engineering automation',
+    'Structural engineering software',
+    'Geospatial tools',
+    'Construction technology',
+  ],
+};
+---
+<Layout
+  village
+  description="Daniel Madeley — computational engineer. Explore the places I have lived, with landmarks, work, writing, and contact."
+  jsonLd={personLd}
+>
+  <VillageOverlay slot="overlay" />
+  <div class="village-fallback wrap">
+    <header class="page-head">
+      <p class="eyebrow">Daniel Madeley</p>
+      <h1>The places<br /><em>that made me.</em></h1>
+      <p>Walk into the Workshop for work, the Library for writing, or the Post office to get in touch.</p>
+    </header>
+    <noscript>
+      <p class="village-noscript">JavaScript is needed for the village. Open a place below instead.</p>
+    </noscript>
+    <nav class="destination-links" aria-label="Village destinations">
+      {destinations.map((destination, i) => (
+        <a href={destination.href}>
+          <span class="destination-number">0{i + 1}</span>
+          <span>{destination.label}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</Layout>
+<script>
+  import { setupVillage } from '../village/bootstrap';
+  setupVillage();
+</script>

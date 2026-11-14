@@ -1,0 +1,168 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { assertReleaseReady } from "./release-gate.mjs";
+
+const files = readdirSync("dist", { recursive: true }).filter((p) =>
+  p.endsWith(".html"),
+);
+const read = (file) => readFileSync(join("dist", file), "utf8");
+
+test("all ten pages have initial HTML content and unique metadata", () => {
+  assert.equal(files.length, 10);
+  const titles = new Set();
+  for (const file of files) {
+    const html = read(file);
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, file);
+    assert.match(html, /name="description" content="[^"]+"/, file);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(title, file);
+    assert.ok(!titles.has(title), `Duplicate title: ${title}`);
+    titles.add(title);
+  }
+});
+
+test("content pages offer studio navigation, shortcuts, and the village", () => {
+  for (const file of [
+    "studio/index.html",
+    "work/index.html",
+    "writing/index.html",
+    "contact/index.html",
+    "work/ai-structures/index.html",
+    "404.html",
+  ]) {
+    const html = read(file);
+    assert.match(html, /href="\/studio\/"/, file);
+    assert.match(html, /aria-keyshortcuts="V"[^>]*href="\/"|href="\/"[^>]*aria-keyshortcuts="V"/, file);
+    assert.match(html, /aria-keyshortcuts="W"/, file);
+    assert.match(html, /aria-keyshortcuts="R"/, file);
+    assert.match(html, /aria-keyshortcuts="C"/, file);
+    assert.match(html, /data-console-open/, file);
+    assert.match(html, /id="site-console"/, file);
+    assert.match(html, /content-nav/, file);
+    assert.match(html, /aria-label="Site"/, file);
+  }
+  assert.match(read("404.html"), /Back to village/);
+  assert.doesNotMatch(read("index.html"), /content-nav/);
+});
+
+test("workshop, library and post office pages carry their place framing", () => {
+  assert.match(read("work/index.html"), /Work/);
+  assert.match(read("work/index.html"), /project-list|work-index/);
+  assert.match(read("writing/index.html"), /blog-shell/);
+  assert.match(read("writing/index.html"), /blog-side/);
+  assert.match(read("writing/index.html"), /blog-rows/);
+  assert.match(read("writing/index.html"), /All posts/);
+  assert.match(read("writing/index.html"), /Building this Cotswolds portfolio/);
+  assert.match(read("contact/index.html"), /Contact|Work with me/);
+  assert.match(read("contact/index.html"), /mailto:daniel@madeleydesignstudio\.com/);
+  assert.match(read("contact/index.html"), /work-with/);
+});
+
+test("the first library article is published and linked from the writing index", () => {
+  const article = read("writing/building-this-site/index.html");
+  assert.match(article, /Building this Cotswolds portfolio/);
+  assert.match(article, /game-first/);
+  assert.match(article, /Astro/);
+  assert.match(article, /Phaser/);
+  assert.match(article, /article-shell/);
+  assert.match(article, /village-day\.webp/);
+  assert.match(article, /village-dusk\.webp/);
+  assert.match(article, /workshop\.webp/);
+  assert.match(article, /library\.webp/);
+  assert.match(article, /min read/);
+  assert.match(read("writing/index.html"), /href="\/writing\/building-this-site\/"/);
+});
+
+test("every local HTML link and fragment resolves in the build", () => {
+  for (const file of files) {
+    const html = read(file);
+    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+      if (href.startsWith("#")) {
+        assert.ok(html.includes(`id="${href.slice(1)}"`), `${file}: ${href}`);
+      } else if (href.startsWith("/")) {
+        const [path, fragment] = href.split("#");
+        const target = path.endsWith("/")
+          ? `${path.slice(1)}index.html`
+          : path.slice(1);
+        assert.ok(existsSync(join("dist", target)), `${file}: ${href}`);
+        if (fragment)
+          assert.ok(read(target).includes(`id="${fragment}"`), href);
+      }
+    }
+  }
+});
+
+test("draft pages and default build consistently prevent indexing", () => {
+  for (const file of files)
+    assert.match(read(file), /name="robots" content="noindex, nofollow"/, file);
+  for (const file of files.filter((f) => /^work\/.+\/index.html$/.test(f))) {
+    assert.match(read(file), /Not approved for publication/, file);
+  }
+  assert.match(readFileSync("dist/robots.txt", "utf8"), /Disallow: \//);
+  assert.match(
+    readFileSync("dist/_headers", "utf8"),
+    /X-Robots-Tag: noindex, nofollow/,
+  );
+  assert.throws(assertReleaseReady, /Release blocked/);
+});
+
+test("homepage is the village, and the studio welcome lives with the content pages", () => {
+  const html = read("index.html");
+  for (const href of ["/work/", "/writing/", "/contact/"]) {
+    assert.ok(html.includes(`href="${href}"`), href);
+  }
+  assert.match(html, /<noscript>/);
+  assert.match(html, /id="village-overlay"[^>]*role="dialog"/);
+  assert.match(html, /src="\/village\/early-boot\.js"/);
+  assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:game\.|phaser)/i);
+  assert.match(html, /class="village-minimap" aria-label="Map of the places from my life"/);
+  assert.equal((html.match(/data-visit="/g) ?? []).length, 9, "a travel button for every place");
+  assert.equal((html.match(/data-slot="/g) ?? []).length, 9, "a hotbar slot for every souvenir");
+  assert.match(html, /class="village-portrait"/);
+  for (const city of ["Derby", "Nottingham", "Leeds", "Cardiff", "Reading", "London", "Oxford", "Cotswolds", "Peak District"]) assert.ok(html.includes(city), city);
+  assert.doesNotMatch(html, /Welcome to/);
+  assert.doesNotMatch(html, /Engineering ideas/);
+  assert.doesNotMatch(html, /aria-label="Main navigation"/);
+  assert.doesNotMatch(html, /href="\/about\/"/);
+  assert.doesNotMatch(html, /href="\/studio\/"/);
+
+  const studio = read("studio/index.html");
+  assert.match(studio, /Welcome to/);
+  assert.match(studio, /the studio/);
+  assert.match(studio, /https:\/\/madeleydesignstudio\.com\//);
+  assert.match(read("writing/index.html"), /href="https:\/\/madeleydesignstudio\.com\/"/);
+  assert.match(studio, /home-spotlights|desk-window/);
+  assert.match(studio, /Featured/);
+  assert.doesNotMatch(studio, /id="village-overlay"/);
+});
+
+test("default review build ships security headers", () => {
+  const headers = readFileSync("dist/_headers", "utf8");
+  for (const needle of [
+    "Strict-Transport-Security:",
+    "Content-Security-Policy:",
+    "X-Frame-Options: DENY",
+    "Permissions-Policy:",
+    "Cross-Origin-Opener-Policy: same-origin",
+    "Cross-Origin-Resource-Policy: same-origin",
+    "X-Robots-Tag: noindex, nofollow",
+    "/_astro/*",
+    "font-src 'self'",
+  ]) {
+    assert.match(headers, new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  assert.doesNotMatch(headers, /fonts\.googleapis|fonts\.gstatic/);
+  assert.match(read("index.html"), /href="\/fonts\/fonts\.css"/);
+});
+
+
+test("the game starts behind an accessible loading screen, never a daylight map image", () => {
+  const html = read("index.html");
+  assert.match(html, /id="village-overlay"[^>]*aria-busy="true"/);
+  assert.match(html, /class="village-loading"[^>]*role="status"/);
+  assert.match(html, /Opening the world/);
+  assert.equal((html.match(/data-village-controls inert/g) ?? []).length, 3);
+  assert.doesNotMatch(html, /<img[^>]*poster|<source[^>]*poster|<link[^>]*imagesrcset=[^>]*poster/);
+});

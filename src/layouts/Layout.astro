@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import '../styles/content.css';
+import ContentNav from '../components/ContentNav.astro';
+import SiteConsole from '../components/SiteConsole.astro';
+import SearchMenu from '../components/SearchMenu.astro';
+import { studioUrl } from '../lib/studio';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Full-screen village homepage. */
+  village?: boolean;
+  /** Active content section for the site nav. */
+  section?: 'home' | 'work' | 'writing' | 'contact';
+  /** Force noindex even on the production site (drafts, 404). */
+  noindex?: boolean;
+  /** Open Graph type */
+  ogType?: 'website' | 'article';
+  /** Absolute or site-relative image for social cards */
+  image?: string;
+  /** ISO date for articles */
+  publishedTime?: string;
+  /** JSON-LD objects to embed */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  village = false,
+  section,
+  description = 'Daniel Madeley — computational engineer building software, automation, and geospatial tools for the construction industry.',
+  noindex = false,
+  ogType = 'website',
+  image = '/village/poster.webp',
+  publishedTime,
+  jsonLd,
+} = Astro.props;
+
+const siteReady = Boolean(Astro.site);
+const indexable = siteReady && !noindex;
+const pageTitle = title
+  ? `${title} — Daniel Madeley`
+  : 'Daniel Madeley — Computational engineer';
+const canonical = siteReady
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : undefined;
+const ogImage = siteReady
+  ? new URL(image, Astro.site).toString()
+  : image;
+const jsonLdBlocks = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="theme-color" content="#eef1e6" />
+    <meta name="author" content="Daniel Madeley" />
+    <title>{pageTitle}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    {siteReady && <link rel="alternate" type="application/rss+xml" title="Daniel Madeley — Library" href={new URL('/rss.xml', Astro.site).toString()} />}
+
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {siteReady && <meta property="og:site_name" content="Daniel Madeley" />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fonts.css" as="style" />
+    <link id="font-css" rel="stylesheet" href="/fonts/fonts.css" media="print" />
+    <script is:inline src="/fonts/activate.js" defer></script>
+    <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
+    {village && <script is:inline src="/village/early-boot.js" defer></script>}
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block).replace(/</g, '\\u003c')} />
+    ))}
+  </head>
+  <body class:list={[{ 'content-body': !village }]}>
+    <slot name="overlay" />
+    <SearchMenu />
+    {village ? (
+      <a class="skip-link" href="#main">Skip to destinations</a>
+    ) : (
+      <>
+        <a class="skip-link" href="#main">Skip to content</a>
+        <ContentNav section={section} />
+        <SiteConsole />
+      </>
+    )}
+    <main id="main" tabindex="-1"><slot /></main>
+    {!village && (
+      <footer class="content-footer wrap">
+        <div class="content-footer-row">
+          <p>Daniel Madeley · computational engineer</p>
+          <nav aria-label="Footer">
+            <a href={studioUrl}>Studio</a>
+            <a href="/">Village</a>
+            <a href="/work/">Work</a>
+            <a href="/writing/">Writing</a>
+            <a href="/contact/">Contact</a>
+            <a href="/rss.xml">RSS</a>
+          </nav>
+        </div>
+      </footer>
+    )}
+  </body>
+</html>

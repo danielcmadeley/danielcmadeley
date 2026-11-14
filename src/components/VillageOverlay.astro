@@ -1,0 +1,76 @@
+---
+import landmarks from '../village/landmarks.json';
+import { destinations } from '../lib/destinations';
+import { souvenirs } from '../village/souvenirs';
+---
+<div class="village-overlay" id="village-overlay" aria-busy="true" role="dialog" aria-modal="true" tabindex="-1" aria-label="The places in Daniel Madeley’s life. Enter buildings to open Work, Writing, or Contact.">
+  <div class="village-loading" role="status" aria-live="polite">
+    <div class="village-loading-card">
+      <p class="village-loading-byline">Daniel Madeley</p>
+      <div class="village-loading-scene" aria-hidden="true">
+        <svg viewBox="0 0 112 48" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- A tiny patch of the world, drawn on the same pixel grid as the game. -->
+          <path d="M8 31H104V43H96V46H16V43H8Z" fill="#344d3b" />
+          <path d="M8 31H104V38H8Z" fill="#779065" />
+          <path d="M8 31H104V33H8Z" fill="#a0b081" />
+          <path d="M45 31H67V35H73V38H39V35H45Z" fill="#b9ad88" />
+          <path d="M47 32H55V33H47ZM59 35H68V36H59ZM43 37H51V38H43Z" fill="#ded0a5" />
+          <path d="M23 19H27V32H23Z" fill="#8c8260" />
+          <path d="M17 5H32V9H37V23H32V27H17V23H12V9H17Z" fill="#486747" />
+          <path d="M18 5H31V8H35V15H14V9H18Z" fill="#78935c" />
+          <path d="M18 8H26V10H18ZM15 12H20V14H15Z" fill="#a0b081" />
+          <path d="M86 14H88V33H86Z" fill="#a3926f" />
+          <path d="M82 5H92V8H94V17H80V8H82Z" fill="#465b4b" />
+          <path d="M83 8H91V15H83Z" fill="#e8c780" />
+          <path d="M85 9H89V13H85Z" fill="#fff0bf" />
+          <path d="M83 18H91V20H83Z" fill="#a3926f" />
+          <path d="M15 35H18V37H15ZM32 33H35V35H32ZM76 34H79V36H76ZM96 33H99V35H96Z" fill="#496a47" />
+          <path d="M35 29H37V31H35ZM75 28H77V30H75Z" fill="#c5ac78" />
+          <path d="M45 5H47V7H45ZM68 12H70V14H68ZM100 21H102V23H100Z" fill="#a0b081" opacity=".6" />
+        </svg>
+        <span class="village-loading-engineer"></span>
+      </div>
+      <p class="village-loading-title">A world of places</p>
+      <p class="village-loading-message">Opening the world…</p>
+      <div class="village-loading-track" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+  <div id="village-canvas" aria-hidden="true"></div>
+  <div class="village-hud" data-village-controls inert>
+    <nav class="village-minimap" aria-label="Map of the places from my life">
+      <canvas id="village-minimap" width="300" height="192" aria-hidden="true"></canvas>
+      {landmarks.map(place => (
+        <button type="button" data-visit={place.id} style={`left:${place.map[0]}%;top:${place.map[1]}%`}>
+          {place.city}<span class="sr-only">: {place.description}. {place.story}</span>
+        </button>
+      ))}
+    </nav>
+    <p class="village-clock" aria-hidden="true"><span class="village-clock-icon"></span><time id="village-clock"></time></p>
+  </div>
+  <details class="village-area-info" data-village-controls inert>
+    <summary id="village-area-name">Cotswolds</summary>
+    <p id="village-area-story">{landmarks.find(place => place.id === 'cotswolds')?.story}</p>
+    <p class="village-explore-hint">Walk with arrow keys or WASD, or tap the ground. Choose a place on the map to travel there.</p>
+  </details>
+  <div class="village-hud village-hud-bottom" data-village-controls inert>
+    <p class="sr-only" id="village-status" role="status">Opening the village…</p>
+    <section class="village-hotbar" aria-label="Your engineer and souvenirs">
+      <div class="village-portrait" role="img" aria-label="Your engineer, in a hard hat"></div>
+      <div class="village-hotbar-body">
+        <p class="village-souvenir-card" id="village-souvenir-card" aria-live="polite" hidden></p>
+        <ol class="village-slots">
+          {souvenirs.map((souvenir, i) => (
+            <li>
+              <button type="button" data-slot={souvenir.id} aria-pressed="false" aria-label={`Slot ${i + 1}: not found yet`}>
+                <span class="village-slot-key" aria-hidden="true">{i + 1}</span>
+                <span class="village-slot-icon" aria-hidden="true" style={`--frame:${i}`}></span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p class="village-souvenir-count"><span id="village-souvenir-count">0</span> / {souvenirs.length} souvenirs</p>
+      </div>
+    </section>
+    <nav class="village-hud-links" aria-label="Village destinations"><button type="button" class="search-launch" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">Search <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd></button>{destinations.map(destination => <a href={destination.href}>{destination.label}</a>)}</nav>
+  </div>
+</div>
