@@ -6,10 +6,7 @@ const posts = (await getCollection('writing'))
   .filter((post) => post.data.status === 'published')
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const featured = posts[0];
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
-const pageSize = 12;
-const pageCount = Math.max(1, Math.ceil(posts.length / pageSize));
 
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -19,14 +16,14 @@ const formatDate = (date: Date) =>
   section="writing"
   description="Daniel Madeley's notes on engineering automation, software, and computational ideas."
 >
-  <div class="blog-shell page wrap" data-blog>
-    <header class="page-head">
+  <div class="blog-shell editorial wrap" data-blog>
+    <header class="editorial-head">
       <p class="eyebrow">The library</p>
       <h1>Writing</h1>
       <p class="page-lede">Notes on how the work is built, including the limits.</p>
     </header>
 
-    <div class="chips blog-side" role="group" aria-label="Filter by topic">
+    <div class="blog-side editorial-filters" role="group" aria-label="Filter by topic">
       <button type="button" data-filter="all" aria-pressed="true">All posts <span>{posts.length}</span></button>
       {tags.map((tag) => (
         <button type="button" data-filter={tag} aria-pressed="false">
@@ -35,45 +32,22 @@ const formatDate = (date: Date) =>
       ))}
     </div>
 
-    {featured && (
-      <a class="card card-wide" href={`/writing/${featured.id}/`} data-feature-tags={featured.data.tags.join('|')}>
-        <img
-          class="card-media"
-          src={featured.id === 'building-this-site' ? '/writing/building-this-site/village-map.webp' : '/village/poster.webp'}
-          alt=""
-          width="640"
-          height="640"
-        />
-        <span class="card-body">
-          <span class="eyebrow">Featured · {formatDate(featured.data.date)}</span>
-          <span class="card-title">{featured.data.title}</span>
-          <span class="card-text">{featured.data.summary}</span>
-          <span class="card-link">Read note <span aria-hidden="true">→</span></span>
-        </span>
-      </a>
-    )}
-
-    <h2 class="section-title">All notes <span class="count">{posts.length}</span></h2>
-    <ul class="rows blog-rows">
+    <h2 class="section-title">Notes <span class="count">{posts.length}</span></h2>
+    <ul class="rows blog-rows" role="list">
       {posts.map((post) => (
         <li data-tags={post.data.tags.join('|')}>
-          <a class="row" href={`/writing/${post.id}/`}>
+          <a class="editorial-entry" href={`/writing/${post.id}/`}>
             <time class="row-meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-            <span class="row-title">{post.data.title}</span>
-            <span class="row-end" aria-hidden="true">→</span>
+            <span class="editorial-entry-copy">
+              <span class="editorial-entry-title">{post.data.title}</span>
+              <span class="editorial-entry-summary">{post.data.summary}</span>
+            </span>
+            <span class="editorial-entry-arrow" aria-hidden="true">→</span>
           </a>
         </li>
       ))}
     </ul>
-    <p class="empty-note" data-blog-empty hidden>Nothing filed under that topic yet.</p>
-
-    {pageCount > 1 && (
-      <nav class="pager" aria-label="Pages">
-        {Array.from({ length: pageCount }, (_, index) => (
-          <span aria-current={index === 0 ? 'page' : undefined}>{index + 1}</span>
-        ))}
-      </nav>
-    )}
+    <p class="empty-note" data-blog-empty hidden={posts.length > 0}>Nothing filed under that topic yet.</p>
   </div>
 </Layout>
 <script>
@@ -81,7 +55,6 @@ const formatDate = (date: Date) =>
   if (root) {
     const buttons = [...root.querySelectorAll("[data-filter]")];
     const rows = [...root.querySelectorAll("[data-tags]")];
-    const feature = root.querySelector("[data-feature-tags]");
     const empty = root.querySelector("[data-blog-empty]");
     for (const button of buttons) {
       button.addEventListener("click", () => {
@@ -93,10 +66,6 @@ const formatDate = (date: Date) =>
           const match = filter === "all" || tags.includes(filter);
           row.toggleAttribute("hidden", !match);
           if (match) shown += 1;
-        }
-        if (feature instanceof HTMLElement) {
-          const tags = (feature.getAttribute("data-feature-tags") || "").split("|").filter(Boolean);
-          feature.toggleAttribute("hidden", filter !== "all" && !tags.includes(filter));
         }
         empty?.toggleAttribute("hidden", shown !== 0);
       });

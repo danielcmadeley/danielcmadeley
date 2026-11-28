@@ -22,24 +22,31 @@ const isDraft = project.data.status !== 'approved';
   description={project.data.summary}
   noindex={isDraft}
 >
-  <article class="article-shell">
-    <header class="article-head wrap">
+  <article class="article-shell editorial wrap">
+    <header class="editorial-head">
       <a class="back-link" href="/work/">← Work</a>
-      <p class="eyebrow">{project.data.category}</p>
+      <p class="eyebrow">The workshop / Case study</p>
       <h1>{project.data.title}</h1>
-      <p class="page-lede">{project.data.summary}</p>
-      <div class="tags">{project.data.tags.map((tag) => <span>{tag}</span>)}</div>
-      <aside class="draft-notice">
-        <strong>Draft case study · Not approved for publication</strong>
+      <dl class="editorial-meta">
+        <dt>Category:</dt><dd>{project.data.category}</dd>
+        <dt>Status:</dt><dd>{isDraft ? 'Draft · Not approved for publication' : 'Approved'}</dd>
+        {project.data.tags.length > 0 && <><dt>Topics:</dt><dd>{project.data.tags.join(', ')}</dd></>}
+      </dl>
+    </header>
+    {isDraft && (
+      <aside class="editorial-note">
         Working outline from the site brief. Details, personal contributions, imagery, and outcomes need review before release.
       </aside>
-    </header>
-    <figure class="article-art wrap">
-      <ProjectArt kind={project.data.visual} />
-      <figcaption>Concept illustration for this portfolio — not a project diagram.</figcaption>
-    </figure>
-    <div class="prose wrap"><Content /></div>
-    <footer class="article-end wrap">
+    )}
+    <div class="prose">
+      <p class="editorial-deck">{project.data.summary}</p>
+      <figure class="article-art">
+        <ProjectArt kind={project.data.visual} />
+        <figcaption>Concept illustration for this portfolio — not a project diagram.</figcaption>
+      </figure>
+      <Content />
+    </div>
+    <footer class="article-end">
       <a href="/work/">← All work</a>
       <a href="/contact/">Work with me →</a>
     </footer>

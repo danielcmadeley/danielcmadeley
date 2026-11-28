@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import ProjectArt from '../../components/ProjectArt.astro';
 
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -10,31 +9,35 @@ const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.d
   section="work"
   description="Draft case studies in structural engineering, software, and engineering automation by Daniel Madeley."
 >
-  <div class="page wrap">
-    <header class="page-head">
+  <div class="editorial wrap">
+    <header class="editorial-head">
       <p class="eyebrow">The workshop</p>
       <h1>Work</h1>
       <p class="page-lede">
-        Software and computational tools grounded in construction and structural engineering. Each project is a working draft until content and permissions are confirmed.
-      </p>
-      <p class="page-note">
-        Development preview: names and descriptions await publication approval. No client endorsement or verified outcome is implied.
+        Software and computational tools grounded in construction and structural engineering.
       </p>
     </header>
 
+    {projects.some((project) => project.data.status === 'draft') && (
+      <p class="editorial-note">
+        Draft case studies are awaiting publication approval. No client endorsement or verified outcome is implied.
+      </p>
+    )}
     <section class="project-list" aria-labelledby="work-index-title">
       <h2 id="work-index-title" class="section-title">Projects <span class="count">{projects.length}</span></h2>
       <ul class="rows work-index" role="list">
         {projects.map((project) => (
           <li>
-            <a class="row row-feature" href={`/work/${project.id}/`}>
-              <span class="row-main">
-                <span class="eyebrow">{project.data.category} · Draft</span>
-                <span class="row-title">{project.data.title}</span>
-                <span class="row-text">{project.data.summary}</span>
-                <span class="tags">{project.data.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}</span>
+            <a class="editorial-entry" href={`/work/${project.id}/`}>
+              <span class="row-meta">
+                {project.data.category}
+                {project.data.status === 'draft' && <span class="editorial-entry-status">Draft</span>}
               </span>
-              <span class="row-art" aria-hidden="true"><ProjectArt kind={project.data.visual} /></span>
+              <span class="editorial-entry-copy">
+                <span class="editorial-entry-title">{project.data.title}</span>
+                <span class="editorial-entry-summary">{project.data.summary}</span>
+              </span>
+              <span class="editorial-entry-arrow" aria-hidden="true">→</span>
             </a>
           </li>
         ))}

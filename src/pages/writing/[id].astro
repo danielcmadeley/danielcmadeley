@@ -48,22 +48,23 @@ const blogLd = {
   image="/village/poster.webp"
   jsonLd={blogLd}
 >
-  <article class="article-shell">
-    <header class="article-head wrap">
+  <article class="article-shell editorial wrap">
+    <header class="editorial-head">
       <a class="back-link" href="/writing/">← Writing</a>
-      <p class="eyebrow article-meta">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{readingMinutes} min read</span>
-      </p>
+      <p class="eyebrow">The library / Field note</p>
       <h1>{post.data.title}</h1>
-      <p class="page-lede">{post.data.summary}</p>
-      <div class="tags">{post.data.tags.map((tag) => <span>{tag}</span>)}</div>
+      <dl class="editorial-meta">
+        <dt>From:</dt><dd>Daniel Madeley</dd>
+        <dt>Date:</dt><dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
+        <dt>Reading time:</dt><dd>{readingMinutes} min read</dd>
+        {post.data.tags.length > 0 && <><dt>Topics:</dt><dd>{post.data.tags.join(', ')}</dd></>}
+      </dl>
     </header>
-    <div class="prose wrap">
+    <div class="prose">
+      <p class="editorial-deck">{post.data.summary}</p>
       <Content />
     </div>
-    <footer class="article-end wrap">
+    <footer class="article-end">
       <a href="/writing/">← All writing</a>
       <a href="/contact/">Work with me →</a>
     </footer>
