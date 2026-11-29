@@ -1,156 +1,151 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import { studioHost, studioUrl } from '../lib/studio';
+import { personLd, profile } from '../lib/profile';
+import landmarks from '../village/landmarks.json';
 
 const posts = (await getCollection('writing'))
   .filter((post) => post.data.status === 'published')
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
-const latest = posts[0];
 
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const city = (id: string) => landmarks.find((place) => place.id === id);
 
-const email = 'daniel@madeleydesignstudio.com';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: `${profile.site}/studio/`,
+  name: `About ${profile.name}`,
+  mainEntity: personLd,
+};
 ---
-<Layout
-  title="Studio"
-  section="home"
-  description="Studio notes from Daniel Madeley — writing, workshop drafts, and a way back to the village."
->
-  <div class="studio-home page wrap">
-    <header class="page-head">
-      <p class="eyebrow">Studio notes</p>
+<Layout title="About" section="home" description={profile.summary} jsonLd={jsonLd}>
+  <div class="page column">
+    <header class="page-head home-intro">
       <h1>Welcome to the studio.</h1>
-      <p class="page-lede">
-        Madeley Design Studio builds software, sites, and tools for the AEC industry. The practice lives at {studioHost}. These pages are the notes.
+      <p>
+        I’m Daniel Madeley, a computational engineer. I build software for structural engineering and
+        construction: browser-based design tools, engineering automation, and geospatial software that
+        puts buildings in exactly the right place on the map.
+      </p>
+      <p>
+        I care about tools engineers can check. That means showing the data behind every number, labelling
+        anything that is not yet verified, and writing down how the work is built. These pages are those
+        notes, and <a href={profile.studio.url}>{profile.studio.name}</a> is the practice behind them.
+      </p>
+      <p class="actions">
+        <a class="button" href="/contact/">Get in touch</a>
+        <a class="button button-quiet" href="/">Explore the world <span aria-hidden="true">→</span></a>
       </p>
     </header>
 
-    <div class="cards home-spotlights">
-      <a class="card" href={studioUrl}>
-        <span class="card-media studio-mark-panel" aria-hidden="true"><span>MDS</span></span>
-        <span class="card-body">
-          <span class="eyebrow">The studio</span>
-          <span class="card-title">Software for how a team actually works.</span>
-          <span class="card-text">AEC systems, marketing sites, and custom tools.</span>
-          <span class="card-link">{studioHost} <span aria-hidden="true">→</span></span>
-        </span>
-      </a>
-      {latest && (
-        <a class="card" href={`/writing/${latest.id}/`}>
-          <img
-            class="card-media"
-            src={latest.id === 'building-this-site' ? '/writing/building-this-site/village-day.webp' : '/village/poster.webp'}
-            alt=""
-            width="720"
-            height="450"
-          />
-          <span class="card-body">
-            <span class="eyebrow">Latest note · {formatDate(latest.data.date)}</span>
-            <span class="card-title">{latest.data.title}</span>
-            <span class="card-text">{latest.data.summary}</span>
-          </span>
-        </a>
-      )}
-      <a class="card" href="/">
-        <img class="card-media" src="/village/poster.webp" alt="" width="1024" height="576" />
-        <span class="card-body">
-          <span class="eyebrow">Village</span>
-          <span class="card-title">Walk the places I have lived.</span>
-          <span class="card-text">The homepage: enter a building, or skip straight to the page.</span>
-        </span>
-      </a>
-    </div>
+    <section class="home-section" aria-labelledby="now-title">
+      <h2 id="now-title" class="section-title">Now</h2>
+      <ul class="rows" role="list">
+        <li>
+          <a class="entry" href="/contact/">
+            <span class="entry-title">Struxure</span>
+            <span class="entry-meta">Starting</span>
+            <span class="entry-text">A structural engineering business with its own calculation software: checkable Eurocode calculations for small UK practices, with auditable reports.</span>
+          </a>
+        </li>
+        <li>
+          <a class="entry" href={profile.studio.url}>
+            <span class="entry-title">{profile.studio.name}</span>
+            <span class="entry-meta">Practice</span>
+            <span class="entry-text">My studio: software, sites and custom tools for the architecture, engineering and construction industry, run on our internal madeleydesignOS.</span>
+          </a>
+        </li>
+        <li>
+          <a class="entry" href="/">
+            <span class="entry-title">This site</span>
+            <span class="entry-meta">Playing</span>
+            <span class="entry-text">A pixel-art Britain of the places I have lived, with real rivers, roads and landmarks. Walk into a building to read.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
 
-    <section aria-labelledby="featured-title" data-home-index>
-      <div class="section-head">
-        <h2 id="featured-title" class="section-title">Featured <span class="count">{posts.length + projects.length}</span></h2>
-        <div class="chips" role="group" aria-label="Filter featured">
-          <button type="button" data-home-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-home-filter="note" aria-pressed="false">Notes</button>
-          <button type="button" data-home-filter="work" aria-pressed="false">Workshop</button>
-        </div>
-      </div>
-      <ul class="rows date-index">
+    <section class="home-section" aria-labelledby="writing-title">
+      <h2 id="writing-title" class="section-title">Writing <span class="count">{posts.length}</span></h2>
+      <ul class="rows" role="list">
         {posts.map((post) => (
-          <li data-kind="note">
-            <a class="row" href={`/writing/${post.id}/`}>
-              <time class="row-meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              <span class="row-title">{post.data.title}</span>
-              <span class="row-end" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
-        {projects.map((project) => (
-          <li data-kind="work">
-            <a class="row" href={`/work/${project.id}/`}>
-              <span class="row-meta">Draft</span>
-              <span class="row-title">{project.data.title}</span>
-              <span class="row-text">{project.data.summary}</span>
-              <span class="row-end" aria-hidden="true">→</span>
+          <li>
+            <a class="entry" href={`/writing/${post.id}/`}>
+              <span class="entry-title">{post.data.title}</span>
+              <time class="entry-meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span class="entry-text">{post.data.summary}</span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="empty-note" data-home-empty hidden>Nothing in this shelf yet.</p>
     </section>
 
-    <section aria-labelledby="places-title">
-      <h2 id="places-title" class="section-title">Places</h2>
-      <div class="places-grid">
-        <article>
-          <h3>Workshop</h3>
-          <p>Draft case studies. Names stay labelled until they are approved.</p>
-          <ul>
-            {projects.map((project) => (
-              <li><a href={`/work/${project.id}/`}>{project.data.title}</a></li>
-            ))}
-          </ul>
-          <a class="more-link" href="/work/">All work <span aria-hidden="true">→</span></a>
-        </article>
-        <article>
-          <h3>Library</h3>
-          <p>Notes on how the work is built, including the limits.</p>
-          <ul>
-            {posts.map((post) => (
-              <li><a href={`/writing/${post.id}/`}>{post.data.title}</a></li>
-            ))}
-          </ul>
-          <a class="more-link" href="/writing/">All writing <span aria-hidden="true">→</span></a>
-        </article>
-        <article>
-          <h3>Post office</h3>
-          <p>A conversation starts with a message, not a form.</p>
-          <ul>
-            <li><a href={`mailto:${email}`}>Email</a></li>
-            <li><a href="/rss.xml">RSS</a></li>
-          </ul>
-          <a class="more-link" href="/contact/">Contact <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
+    <section class="home-section" aria-labelledby="work-title">
+      <h2 id="work-title" class="section-title">Work <span class="count">{projects.length}</span></h2>
+      <ul class="rows" role="list">
+        {projects.map((project) => (
+          <li>
+            <a class="entry" href={`/work/${project.id}/`}>
+              <span class="entry-title">{project.data.title}</span>
+              <span class:list={['entry-meta', { 'entry-status': project.data.status === 'draft' }]}>
+                {project.data.status === 'draft' ? 'Draft' : project.data.category}
+              </span>
+              <span class="entry-text">{project.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="path-title">
+      <h2 id="path-title" class="section-title">Path</h2>
+      <p class="section-lede">Every place here is on the map. Select one to travel there.</p>
+      <ol class="path" role="list">
+        {profile.path.map((step) => (
+          <li>
+            <a class="path-step" href={`/?place=${step.place}`}>
+              <span class="path-place">{step.label}</span>
+              <span class="path-text">{step.text}</span>
+              {city(step.place) && <span class="path-landmark">{city(step.place)?.name}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="home-section" aria-labelledby="elsewhere-title">
+      <h2 id="elsewhere-title" class="section-title">Elsewhere</h2>
+      <ul class="rows" role="list">
+        <li>
+          <a class="entry" href={`mailto:${profile.email}`}>
+            <span class="entry-title">Email</span>
+            <span class="entry-text">{profile.email}</span>
+          </a>
+        </li>
+        {profile.linkedin && (
+          <li>
+            <a class="entry" href={profile.linkedin} rel="me">
+              <span class="entry-title">LinkedIn</span>
+              <span class="entry-text">Work history and updates.</span>
+            </a>
+          </li>
+        )}
+        <li>
+          <a class="entry" href={profile.github} rel="me">
+            <span class="entry-title">GitHub</span>
+            <span class="entry-text">The source for this site, including the map generators.</span>
+          </a>
+        </li>
+        <li>
+          <a class="entry" href="/rss.xml">
+            <span class="entry-title">RSS</span>
+            <span class="entry-text">New notes, as they are published.</span>
+          </a>
+        </li>
+      </ul>
     </section>
   </div>
 </Layout>
-<script>
-  const root = document.querySelector("[data-home-index]");
-  if (root) {
-    const buttons = [...root.querySelectorAll("[data-home-filter]")];
-    const rows = [...root.querySelectorAll("[data-kind]")];
-    const empty = root.querySelector("[data-home-empty]");
-    for (const button of buttons) {
-      button.addEventListener("click", () => {
-        const filter = button.getAttribute("data-home-filter") || "all";
-        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
-        let shown = 0;
-        for (const row of rows) {
-          const match = filter === "all" || row.getAttribute("data-kind") === filter;
-          row.toggleAttribute("hidden", !match);
-          if (match) shown += 1;
-        }
-        empty?.toggleAttribute("hidden", shown !== 0);
-      });
-    }
-  }
-</script>

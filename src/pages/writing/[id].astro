@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import { existsSync } from 'node:fs';
 import Layout from '../../layouts/Layout.astro';
+import { personLd, profile } from '../../lib/profile';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing');
@@ -20,24 +22,35 @@ const readingMinutes = Math.max(
   Math.round((post.body ?? '').split(/\s+/).filter(Boolean).length / 220),
 );
 const canonicalPath = `/writing/${post.id}/`;
-const blogLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: post.data.title,
-  description: post.data.summary,
-  datePublished: post.data.date.toISOString(),
-  author: {
-    '@type': 'Person',
-    name: 'Daniel Madeley',
-    url: 'https://danielcmadeley.com/',
+const url = `${profile.site}${canonicalPath}`;
+// Each published note has its own social card (npm run og); fall back to the site card.
+const card = existsSync(`public/og/${post.id}.png`) ? `/og/${post.id}.png` : '/og/default.png';
+const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.summary,
+    datePublished: post.data.date.toISOString(),
+    dateModified: post.data.date.toISOString(),
+    inLanguage: 'en-GB',
+    author: personLd,
+    publisher: { '@id': personLd['@id'] },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    image: `${profile.site}${card}`,
+    keywords: post.data.tags.join(', '),
+    wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
   },
-  mainEntityOfPage: {
-    '@type': 'WebPage',
-    '@id': `https://danielcmadeley.com${canonicalPath}`,
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Writing', item: `${profile.site}/writing/` },
+      { '@type': 'ListItem', position: 2, name: post.data.title, item: url },
+    ],
   },
-  image: 'https://danielcmadeley.com/village/poster.webp',
-  keywords: post.data.tags.join(', '),
-};
+];
 ---
 <Layout
   title={post.data.title}
@@ -45,18 +58,19 @@ const blogLd = {
   description={post.data.summary}
   ogType="article"
   publishedTime={post.data.date.toISOString()}
-  image="/village/poster.webp"
-  jsonLd={blogLd}
+  image={card}
+  imageAlt={`${post.data.title} — a note by ${profile.name}`}
+  jsonLd={jsonLd}
 >
   <article class="article-shell editorial wrap">
     <header class="editorial-head">
       <a class="back-link" href="/writing/">← Writing</a>
-      <p class="eyebrow">The library / Field note</p>
       <h1>{post.data.title}</h1>
       <dl class="editorial-meta">
-        <dt>From:</dt><dd>Daniel Madeley</dd>
         <dt>Date:</dt><dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
-        <dt>Reading time:</dt><dd>{readingMinutes} min read</dd>
+        <dt>From:</dt><dd>Daniel Madeley</dd>
+        <dt>To:</dt><dd>You</dd>
+        <dt>Reading:</dt><dd>{readingMinutes} min read</dd>
         {post.data.tags.length > 0 && <><dt>Topics:</dt><dd>{post.data.tags.join(', ')}</dd></>}
       </dl>
     </header>
@@ -64,9 +78,15 @@ const blogLd = {
       <p class="editorial-deck">{post.data.summary}</p>
       <Content />
     </div>
+    <aside class="author-note" aria-label="About the author">
+      <p>
+        <strong>{profile.name}</strong> is a computational engineer building software for structural engineering and
+        construction. <a href="/studio/">More about me</a>, or <a href="/contact/">get in touch</a>.
+      </p>
+    </aside>
     <footer class="article-end">
       <a href="/writing/">← All writing</a>
-      <a href="/contact/">Work with me →</a>
+      <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn ↗</a>
     </footer>
   </article>
 </Layout>

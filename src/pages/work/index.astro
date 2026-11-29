@@ -9,8 +9,8 @@ const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.d
   section="work"
   description="Draft case studies in structural engineering, software, and engineering automation by Daniel Madeley."
 >
-  <div class="editorial wrap">
-    <header class="editorial-head">
+  <div class="page column">
+    <header class="page-head">
       <p class="eyebrow">The workshop</p>
       <h1>Work</h1>
       <p class="page-lede">
@@ -28,16 +28,12 @@ const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.d
       <ul class="rows work-index" role="list">
         {projects.map((project) => (
           <li>
-            <a class="editorial-entry" href={`/work/${project.id}/`}>
-              <span class="row-meta">
-                {project.data.category}
-                {project.data.status === 'draft' && <span class="editorial-entry-status">Draft</span>}
+            <a class="entry" href={`/work/${project.id}/`}>
+              <span class="entry-title">{project.data.title}</span>
+              <span class:list={['entry-meta', { 'entry-status': project.data.status === 'draft' }]}>
+                {project.data.status === 'draft' ? 'Draft' : 'Approved'}
               </span>
-              <span class="editorial-entry-copy">
-                <span class="editorial-entry-title">{project.data.title}</span>
-                <span class="editorial-entry-summary">{project.data.summary}</span>
-              </span>
-              <span class="editorial-entry-arrow" aria-hidden="true">→</span>
+              <span class="entry-text">{project.data.category} · {project.data.summary}</span>
             </a>
           </li>
         ))}

@@ -25,17 +25,22 @@ export const GET: APIRoute = async ({ site }) => {
       <guid>${link}</guid>
       <pubDate>${post.data.date.toUTCString()}</pubDate>
       <description><![CDATA[${post.data.summary}]]></description>
+      <author>daniel@madeleydesignstudio.com (Daniel Madeley)</author>
+${post.data.tags.map((tag) => `      <category><![CDATA[${tag}]]></category>`).join("\n")}
     </item>`;
     })
     .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Daniel Madeley — Library</title>
+    <title>Daniel Madeley — Writing</title>
     <link>${origin}/writing/</link>
-    <description>Notes on engineering automation, software, and computational ideas.</description>
+    <atom:link href="${origin}/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Notes from a computational engineer on building software for structural engineering and construction.</description>
     <language>en-GB</language>
+    <managingEditor>daniel@madeleydesignstudio.com (Daniel Madeley)</managingEditor>
+    <lastBuildDate>${(posts[0]?.data.date ?? new Date()).toUTCString()}</lastBuildDate>
 ${items}
   </channel>
 </rss>

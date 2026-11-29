@@ -4,39 +4,38 @@ interface Props {
 }
 const { section } = Astro.props;
 
-// Icons show only in the mobile tab bar; 16×16, drawn with a 1.5px stroke.
+// Single-key shortcuts stay available (aria-keyshortcuts); the keys themselves are not shown.
 const links = [
-  { id: 'village', key: 'V', label: 'Village', href: '/', icon: 'M2.5 7.5 8 3l5.5 4.5V13h-4V9.5h-3V13h-4z' },
-  { id: 'work', key: 'W', label: 'Work', href: '/work/', icon: 'M2.5 5.5h11v7.5h-11zM6 5.5V3.5h4v2M2.5 9h11' },
-  { id: 'writing', key: 'R', label: 'Writing', href: '/writing/', icon: 'M3 3h4a1 1 0 0 1 1 1v9a1.5 1.5 0 0 0-1.5-1.5H3zM13 3H9a1 1 0 0 0-1 1v9a1.5 1.5 0 0 1 1.5-1.5H13z' },
-  { id: 'contact', key: 'C', label: 'Contact', href: '/contact/', icon: 'M2.5 4h11v8h-11zM2.5 4.5 8 9l5.5-4.5' },
+  { id: 'village', key: 'V', label: 'Village', href: '/' },
+  { id: 'work', key: 'W', label: 'Work', href: '/work/' },
+  { id: 'writing', key: 'R', label: 'Writing', href: '/writing/' },
+  { id: 'contact', key: 'C', label: 'Contact', href: '/contact/' },
 ] as const;
 ---
 <header class="content-nav">
-  <div class="content-nav-inner wrap">
+  <div class="content-nav-inner column">
     <a class="content-brand" href="/studio/" aria-current={section === 'home' ? 'page' : undefined}>
-      <span class="content-brand-mark" aria-hidden="true">DM</span>
       <span class="content-brand-name">Daniel Madeley</span>
+      <span class="content-brand-role">Computational engineer</span>
     </a>
-    <nav class="content-nav-links" aria-label="Site">
-      {links.map((link) => (
-        <a
-          href={link.href}
-          aria-current={link.id === section ? 'page' : undefined}
-          aria-keyshortcuts={link.key}
-        >
-          <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d={link.icon} /></svg>
-          <span class="nav-key" aria-hidden="true">{link.key}</span>
-          <span>{link.label}</span>
-        </a>
-      ))}
-    </nav>
-    <button type="button" class="search-launch" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">
-      Search <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
-    </button>
-    <button type="button" class="console-launch" data-console-open aria-keyshortcuts="`">
-      <span class="nav-key" aria-hidden="true">`</span>
-      Console
-    </button>
+    <div class="content-nav-tools">
+      <nav class="content-nav-links" aria-label="Site">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.id === section ? 'page' : undefined}
+            aria-keyshortcuts={link.key}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+      <button type="button" class="search-launch" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">
+        Search <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <button type="button" class="console-launch" data-console-open aria-keyshortcuts="`" title="Console (`)">
+        Console
+      </button>
+    </div>
   </div>
 </header>

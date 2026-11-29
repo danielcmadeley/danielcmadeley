@@ -15,7 +15,8 @@
     "destroy": "alchemy destroy",
     "art:generate": "aseprite -b --script scripts/art/village-tiles.lua && aseprite -b --script scripts/art/engineer.lua && aseprite -b --script scripts/art/robots.lua && aseprite -b --script scripts/art/villagers.lua && node scripts/art/scaffold-map.mjs && npm run art:cities && npm run art:export",
     "art:export": "aseprite -b --script scripts/art/landmarks.lua && aseprite -b art/city-tiles.aseprite --save-as public/village/city-tiles.png && aseprite -b art/village-tiles.aseprite --save-as public/village/tiles.png && aseprite -b art/engineer.aseprite --sheet public/village/engineer.png --sheet-type horizontal > /dev/null && aseprite -b art/robots.aseprite --sheet public/village/robots.png --sheet-type horizontal > /dev/null && aseprite -b art/villagers.aseprite --sheet public/village/villagers.png --sheet-type horizontal > /dev/null && aseprite -b --script scripts/art/render-poster.lua",
-    "art:cities": "aseprite -b --script scripts/art/city-tiles.lua && node scripts/art/add-life-places.mjs && aseprite -b --script scripts/art/peak-district.lua && node scripts/art/add-peak-district.mjs && aseprite -b --script scripts/art/souvenirs.lua && node scripts/art/compose-world.mjs"
+    "art:cities": "aseprite -b --script scripts/art/city-tiles.lua && node scripts/art/add-life-places.mjs && aseprite -b --script scripts/art/peak-district.lua && node scripts/art/add-peak-district.mjs && aseprite -b --script scripts/art/souvenirs.lua && node scripts/art/compose-world.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",

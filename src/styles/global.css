@@ -499,6 +499,5 @@ html.village-mode body {
   .command-dialog { top: max(20px, env(safe-area-inset-top)); width: calc(100% - 28px); max-height: calc(100dvh - 48px); }
   .command-input-row { padding: 16px; }
   .command-dialog [cmdk-list] { max-height: 55dvh; }
-  .command-footer-note, .content-nav .search-launch kbd { display: none; }
-  .content-nav .search-launch { padding: 7px; font-size: 11px; }
+  .command-footer-note { display: none; }
 }

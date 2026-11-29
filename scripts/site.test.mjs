@@ -89,7 +89,8 @@ test("every local HTML link and fragment resolves in the build", () => {
       if (href.startsWith("#")) {
         assert.ok(html.includes(`id="${href.slice(1)}"`), `${file}: ${href}`);
       } else if (href.startsWith("/")) {
-        const [path, fragment] = href.split("#");
+        const [withQuery, fragment] = href.split("#");
+        const path = withQuery.split("?")[0];
         const target = path.endsWith("/")
           ? `${path.slice(1)}index.html`
           : path.slice(1);
@@ -140,8 +141,9 @@ test("homepage is the village, and the studio welcome lives with the content pag
   assert.match(studio, /the studio/);
   assert.match(studio, /https:\/\/madeleydesignstudio\.com\//);
   assert.match(read("writing/index.html"), /href="https:\/\/madeleydesignstudio\.com\/"/);
-  assert.match(studio, /home-spotlights|desk-window/);
-  assert.match(studio, /Featured/);
+  assert.match(studio, /id="writing-title"/);
+  assert.match(studio, /id="work-title"/);
+  assert.match(studio, /href="\/writing\/building-this-site\/"/);
   assert.doesNotMatch(studio, /id="village-overlay"/);
 });
 

@@ -2,35 +2,33 @@
 import Layout from '../layouts/Layout.astro';
 import VillageOverlay from '../components/VillageOverlay.astro';
 import { destinations } from '../lib/destinations';
+import { personLd, profile } from '../lib/profile';
 
-const personLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Daniel Madeley',
-  url: 'https://danielcmadeley.com/',
-  jobTitle: 'Computational engineer',
-  description:
-    'Computational engineer building software, automation, and geospatial tools for the construction industry.',
-  email: 'mailto:daniel@madeleydesignstudio.com',
-  knowsAbout: [
-    'Engineering automation',
-    'Structural engineering software',
-    'Geospatial tools',
-    'Construction technology',
-  ],
-};
+const jsonLd = [
+  { '@context': 'https://schema.org', ...personLd },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${profile.site}/#website`,
+    url: `${profile.site}/`,
+    name: profile.name,
+    description: profile.summary,
+    inLanguage: 'en-GB',
+    author: { '@id': personLd['@id'] },
+  },
+];
 ---
 <Layout
   village
-  description="Daniel Madeley — computational engineer. Explore the places I have lived, with landmarks, work, writing, and contact."
-  jsonLd={personLd}
+  description="Daniel Madeley, computational engineer: software for structural engineering and construction. Explore a pixel-art Britain of the places I have lived, then read the work and writing."
+  jsonLd={jsonLd}
 >
   <VillageOverlay slot="overlay" />
   <div class="village-fallback wrap">
     <header class="page-head">
       <p class="eyebrow">Daniel Madeley</p>
       <h1>The places<br /><em>that made me.</em></h1>
-      <p>Walk into the Workshop for work, the Library for writing, or the Post office to get in touch.</p>
+      <p>I’m Daniel Madeley, a computational engineer building software for structural engineering and construction. Walk into the Workshop for work, the Library for writing, or the Post office to get in touch.</p>
     </header>
     <noscript>
       <p class="village-noscript">JavaScript is needed for the village. Open a place below instead.</p>
