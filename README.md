@@ -4,12 +4,18 @@
 
 <h1>Hi, I’m Daniel 👋</h1>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&size=16&duration=2600&pause=1500&vCenter=true&width=560&height=28&lines=Computational+engineer;Software+for+structural+engineering;Eurocode+calculations+you+can+check;A+pixel+map+of+the+places+I%27ve+lived&color=B5B3AD" />
+  <img src="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&size=16&duration=2600&pause=1500&vCenter=true&width=560&height=28&lines=Computational+engineer;Software+for+structural+engineering;Eurocode+calculations+you+can+check;A+pixel+map+of+the+places+I%27ve+lived&color=63635E" alt="Computational engineer. Software for structural engineering. Eurocode calculations you can check." />
+</picture>
+
 **Computational engineer.** I build software for structural engineering and construction: browser-based design tools, engineering automation, and geospatial software that puts buildings in exactly the right place on the map.
 
 [![Website](https://img.shields.io/badge/danielcmadeley.com-21201c?style=flat-square&logo=googlechrome&logoColor=white)](https://danielcmadeley.com)
 [![Email](https://img.shields.io/badge/Email-21201c?style=flat-square&logo=maildotru&logoColor=white)](mailto:daniel@madeleydesignstudio.com)
 [![Madeley Design Studio](https://img.shields.io/badge/Madeley_Design_Studio-2f5643?style=flat-square)](https://madeleydesignstudio.com)
 [![RSS](https://img.shields.io/badge/RSS-8d8d86?style=flat-square&logo=rss&logoColor=white)](https://danielcmadeley.com/rss.xml)
+![Profile views](https://komarev.com/ghpvc/?username=danielcmadeley&label=Profile+views&color=8d8d86&style=flat-square)
 <!-- Add LinkedIn: [![LinkedIn](https://img.shields.io/badge/LinkedIn-0a66c2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/YOUR-HANDLE/) -->
 
 ## What I’m working on
@@ -29,6 +35,24 @@ I build tools engineers can check. That means showing the data behind every numb
 - [Abacus: a week of frames, grids and honest labels](https://danielcmadeley.com/writing/abacus-week-of-frames-and-grids/)
 - [Building this Cotswolds portfolio](https://danielcmadeley.com/writing/building-this-site/)
 <!-- BLOG-POST-LIST:END -->
+
+## Activity
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcmadeley/danielcmadeley/output/activity-dark.svg" />
+  <img src="https://raw.githubusercontent.com/danielcmadeley/danielcmadeley/output/activity.svg" alt="Contributions per week over the last year, with longest and current streaks" width="100%" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcmadeley/danielcmadeley/output/snake-dark.svg" />
+  <img src="https://raw.githubusercontent.com/danielcmadeley/danielcmadeley/output/snake.svg" alt="A snake eating the contribution graph" width="100%" />
+</picture>
+
+<!-- Repo activity (Repobeats): sign in at https://repobeats.axiom.co, add this repository, then replace EMBED_ID and uncomment.
+![Repo activity](https://repobeats.axiom.co/api/embed/EMBED_ID.svg "Repobeats analytics image")
+-->
+
+<sub>Redrawn daily by <a href=".github/workflows/profile.yml">a workflow in this repository</a>.</sub>
 
 ## Tools I reach for
 

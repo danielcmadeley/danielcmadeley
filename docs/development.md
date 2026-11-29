@@ -70,3 +70,7 @@ See [the district overview](world-previews/districts.png) for all eight areas at
 Start with [the revised plan](implementation-plan.md) and [original brief](../personal-site-agent-build-brief.md). See [QA](qa.md), [assets](assets.md), and [release requirements](release-checklist.md).
 
 Next: authenticate Cloudflare for Alchemy and deploy preview/prod; review the design and turn one case-study outline into approved, evidence-backed content.
+
+## GitHub profile
+
+`README.md` is the profile page at github.com/danielcmadeley. `.github/workflows/profile.yml` runs daily: `scripts/profile/activity.mjs` draws the activity card and `Platane/snk` the contribution snake, both into the `output` branch the README links to. The Writing list between the `BLOG-POST-LIST` markers follows the RSS feed once the repository variable `SITE_LIVE` is `true` (set it after the first production deploy). Preview the card locally with `GITHUB_TOKEN=$(gh auth token) node scripts/profile/activity.mjs dist`.

@@ -1,0 +1,62 @@
+# Keeps the GitHub profile README live: the activity card and contribution snake are drawn
+# into the `output` branch, and the Writing list follows the site's RSS feed.
+name: Profile
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/profile/**
+      - .github/workflows/profile.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile
+  cancel-in-progress: true
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Draw the activity card
+        run: node scripts/profile/activity.mjs dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+      - name: Draw the contribution snake
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?color_snake=#21201c&color_dots=#ebeae5,#c6d7c9,#94b59d,#5f8a6c,#2f5643
+            dist/snake-dark.svg?palette=github-dark&color_snake=#eeeeec&color_dots=#1f1f1e,#2c4434,#3f6a4d,#5f8a6c,#a3c9ae
+      - name: Publish to the output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: Update profile cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  writing:
+    runs-on: ubuntu-latest
+    # The feed exists once danielcmadeley.com is deployed; until then this job is skipped.
+    if: ${{ vars.SITE_LIVE == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: List the latest notes
+        uses: gautamkrishnar/blog-post-workflow@v1
+        with:
+          feed_list: https://danielcmadeley.com/rss.xml
+          max_post_count: 6
+          commit_message: Update latest writing
