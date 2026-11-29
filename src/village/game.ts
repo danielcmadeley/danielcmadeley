@@ -20,7 +20,7 @@ import {
 /** The world (every place, on one map of Britain) and the building interiors, in public/village/. */
 const areas = ["world", "workshop", "library", "post-office"];
 const mapUrl = (area: string) =>
-  `${area === "world" ? "/village/world.tmj" : `/village/interiors/${area}.tmj`}?v=peak-district-1`;
+  `${area === "world" ? "/village/world.tmj" : `/village/interiors/${area}.tmj`}?v=real-geography-1`;
 
 /** A tile-per-pixel picture of the world for the minimap, plus where each place is. */
 export interface Minimap {
@@ -229,12 +229,12 @@ export function createVillage(
         for (const area of new Set(["world", this.area]))
           if (!this.cache.tilemap.exists(`map-${area}`)) this.load.tilemapTiledJSON(`map-${area}`, mapUrl(area));
         if (!this.textures.exists("village-tiles")) this.load.image("village-tiles", "/village/tiles.png");
-        if (!this.textures.exists("city-tiles")) this.load.image("city-tiles", "/village/city-tiles.png?v=peak-district-1");
+        if (!this.textures.exists("city-tiles")) this.load.image("city-tiles", "/village/city-tiles.png?v=real-geography-1");
         for (const place of landmarks)
           if (!this.textures.exists(`landmark-${place.id}`)) this.load.image(`landmark-${place.id}`, `/village/landmarks/${place.id}.png`);
         const sheets: [string, number, number][] = [["engineer", 16, 24], ["robots", 32, 32], ["villagers", 16, 24], ["souvenirs", 16, 16]];
         for (const [key, frameWidth, frameHeight] of sheets)
-          if (!this.textures.exists(key)) this.load.spritesheet(key, `/village/${key}.png?v=peak-district-1`, { frameWidth, frameHeight });
+          if (!this.textures.exists(key)) this.load.spritesheet(key, `/village/${key}.png?v=real-geography-1`, { frameWidth, frameHeight });
       }
 
       create() {

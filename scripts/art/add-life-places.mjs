@@ -27,6 +27,20 @@ const canonical = m => {
 };
 const blob = [...new Set(Array.from({ length: 256 }, (_, m) => canonical(m)))];
 const neighbours = [[0,-1,1],[1,-1,2],[1,0,4],[1,1,8],[0,1,16],[-1,1,32],[-1,0,64],[-1,-1,128]];
+// Catmull–Rom through the control points, sampled every quarter tile.
+const smooth = points => {
+  const out = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [p0, p1, p2, p3] = [points[Math.max(0, i - 1)], points[i], points[i + 1], points[Math.min(points.length - 1, i + 2)]];
+    const n = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 4));
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(j => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+    }
+  }
+  out.push(points.at(-1));
+  return out;
+};
 const hash = (x, y, seed = 0) => {
   let n = (x * 374761393 + y * 668265263 + seed * 982451653) >>> 0;
   n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
@@ -52,7 +66,7 @@ const house = key => typeof key === 'number'
 const specs = {
   derby: {
     landmark: [26,3], spawn: [31,16],
-    river: [45,0,49,35], bridges: [[44,14,50,17],[44,28,50,30]],
+    rivers: [{ path: [[47,-3],[46.5,8],[47.5,18],[46.5,28],[47,38]], width: 5, banks: 'quay' }], bridges: [[44,14,50,17],[44,28,50,30]],
     roads: [[0,13,44,16],[18,0,21,35],[0,24,44,26],[50,0,52,35]],
     plazas: [[23,12,40,20]],
     mix: ['N0','N1','N0','N7','N1','N0',0,'N1'],
@@ -64,22 +78,25 @@ const specs = {
     locals: ['The market streets lead down to the river.','The cathedral rises above the brick rooftops.','The old silk mills still line the Derwent.'],
     description: 'Cathedral Quarter · brick terraces · riverside mills',
   },
+  // Old Market Square and the Council House at the centre, Castle Rock to the south-west, the
+  // Lace Market to the east and the Nottingham Canal below. The Trent runs just south of town.
   nottingham: {
     landmark: [26,2], spawn: [31,16],
-    roads: [[19,0,22,35],[41,0,44,35],[0,13,63,16],[0,24,63,26]],
-    plazas: [[23,11,40,23]],
+    rivers: [{ path: [[-3,27],[16,27],[30,26.6],[46,27],[67,27]], width: 2, banks: 'quay' }],
+    roads: [[19,0,22,35],[41,0,44,35],[0,13,63,15],[0,23,63,24]],
+    plazas: [[23,11,40,22]],
     mix: ['N1','N0','N7','N1',3,'N0','N1',2],
-    frontages: [[0,18,12],[45,63,12,[2,'N1','N7',2]],[0,18,23],[45,63,23,[2,'N1',2,'N7']],[0,63,34]],
-    parks: [], allotments: [],
-    labels: [[31,21,'Old Market Square'],[53,25,'Lace Market'],[9,14,'Old town lanes']],
+    frontages: [[0,18,12],[45,63,12,[2,'N1','N7',2]],[45,63,22,[2,'N1',2,'N7']],[0,18,35],[23,40,35,['N1','N0',3]],[45,63,35,[2,'N7']]],
+    parks: [[0,16,18,22]], allotments: [],
+    labels: [[31,21,'Old Market Square'],[53,22,'Lace Market'],[9,19,'Castle Rock'],[32,25,'Canal towpath']],
     cars: ['blue','red'],
-    props: [['tram',48,24],['tram',6,24],['statue',24,22],['statue',39,22],['stop',30,34],['stop',10,12]],
+    props: [['tram',48,23],['tram',6,23],['statue',24,21],['statue',39,21],['stop',30,25],['stop',10,12]],
     locals: ['The square is a good place to pause between the little lanes.','Look for the tall windows in the lace warehouses.','The trams run right through the middle of town.'],
-    description: 'Old Market Square · lace warehouses · old town lanes',
+    description: 'Old Market Square · Lace Market · Castle Rock',
   },
   leeds: {
     landmark: [27,2], spawn: [32,16],
-    river: [0,24,63,27], bridges: [[18,23,21,28],[44,23,47,28]],
+    rivers: [{ path: [[-3,25.6],[12,25.9],[28,25.3],[44,25.9],[67,25.5]], width: 4, banks: 'quay' }], bridges: [[18,23,21,28],[44,23,47,28]],
     roads: [[0,13,63,16],[18,0,21,23],[44,0,47,23]],
     lanes: [[0,23,63,23],[0,28,63,28]],
     plazas: [[24,11,41,20]],
@@ -92,62 +109,80 @@ const specs = {
     locals: ['There is always another book to read in the university quarter.','The old red-brick warehouses line the canal.','Narrowboats tie up all along the wharf.'],
     description: 'University quarter · civic square · canal wharves',
   },
+  // The castle at the centre with Bute Park beside it, the Taff winding south past it, the
+  // painted Pontcanna terraces across the river, and Cardiff Bay opening up to the south.
   cardiff: {
     landmark: [26,3], spawn: [31,16],
-    river: [12,0,16,35], bridges: [[11,18,17,21],[11,29,17,31]],
-    roads: [[0,19,63,21],[41,0,44,35],[18,29,63,31],[0,10,11,12]],
+    rivers: [
+      { path: [[14,-3],[13.5,8],[15.5,18],[14,26],[16,32],[19,38]], width: 4, banks: 'grass' },
+      { path: [[38,37],[46,35.2],[56,34.8],[67,35]], width: 3, banks: 'quay' },
+    ],
+    roads: [[0,19,63,21],[41,0,44,35],[0,29,63,31],[0,10,11,12]],
     plazas: [[23,12,38,17]],
     mix: ['N2','N3','N2','N7','N3','N2',6,'N3'],
-    frontages: [[0,10,9],[0,10,18],[0,10,28],[45,63,9,[7,'N3',7]],[45,63,18],[18,40,28],[45,63,28]],
-    parks: [[18,0,24,11],[36,0,40,11],[18,32,39,35]], allotments: [[0,30,10,35]],
-    labels: [[31,20,'Castle park'],[43,10,'Civic gardens'],[28,30,'Colourful terraces']],
+    frontages: [[0,10,9],[0,10,18],[0,10,28],[45,63,9,[7,'N3',7]],[45,63,18],[19,40,28],[45,63,28]],
+    parks: [[18,0,24,11],[36,0,40,11],[20,32,38,35]], allotments: [[0,32,10,35]],
+    labels: [[31,20,'Castle quarter'],[21,9,'Bute Park'],[5,20,'Pontcanna terraces'],[52,31,'Cardiff Bay']],
     cars: ['blue','red','blue'],
-    props: [['statue',37,16],['stop',30,28],['stop',58,18],['bikes',25,18]],
-    locals: ['The park is just across the river from the neighbourhood.','The castle, the city and a quiet patch of green.','Every terrace here is painted a different colour.'],
-    description: 'Castle park · civic gardens · colourful terraces',
+    props: [['statue',37,16],['stop',30,28],['stop',58,18],['bikes',25,18],['boat',50,34]],
+    locals: ['Bute Park runs right along the river from the castle.','The castle, the city and a quiet patch of green.','Every terrace in Pontcanna is painted a different colour.'],
+    description: 'Castle quarter · Bute Park · Cardiff Bay',
   },
+  // North to south: the Thames with Caversham opposite, the railway and station, Friar Street
+  // and Broad Street, then the Kennet winding east past the Abbey ruins to meet the Thames.
   reading: {
-    landmark: [45,2], spawn: [50,16],
-    river: [0,12,63,15], bridges: [[17,11,20,16],[48,11,51,16]],
-    roads: [[0,9,38,11],[17,0,20,11],[0,29,63,31],[39,16,42,35],[0,17,63,19]],
-    plazas: [[43,11,59,18]],
+    landmark: [50,8], spawn: [51,20],
+    rivers: [
+      { path: [[5,-3],[7,1.5],[14,3],[30,3.5],[46,3],[58,3.5],[67,3.5]], width: 4, banks: 'grass' },
+      { path: [[-3,26.5],[12,26],[24,26.8],[36,26.3],[44,25.5],[52,24.5],[58,23],[61.5,18],[62,10],[62.5,3]], width: 3, banks: 'quay' },
+    ],
+    rails: [[0,7,63,7]],
+    roads: [[17,0,19,35],[0,16,41,17],[42,0,44,35]],
+    plazas: [[45,19,57,21]],
     mix: ['N0','N1','N7','N0',8,'N1','N0'],
-    frontages: [[0,16,8,[14,'N7',14]],[21,37,8],[0,38,28],[43,63,28,[8,'N1','N7',9]]],
-    parks: [[38,0,43,10],[54,0,63,10],[23,32,36,35]], allotments: [[0,32,16,35]],
-    labels: [[8,10,'Railway quarter'],[51,17,'Abbey gardens'],[28,30,'Riverside shops']],
+    frontages: [[0,16,15,['N0','N7','N1']],[20,41,15,[14,'N1',8]],[0,16,24],[20,41,24,[8,'N1','N7',9]],[0,16,35,['N1','N0','N7']],[20,41,35],[45,58,35,['N0','N1','N7']]],
+    parks: [[45,8,49,18]], allotments: [],
+    labels: [[30,8,'Railway quarter'],[47,22,'Abbey ruins'],[30,24,'Broad Street'],[28,0,'Caversham']],
     cars: ['red','blue','red'],
-    props: [['stop',30,28],['stop',10,28],['bikes',3,8],['boat',30,13],['boat',8,13]],
-    locals: ['The abbey gardens are a quiet pocket in the town.','Home in Reading, work in London: two parts of the same chapter.','The trains to London leave from just up the road.'],
-    description: 'Abbey gardens · railway quarter · riverside shops',
+    props: [['stop',30,17],['stop',10,17],['bikes',3,16],['boat',30,2],['boat',6,2]],
+    locals: ['The abbey ruins sit right beside the Kennet.','Home in Reading, work in London: two parts of the same chapter.','The trains to London leave from just up the road.'],
+    description: 'Abbey ruins · railway quarter · Broad Street',
   },
+  // The Thames runs west to east. Westminster and Parliament Square sit on the north bank at the
+  // west end, the Strand runs east towards the City's towers, and the South Bank faces them.
   london: {
-    landmark: [26,2], spawn: [31,16],
-    river: [38,0,45,35], bridges: [[37,16,46,19],[37,30,46,33]],
-    roads: [[19,0,22,35],[0,11,37,13],[0,22,37,24],[46,0,48,35],[0,32,37,34]],
-    lanes: [[49,9,63,9],[49,20,63,20],[49,31,63,31]],
-    plazas: [[23,11,37,21]],
+    landmark: [9,0], spawn: [14,15],
+    rivers: [{ path: [[-3,25],[8,25.5],[20,24.5],[32,23.5],[44,24],[54,25.5],[67,26]], width: 5, banks: 'quay' }],
+    roads: [[22,0,24,35],[25,10,63,11],[40,12,42,35],[56,12,58,35]],
+    roadPaths: [{ path: [[21,20],[32,20],[44,20.5],[54,21.5],[67,22]], width: 2 }],
+    plazas: [[6,10,21,21]],
     mix: ['N4','N4','N5','N4','N7','N5','N4'],
-    frontages: [[0,18,10],[0,18,21],[0,18,31],[23,37,31,[10,'N4','N7',10]],[49,63,9,[11,11]],[49,63,20,[11,10]],[49,63,31,[11,11]]],
-    parks: [[23,0,25,10]], allotments: [],
-    labels: [[30,20,'Westminster'],[47,21,'City skyline'],[10,23,'London streets']],
+    frontages: [[25,39,9,['N4','N5','N7','N4']],[43,55,9,[10,'N5']],[59,63,9,['N4']],[25,39,18,['N5','N4','N7']],[43,55,18,[11,11]],[0,21,35,['N4','N5','N4','N7','N4']],[25,39,35,['N4','N7','N5']],[43,55,35,[10,10]],[59,63,35,['N5']]],
+    parks: [[0,0,5,9]], allotments: [],
+    labels: [[14,19,'Westminster'],[49,11,'The City'],[32,11,'The Strand'],[30,28,'South Bank']],
     cars: ['cab','cab','red','cab'],
-    props: [['bus',6,22],['phone',24,20],['phone',3,10],['tube',36,20],['tube',12,31],['phone',50,32],['stop',28,11],['boat',40,8],['boat',40,24]],
+    props: [['bus',30,10],['phone',7,12],['tube',20,12],['tube',39,12],['phone',44,28],['stop',27,12],['statue',9,14],['statue',18,14],['boat',26,23],['boat',47,24]],
     locals: ['The Thames opens up the view between the city blocks.','A busy working chapter, with Reading waiting at the other end of the journey.','Mind the gap — the Tube is just around the corner.'],
-    description: 'Westminster · Thames embankment · city skyline',
+    description: 'Westminster · the Strand · South Bank',
   },
+  // Radcliffe Square among the colleges, the High Street running east over Magdalen Bridge, the
+  // Cherwell down the east side, and Christ Church Meadow above the Thames (the Isis) to the south.
   oxford: {
     landmark: [27,5], spawn: [32,19],
-    river: [51,0,55,35], bridges: [[50,18,56,21],[50,30,56,32]],
-    roads: [[19,0,22,35],[0,13,25,16],[0,24,50,26],[39,0,42,35]],
+    rivers: [
+      { path: [[-3,33.5],[12,33],[26,34],[40,33.5],[50,33.8],[57,35],[60,38]], width: 3, banks: 'grass' },
+      { path: [[53.5,-3],[53,8],[54.5,17],[53.5,26],[51,31],[48,34]], width: 3, banks: 'grass' },
+    ],
+    roads: [[19,0,22,35],[0,13,25,16],[0,24,63,26],[39,0,42,26]],
     plazas: [[23,13,38,23]],
     mix: [12,'N6','N6','N7','N6',13,'N6'],
-    frontages: [[0,18,12],[0,18,23],[0,18,34],[23,38,34,[13,'N6','N6',13]],[43,50,9,[12]],[43,50,34,['N6','N6']],[57,63,9,['N6']]],
-    parks: [[23,0,38,4],[43,12,49,23],[57,12,63,35]], allotments: [],
-    labels: [[31,25,'Radcliffe Square'],[10,25,'College lanes'],[59,27,'Riverside meadow']],
+    frontages: [[0,18,12],[0,18,23],[43,50,9,[12]],[43,50,23,[13,'N6']],[57,63,9,['N6']],[57,63,23,['N6']]],
+    parks: [[23,0,38,4],[0,27,50,31],[57,27,63,31]], allotments: [],
+    labels: [[31,23,'Radcliffe Square'],[10,22,'College lanes'],[30,29,'Christ Church Meadow'],[60,26,'Magdalen Bridge']],
     cars: [],
-    props: [['punt',52,6],['punt',53,24],['punt',52,34],['cycles',24,23],['cycles',36,23],['cycles',10,13],['cycles',3,24],['bikes',44,24],['statue',30,23]],
+    props: [['punt',52,6],['punt',53,20],['punt',30,33],['punt',8,33],['cycles',24,23],['cycles',36,23],['cycles',10,13],['cycles',3,24],['bikes',44,24],['statue',30,23]],
     locals: ['There are quiet college lanes just beyond the square.','Oxford for work, the Cotswolds for home.','Everyone cycles here — mind the bikes.'],
-    description: 'College lanes · Radcliffe Square · riverside meadows',
+    description: 'Radcliffe Square · college lanes · Christ Church Meadow',
   },
 };
 
@@ -184,8 +219,21 @@ for (const [id,s] of Object.entries(specs)) {
   const free=(x0,y0,x1,y1,kinds=['grass'])=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)
     if(!inside(x,y)||reserved[at(x,y)]||!kinds.includes(terrain[at(x,y)])||layers.Detail[at(x,y)])return false;return true;};
 
+  // Rivers and curved roads follow smooth centrelines: [[x,y],…] in tiles, extended past the edge.
+  const brush=(path,width,paint)=>{
+    for(const [cx,cy] of smooth(path)){
+      const r=width/2;
+      for(let y=Math.floor(cy-r)-1;y<=Math.ceil(cy+r);y++)for(let x=Math.floor(cx-r)-1;x<=Math.ceil(cx+r);x++)
+        if(inside(x,y)&&(x+.5-cx)**2+(y+.5-cy)**2<=r*r)paint(x,y);
+    }
+  };
   if(s.river)rect(...s.river,'water');
-  for(const r of s.roads)rect(...r,'road');
+  for(const river of s.rivers??[])brush(river.path,river.width,(x,y)=>{terrain[at(x,y)]='water';});
+  // A road that meets water becomes a bridge.
+  const road=(x,y)=>{terrain[at(x,y)]=terrain[at(x,y)]==='water'||terrain[at(x,y)]==='bridge'?'bridge':'road';};
+  for(const [x0,y0,x1,y1] of s.roads)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(inside(x,y))road(x,y);
+  for(const r of s.roadPaths??[])brush(r.path,r.width,road);
+  for(const [x0,y0,x1,y1] of s.rails??[])for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(inside(x,y)&&terrain[at(x,y)]!=='road')terrain[at(x,y)]='rail';
   for(const r of s.plazas)rect(...r,'plaza');
   for(const [x0,y0,x1,y1] of s.lanes??[])for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(terrain[at(x,y)]==='grass')terrain[at(x,y)]='pave';
   for(const [x0,y0,x1,y1] of s.bridges??[])rect(x0,y0,x1,y1,'bridge');
@@ -194,6 +242,11 @@ for (const [id,s] of Object.entries(specs)) {
   reserve(lx-1,ly-1,lx+10,ly+11);
   reserve(s.spawn[0]-2,s.spawn[1]-2,s.spawn[0]+2,s.spawn[1]+2);
   for(const r of [...s.parks,...s.allotments])reserve(...r);
+  // Embanked rivers get a paved walk along the water; natural banks stay grass.
+  for(const river of s.rivers??[])if(river.banks==='quay')for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(terrain[at(x,y)]!=='grass')continue;
+    if(neighbours.some(([dx,dy])=>inside(x+dx,y+dy)&&terrain[at(x+dx,y+dy)]==='water'))terrain[at(x,y)]='pave';
+  }
   // Paved quays define the river edge; the banks remain freely walkable.
   if(s.river) {
     const [x0,y0,x1,y1]=s.river;
@@ -278,11 +331,11 @@ for (const [id,s] of Object.entries(specs)) {
     else if(kind==='pave'||kind==='built')layers.Ground[at(x,y)]=C+T.pave;
     else if(kind==='alley')layers.Ground[at(x,y)]=C+T.cobble;
     else if(kind==='bridge')layers.Ground[at(x,y)]=C+T.pave;
+    else if(kind==='rail')layers.Ground[at(x,y)]=C+T.rail;
     else if(kind==='grass')layers.Ground[at(x,y)]=1+(x*7+y*3)%4;
   }
   if(id==='london'||id==='reading')for(const [x0,y0,x1,y1]of s.roads)if(x1-x0>y1-y0)for(let x=x0+2;x<x1;x+=3)if(terrain[at(x,y0+1)]==='road')layers.Ground[at(x,y0+1)]=C+T.mark;
-  if(id==='reading')for(let x=0;x<17;x++)if(terrain[at(x,0)]!=='road')layers.Ground[at(x,0)]=C+T.rail;
-  for(const [x0,y0,x1,y1]of s.bridges??[]) for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)stamp('Detail',x,y,3,50,1,1,C);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(terrain[at(x,y)]==='bridge')stamp('Detail',x,y,3,50,1,1,C);
   // Zebra crossings where a vertical road meets the plaza or a frontage.
   for(const [x0,y0,x1,y1] of s.roads)if(y1-y0>x1-x0)for(const y of [y0+2,y1-2])
     if(y>0&&y<H-1&&[...Array(x1-x0+1)].every((_,i)=>terrain[at(x0+i,y)]==='road'&&terrain[at(x0+i,y-1)]==='road'&&terrain[at(x0+i,y+1)]==='road'))
@@ -300,11 +353,11 @@ for (const [id,s] of Object.entries(specs)) {
   // Civic squares have market stalls, fountains and seating, rather than empty paving.
   const civic = {
     derby: [[24,18,'stall'],[27,18,'stall'],[38,15,'fountain'],[33,19,'bench']],
-    nottingham: [[24,17,'stall'],[24,20,'stall'],[27,20,'stall'],[37,17,'fountain'],[35,21,'bench']],
+    nottingham: [[24,17,'stall'],[24,19,'stall'],[27,19,'stall'],[37,17,'fountain'],[33,21,'bench']],
     leeds: [[25,18,'bench'],[38,16,'fountain'],[29,18,'stall']],
     cardiff: [[24,16,'bench'],[34,16,'bench'],[27,15,'stall']],
-    reading: [[43,17,'bench'],[57,17,'bench'],[55,12,'fountain']],
-    london: [[24,18,'bench'],[33,18,'bench'],[34,15,'fountain']],
+    reading: [[46,20,'bench'],[55,20,'bench']],
+    london: [[8,18,'bench'],[17,18,'bench'],[12,16,'bench']],
     oxford: [[24,21,'bench'],[36,21,'bench'],[24,16,'stall']],
   };
   for(const [x,y,kind] of civic[id]) {

@@ -9,8 +9,8 @@
   "area": "derby",
   "description": "Cathedral Quarter · brick terraces · riverside mills",
   "map": [
-   36,
-   26.6
+   32,
+   31.8
   ]
  },
  {
@@ -21,10 +21,10 @@
   "y": 32,
   "story": "Nottingham was also part of my school and college years, alongside Derby.",
   "area": "nottingham",
-  "description": "Old Market Square · lace warehouses · old town lanes",
+  "description": "Old Market Square · Lace Market · Castle Rock",
   "map": [
-   60.7,
-   28.6
+   59.3,
+   33.9
   ]
  },
  {
@@ -37,8 +37,8 @@
   "area": "leeds",
   "description": "University quarter · civic square · canal wharves",
   "map": [
-   48,
-   2.6
+   52,
+   1.6
   ]
  },
  {
@@ -49,38 +49,38 @@
   "y": 48,
   "story": "My first job brought me to Cardiff. It is also where I met my wife.",
   "area": "cardiff",
-  "description": "Castle park · civic gardens · colourful terraces",
+  "description": "Castle quarter · Bute Park · Cardiff Bay",
   "map": [
    11.3,
-   77.6
+   78.6
   ]
  },
  {
   "id": "reading",
   "city": "Reading",
   "name": "Reading Abbey",
-  "x": 720,
-  "y": 32,
+  "x": 800,
+  "y": 128,
   "story": "I lived in Reading after moving jobs to work in London.",
   "area": "reading",
-  "description": "Abbey gardens · railway quarter · riverside shops",
+  "description": "Abbey ruins · railway quarter · Broad Street",
   "map": [
-   62.7,
-   78.6
+   65.3,
+   79.7
   ]
  },
  {
   "id": "london",
   "city": "London",
   "name": "Elizabeth Tower",
-  "x": 416,
-  "y": 32,
+  "x": 144,
+  "y": 0,
   "story": "I worked in London while living in Reading.",
   "area": "london",
-  "description": "Westminster · Thames embankment · city skyline",
+  "description": "Westminster · the Strand · South Bank",
   "map": [
-   88,
-   75.5
+   88.7,
+   76.6
   ]
  },
  {
@@ -91,10 +91,10 @@
   "y": 80,
   "story": "A new job brought me to Oxford, while I made my home in the Cotswolds.",
   "area": "oxford",
-  "description": "College lanes · Radcliffe Square · riverside meadows",
+  "description": "Radcliffe Square · college lanes · Christ Church Meadow",
   "map": [
-   59.3,
-   54.7
+   63.3,
+   57.8
   ]
  },
  {
@@ -107,8 +107,8 @@
   "area": "cotswolds",
   "description": "Stone cottages · village green · church · orchard",
   "map": [
-   34,
-   51.6
+   36.7,
+   58.9
   ]
  },
  {
@@ -121,8 +121,8 @@
   "area": "peak-district",
   "description": "Mam Tor · gritstone edges · stepping stones · stone hamlet",
   "map": [
-   12.7,
-   20.3
+   28,
+   6.8
   ]
  }
 ]
