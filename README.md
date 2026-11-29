@@ -1,70 +1,49 @@
-# Daniel Madeley — personal site
+<a href="https://danielcmadeley.com">
+  <img src="public/og/default.png" alt="Daniel Madeley — software for structural engineering and construction" width="100%" />
+</a>
 
-An Astro site whose homepage is an explorable Phaser world containing Derby, Nottingham, Leeds, Cardiff, Reading, London, Oxford and the Cotswolds. Each place occupies a full 64 × 36 tile district, with its own streets, architecture, residents and landmarks. Enter the Workshop for work, the Library for writing, and the Post office for contact. Content pages stay as ordinary HTML with a Back to village link. Construction technology runs through village life: survey drones, material robots, and a robot maintenance bench. Content is draft; public release remains blocked.
+<h1>Hi, I’m Daniel 👋</h1>
 
-## Run
+**Computational engineer.** I build software for structural engineering and construction: browser-based design tools, engineering automation, and geospatial software that puts buildings in exactly the right place on the map.
 
-Requires Node >=22.12 and npm >=9.6.5 (developed with Node 26.11.1).
+[![Website](https://img.shields.io/badge/danielcmadeley.com-21201c?style=flat-square&logo=googlechrome&logoColor=white)](https://danielcmadeley.com)
+[![Email](https://img.shields.io/badge/Email-21201c?style=flat-square&logo=maildotru&logoColor=white)](mailto:daniel@madeleydesignstudio.com)
+[![Madeley Design Studio](https://img.shields.io/badge/Madeley_Design_Studio-2f5643?style=flat-square)](https://madeleydesignstudio.com)
+[![RSS](https://img.shields.io/badge/RSS-8d8d86?style=flat-square&logo=rss&logoColor=white)](https://danielcmadeley.com/rss.xml)
+<!-- Add LinkedIn: [![LinkedIn](https://img.shields.io/badge/LinkedIn-0a66c2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/YOUR-HANDLE/) -->
 
-```sh
-npm ci
-npm run dev
-```
+## What I’m working on
 
-Open http://localhost:4321. Other commands:
+- 🏗️ **Struxure**: a structural engineering business I’m starting, with its own calculation software: checkable Eurocode calculations for small UK practices, from a deterministic engine with auditable reports. AI can call the tools, but it never does the maths.
+- 🧭 **[Madeley Design Studio](https://madeleydesignstudio.com)**: my studio, building software, sites and custom tools for the architecture, engineering and construction industry. It runs on **madeleydesignOS**, our internal operating system for daily studio work.
+- 🗺️ **Okuluz**: neighbourhood intelligence that turns government open data into clear map layers and grounded answers about a place.
+- 🎮 **[danielcmadeley.com](https://danielcmadeley.com)**: my site, which opens as a pixel-art Britain of the places I have lived. This repository is its source.
 
-```sh
-npm run check
-npm run build
-npm test
-npm run preview
-npm run plan -- --stage preview
-npm run deploy -- --stage preview --yes
-npm run deploy -- --stage prod --yes
-```
+## How I work
 
-`npm test` checks the built HTML, so build first. `npm run build:release` intentionally fails while the release checklist is incomplete. A noindex build is not private: client drafts must stay local or behind access protection.
+I build tools engineers can check. That means showing the data behind every number, labelling what is not yet verified, and writing down how the work is built, with hand calculations that the tests keep honest.
 
-Deploy uses Alchemy (`alchemy.run.ts`) to Cloudflare Workers Assets. See [docs/deployment.md](docs/deployment.md). Copy `.env.example` to `.env` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, or run `npx alchemy profile edit --add cloudflare`. Preview stage → `workers.dev`; prod → https://danielcmadeley.com.
+## Writing
 
-## Architecture
+<!-- BLOG-POST-LIST:START -->
+- [Abacus: a week of frames, grids and honest labels](https://danielcmadeley.com/writing/abacus-week-of-frames-and-grids/)
+- [Building this Cotswolds portfolio](https://danielcmadeley.com/writing/building-this-site/)
+<!-- BLOG-POST-LIST:END -->
 
-- `src/pages/`: `/` is the village; `/work/`, `/writing/`, `/contact/` are content.
-- `src/layouts/`: village shell vs content pages (Back to village only).
-- `src/content/work/`: schema-validated Markdown case studies, all currently drafts.
-- `src/components/`: project cards and village overlay.
-- `src/village/bootstrap.ts`: homepage village boot, loading/error fallback.
-- `src/village/game.ts`: walkable Phaser world, three building interiors, villagers, grazing sheep, stream ripples, day/night lighting, resize/pause/cleanup and reduced-motion support.
-- `src/lib/destinations.ts`: shared HTML destination routes and workshop case-study route.
-- `scripts/art/cotswolds.lua`: native pixel-art architecture and scenery; applied by the tileset generator. Regional scenery uses rows 63–90; sheep animation frames are read directly from the tileset.
-- `scripts/art/construction-tech.lua`: church scaffolding, roof repairs, digital site board, surveying and robot maintenance props; applied after the regional art.
-- `art/*.aseprite`: village tileset (including interiors), engineer, villagers and construction robots/drones; edit in Aseprite, then run `npm run art:export` to write `public/village/tiles.png`, `engineer.png`, `villagers.png`, `robots.png` and `poster.png`.
-- `public/village/interiors/*.tmj`: Workshop, Library and Post office. Rectangles with a `link` open that page; the `exit` rectangle on the door mat leads back outside. Village building rectangles carry an `interior` naming the map to enter. The design studio cottage is scenery only.
-- Villagers: polylines with `npc` (a character in `villagers.png`), `speed` and `lines` (what they say, separated by `|`).
-- `public/village/village.tmj`: the Tiled map (open it in Tiled; the tileset is embedded). `collides`/`walkable` tile properties drive movement, the `Objects` layer holds the spawn point, destination rectangles and construction-site workers (polylines with an `actor` property: `rover`, `welder`, `drone`, `cargo` or `crane`, plus `speed` and optional `loop`/`drop`), and the Path/Water terrain sets autotile. Re-run `npm run art:export` after editing so the poster matches.
-- Day/night: the village is lit from the real sun position for the visitor's local time, with location estimated from their time zone (no permission prompt). Tiles and point objects with a `light` radius and `color` glow from dusk. Preview any time with `/?time=23:00`.
-- `npm run art:generate` re-creates the first drafts from `scripts/art/` and refuses to overwrite existing sources.
+## Tools I reach for
 
-Content destinations are available as ordinary links without JavaScript (homepage fallback and HUD). The homepage is the village. Workshop, Library and Post office have enterable interiors; the design studio, church, inn and residential cottages are scenery. Leaving a content page returns via Back to village. Standard document navigation; no client router.
+<p>
+  <img src="https://skillicons.dev/icons?i=ts,react,astro,vue,elixir,rust,py,fastapi,go,postgres,tailwind,threejs,cloudflare,bun,figma&perline=15" alt="TypeScript, React, Astro, Vue, Elixir, Rust, Python, FastAPI, Go, PostgreSQL, Tailwind, Three.js, Cloudflare, Bun and Figma" />
+</p>
 
-## City areas
+Plus Effect, Hono, Expo, Phoenix and Drizzle on the software side, and on the engineering side: Eurocodes and the UK National Annexes, the SCI Blue Book, finite element and direct stiffness analysis, IFC, GeoPackage and QGIS. I plan in Obsidian, track in Linear, and run a small homelab for development.
 
-- `public/village/village.tmj` preserves the original Cotswolds area.
-- `public/village/cities/*.tmj` contains seven equally sized city areas.
-- `public/village/world.tmj` combines the areas and countryside into the playable world.
-- `scripts/art/city-tiles.lua` authors the city architecture and street furniture.
-- `scripts/art/add-life-places.mjs` builds the seven city layouts.
-- `scripts/art/compose-world.mjs` composes their tiles, residents, landmarks and arrivals into one world.
-- `src/village/landmarks.json` holds the place names, personal stories and minimap positions.
+## About this repository
 
-Use the minimap to travel directly to a place, or explore on foot. Tap-to-walk routes around obstacles. The Cotswolds retains the Workshop, Library and Post office interiors.
+<a href="https://danielcmadeley.com"><img src="docs/world-previews/world.png" alt="The pixel world: Leeds, the Peak District, Derby, Nottingham, the Cotswolds, Oxford, Cardiff, Reading and London, joined by the Thames, Severn, Trent and the M1 and M4" width="100%" /></a>
 
-`npm run art:cities` regenerates the city atlas, city maps and combined world. This overwrites generated city layouts; make layout changes in the generator. It preserves the original Cotswolds area.
+The site is built with **Astro** and **Phaser**, with art in **Aseprite** and maps in **Tiled**, and is deployed to **Cloudflare** with **Alchemy**. The homepage is a walkable map of Britain: Derby and Nottingham, where I grew up; Leeds, where I went to university; Cardiff, London and Reading; and Oxford and the Cotswolds today. Real rivers, roads and landmarks link them together. Each building opens a page of work or writing.
 
-See [the district overview](docs/world-previews/districts.png) for all eight areas at the same scale.
+Developer notes are in **[docs/development.md](docs/development.md)**.
 
-## Planning and handoff
-
-Start with [the revised plan](docs/implementation-plan.md) and [original brief](personal-site-agent-build-brief.md). See [QA](docs/qa.md), [assets](docs/assets.md), and [release requirements](docs/release-checklist.md).
-
-Next: authenticate Cloudflare for Alchemy and deploy preview/prod; review the design and turn one case-study outline into approved, evidence-backed content.
+<sub>Derby → Leeds → Cardiff → London → Oxford · Based in the Cotswolds, England</sub>
