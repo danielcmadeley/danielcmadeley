@@ -18,7 +18,7 @@ Only then would I add a simple building model: span widths, eaves and ridge heig
 
 ## Keep the pressure zones visible
 
-Take three adjacent pitched spans and wind normal to the ridges. Before I look at a single line load, I want a drawing that shows where each external pressure coefficient was applied. I want to see which rules were used for the successive spans and which internal pressure case goes with the result. If the calculation only returns a pressure per frame, I can't tell whether it picked the right coefficient and put it in the wrong place.
+Take three adjacent pitched spans and wind normal to the ridges. Before I look at a single line load, I want a drawing that shows where each external pressure coefficient was applied. I want to see which rules were used for the successive spans and which internal pressure case goes with the result. A per-frame result alone won't tell me whether the calculation picked the right coefficient and put it in the wrong place.
 
 The output I'd use is a sketch alongside a small schedule: zone, coefficient, net pressure, tributary width and the resulting load on the frame. I'd start by comparing that with a hand calculation and a CSV checked alongside the Tekla model. No plug-in needed. If the results disagree, the schedule should make it possible to point to the first line where they part company.
 

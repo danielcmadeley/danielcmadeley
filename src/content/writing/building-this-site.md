@@ -1,12 +1,12 @@
 ---
 title: Building this Cotswolds portfolio
-summary: How a game-first Astro site, Phaser village, pixel art, and Cloudflare deploy came together — and why the homepage is a place you walk through.
+summary: Why I made a walkable pixel village the front door to a static Astro portfolio, and how the site still works when someone skips the game.
 date: 2026-10-11
 tags: [Astro, Phaser, Cloudflare, Pixel art]
 status: published
 ---
 
-<figure class="article-hero">
+<figure class="article-hero pixel-figure">
   <img src="/writing/building-this-site/village-day.webp" alt="Top-down pixel Cotswolds village at 2pm, with cottages, a river bridge, villagers, and Workshop, Library, and Post office links" width="1440" height="900" loading="eager" />
   <figcaption>The homepage at mid-afternoon — navigation by walking into buildings, with HTML destinations as a fallback.</figcaption>
 </figure>
@@ -17,7 +17,7 @@ Most portfolios open with a hero and a grid of cards. This one opens in a small 
 
 The HTML pages still exist — they have to, for accessibility, search engines, and anyone who turns JavaScript off — but the intended path is the map. The village is navigation with atmosphere, not a game that traps the content inside a canvas. From writing, work, or contact, the studio mark opens a notes home; `[V]` returns to the square.
 
-<figure>
+<figure class="pixel-figure">
   <img src="/writing/building-this-site/village-dusk.webp" alt="The same village at dusk with lit windows, street lamps, and a moon clock reading 7:45 PM" width="1440" height="900" loading="lazy" />
   <figcaption>Same square at dusk. Lighting follows solar elevation for a time-zone-derived location; <code>?time=HH:MM</code> previews any hour.</figcaption>
 </figure>
@@ -30,9 +30,9 @@ The HTML pages still exist — they have to, for accessibility, search engines, 
 
 **Aseprite** and **Tiled** own the art and maps. Generators under `scripts/art/` can scaffold tilesets and maps; once the `.aseprite` and `.tmj` files exist they are the source of truth. Robot and drone sprites were iterated the same way — regenerate, export, look at them in the square.
 
-**Alchemy** deploys the static build to Cloudflare Workers Assets, with a custom domain on `danielcmadeley.com`. Preview and production are separate stages. The site stays `noindex` until the release checklist is complete; draft case studies are labelled as drafts on purpose.
+**Alchemy** deploys the static build to Cloudflare Workers Assets. Preview and production are separate: preview builds ask search engines to stay away, while production exposes the published pages and keeps the draft case studies out of the index.
 
-<figure>
+<figure class="pixel-figure">
   <img src="/writing/building-this-site/village-map.webp" alt="Full village map poster showing cottages, church scaffolding, sheep pasture, river, and robots" width="1024" height="1024" loading="lazy" />
   <figcaption>A full map render of the square — workshop, library, post office, church works, and the sheep pasture across the bridge.</figcaption>
 </figure>
@@ -41,29 +41,24 @@ The HTML pages still exist — they have to, for accessibility, search engines, 
 
 The homepage is the overlay. If Phaser fails to load, a short HTML fallback lists Workshop, Library, and Post office so the site remains usable. The studio welcome is only on the content side, opened from the mark on writing, work, and contact.
 
-About as a standalone page was dropped. The design-studio cottage is scenery. Work, writing, and contact are the three destinations that matter.
+At launch, Work, Writing and Contact were the village's three destinations. They still have normal URLs, so a reader can go straight to a note or send someone a case study. The [Studio page](/studio/) now gives someone arriving that way a little more context about who made the site.
 
 <figure>
   <img src="/writing/building-this-site/workshop.webp" alt="Workshop page listing draft case studies with technical diagrams and Back to village link" width="1280" height="1200" loading="lazy" />
-  <figcaption>Inside the Workshop: case studies as a bench list, drafts marked honestly, still one click back to the village.</figcaption>
+  <figcaption>The Workshop at launch. The current work pages still distinguish draft case studies from approved work.</figcaption>
 </figure>
 
 ## Content and honesty
 
-The workshop case studies are still drafts. They follow a problem → contribution → approach → outcome shape, but outcomes and permissions are not invented for polish. The library can hold real articles as they become ready; this post is the first shelf occupancy.
-
-Contact is framed as “work with me”: what is a good fit, and a clear mailto. No fake metrics, no placeholder social proof.
+The Workshop pages don't have to fill a grid or hit a launch date. A case study can explain the design problem while its results and any client details are still being reviewed. Writing is different: each note can go live as soon as it stands on its own. This one was the first.
 
 <figure>
   <img src="/writing/building-this-site/library.webp" alt="Library writing index showing this article On the shelf and upcoming reading-list topics" width="1280" height="1200" loading="lazy" />
-  <figcaption>The Library shelf after this piece shipped — one published note, and a short reading list for what comes next.</figcaption>
+  <figcaption>The Library at launch, when it held just this article.</figcaption>
 </figure>
 
-## What I would change next
+## Coming back to it
 
-- Turn draft case studies into publishable ones with approved wording and diagrams.
-- Ship a second article from a real engineering project, not only meta writing about the site.
-- Tighten performance budgets for the Phaser download on slower phones.
-- Finish release gates (indexing, sitemap, social cards) once the content is ready.
+The [Library](/writing/) now has engineering notes, including [a week building Abacus](/writing/abacus-week-of-frames-and-grids/). The map has also grown beyond the original square. Neither change makes the original test any less useful: can someone get what they came for, even if they have no interest in playing?
 
-Until then, the village stays the front door — and the Library finally has something on the desk.
+I'd still like to spend more time measuring the first Phaser download on slower phones. The village can be the front door without making every visitor wait at it.

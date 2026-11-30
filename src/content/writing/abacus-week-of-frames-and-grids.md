@@ -1,6 +1,6 @@
 ---
 title: "Abacus: a week of frames, grids and honest labels"
-summary: Six days and 29 commits on my structural engineering toolkit — phone-first editing, survey-grade British National Grid, steel trusses sized from the Blue Book, and Eurocode member checks that say plainly they are not yet verified.
+summary: Six days on my structural engineering toolkit, from editing frames on a phone to tracing a steel section back to the Blue Book and checking grid conversions against PROJ.
 date: 2026-11-05
 tags: [Structural engineering, Eurocodes, GIS, Abacus]
 status: published
@@ -14,7 +14,7 @@ Abacus is a toolkit of structural engineering tools I'm building, all sharing on
 - **Calculations** holds calc sheets.
 - **Knowledge Base** holds the standards the other tools are built on.
 
-The week from 31 October to 5 November was the busiest stretch so far: 29 commits ahead of a beta planned for 24 November. This note covers what changed and, more usefully, how I worked to keep a fast week from producing numbers nobody could check.
+From 31 October to 5 November I made 29 commits ahead of a planned beta. The most useful changes came from putting the software in awkward situations: a file that reopened but couldn't be edited, a steel check with an incomplete load combination, and a map coordinate that needed to round-trip. Each exposed a different way software can look right while doing the wrong thing.
 
 ## Building for the phone in my hand
 
@@ -83,7 +83,7 @@ On top of that:
 - **GeoPackage export** opens in QGIS on the correct coordinate reference system without reprojection.
 - **The map shows only the UK.** Everything else is painted in the basemap's water colour, and place and road labels are replaced with UK-only ones, road number badges included. A building can only be placed in Great Britain, because that is where the grid transformation is valid.
 
-The aim was never to turn Abacus into a GIS. It was to make sure that anything it hands to a GIS team arrives in their coordinate system, in the right place.
+The aim was to make sure an export arrives in the right coordinate system and the right place. The sub-millimetre agreement above is a comparison between implementations of the transformation. It is separate from the residuals at the test points and doesn't tell you how accurately the original position was measured.
 
 ## How the week was run
 
@@ -93,9 +93,9 @@ Looking back over the sessions, a few habits did most of the work:
 - **Docs with hand calculations.** Every engineering change updates the guide with a worked example by hand, and tests pin the numbers those examples quote. If the software and the worked example drift apart, the build fails.
 - **Label what isn't verified.** Placeholder tables, unreviewed checks and unconfirmed sources are marked as such in the app, in the PDFs and in the QA register. It's less impressive in a demo, but it's the only honest way to put engineering software in front of engineers before it has been checked.
 
-## Next
+## What this left open
 
 - Technical review of the Frame 2D member checks, before they leave preview.
 - Steel columns sized properly, not from the placeholder table.
 - Open ground data and borehole logs in Stage 2, so a scheme can start from something better than a guess before site investigation.
-- The beta.
+- Set a beta scope that people can test without mistaking the preview checks for verified design tools. I wrote more about that in [What beta means in Abacus](/writing/what-beta-means-in-abacus/).

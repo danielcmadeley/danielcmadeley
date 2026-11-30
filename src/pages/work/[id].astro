@@ -34,14 +34,14 @@ const isDraft = project.data.status !== 'approved';
     </header>
     {isDraft && (
       <aside class="editorial-note">
-        Working outline from the site brief. Details, personal contributions, imagery, and outcomes need review before release.
+        Draft case study. Project details, individual contributions and results are awaiting review.
       </aside>
     )}
     <div class="prose">
       <p class="editorial-deck">{project.data.summary}</p>
       <figure class="article-art">
         <ProjectArt kind={project.data.visual} />
-        <figcaption>Concept illustration for this portfolio — not a project diagram.</figcaption>
+        <figcaption>{project.data.visualCaption ?? 'Concept illustration for this portfolio.'}</figcaption>
       </figure>
       <Content />
     </div>

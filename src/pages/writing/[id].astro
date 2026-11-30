@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import PortalWindFigure from '../../components/PortalWindFigure.astro';
 import { personLd, profile } from '../../lib/profile';
 
 export async function getStaticPaths() {
@@ -76,6 +77,7 @@ const jsonLd = [
     </header>
     <div class="prose">
       <p class="editorial-deck">{post.data.summary}</p>
+      {post.id === 'a-wind-engine-you-can-check' && <PortalWindFigure />}
       <Content />
     </div>
     <aside class="author-note" aria-label="About the author">

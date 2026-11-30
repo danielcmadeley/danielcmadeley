@@ -1,0 +1,53 @@
+---
+const spans = [
+  'M108 100 167 52 227 100 352 48 292 0 233 48Z',
+  'M227 100 292 61 357 100 482 48 417 9 352 48Z',
+  'M357 100 404 64 451 100 576 48 529 12 482 48Z',
+];
+---
+<figure class="wind-figure">
+  <fieldset>
+    <legend>Which span meets the wind first?</legend>
+    <input id="wind-from-left" type="radio" name="wind-direction" checked />
+    <label for="wind-from-left">From the left</label>
+    <input id="wind-from-right" type="radio" name="wind-direction" />
+    <label for="wind-from-right">From the right</label>
+    <svg viewBox="58 -12 560 220" role="img" aria-label="Three unequal pitched roof spans. The highlighted span changes with the selected wind direction.">
+      <g class="wind-roofs" stroke-linejoin="round">
+        {spans.map((d) => <path d={d} />)}
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M108 100 167 52 227 100 292 61 357 100 404 64 451 100M108 100v65m119-65v65m130-65v65m94-65v65m0 0 125-52V48M108 165h343M167 52 292 0m0 61L417 9m-13 55 125-52" />
+        <path class="wind-from-left" d="M77 186h75m-10-8 10 8-10 8" />
+        <path class="wind-from-right" d="M488 186h75m-65-8-10 8 10 8" />
+      </g>
+    </svg>
+    <p class="wind-from-left">The left-hand span is upwind.</p>
+    <p class="wind-from-right">The right-hand span is upwind.</p>
+  </fieldset>
+  <figcaption>Reversing the wind changes which span comes first, without changing the roof. The highlight shows span order, not code pressure zones or design coefficients.</figcaption>
+</figure>
+
+<style>
+  fieldset {
+    margin: 0;
+    padding: clamp(0.85rem, 3vw, 1.5rem);
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--moss);
+    font: 13px/1.6 var(--mono);
+  }
+  legend { padding-inline: 0.4rem; color: var(--ink); }
+  label { margin-inline: 0.15rem 0.8rem; color: var(--ink); cursor: pointer; }
+  svg { display: block; width: 100%; height: auto; margin-block: 1rem 0.6rem; }
+  .wind-roofs { fill: transparent; stroke: currentColor; stroke-width: 2; }
+  #wind-from-left:checked ~ svg .wind-roofs > :first-child,
+  #wind-from-right:checked ~ svg .wind-roofs > :last-child { fill: var(--draft-rule); }
+  #wind-from-left:checked ~ .wind-from-right,
+  #wind-from-left:checked ~ svg .wind-from-right,
+  #wind-from-right:checked ~ .wind-from-left,
+  #wind-from-right:checked ~ svg .wind-from-left { display: none; }
+  .wind-figure p { margin: 0; color: var(--ink); }
+</style>

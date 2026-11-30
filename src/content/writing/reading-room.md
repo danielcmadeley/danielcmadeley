@@ -1,6 +1,6 @@
 ---
 title: Turning the Library into a reading room
-summary: The village gets you to the content; this week was about what happens once you arrive. Paper, a serif reading column, a memo-style header, and fewer boxes on the Writing and Work pages.
+summary: How I gave Writing and Work a quieter reading layout while keeping the pixel village as the front door.
 date: 2026-11-28
 tags: [Astro, CSS, Typography]
 status: draft
@@ -8,9 +8,9 @@ status: draft
 
 ## The problem with arriving
 
-The homepage is a village you walk through. Step into the Library or the Workshop and you used to land on pages that looked like a different site — the same green-tinted chrome as the rest of the content side, tag pills, a featured card with a thumbnail, a pager that only ever had one page, and case-study rows each carrying a small illustration.
+The homepage is a village you walk through. Step into the Library and you used to land on a list built for a catalogue: topic pills, a featured card and a pager. There was one article. “Featured” meant showing it twice, and the pager had nowhere to go.
 
-None of it was wrong. It was just built for browsing a catalogue, and there is no catalogue yet: one published note and three draft case studies. All that apparatus around so little content made the pages feel emptier, not fuller.
+The Workshop had a similar problem. Every row carried a small drawing, but none was large enough to tell you much about the project. The article itself was a better place to give a drawing room and explain what it showed.
 
 So this week's change was to stop decorating and make Writing and Work feel like somewhere you read.
 
@@ -35,7 +35,7 @@ A few smaller fixes rode along:
 
 ## A header like a memo
 
-The article header used to be eyebrow, title, lede, tag pills. It is now closer to the top of a memo:
+The article header used to repeat much of the index: headline, summary and tag pills. I tried something closer to a memo:
 
 ```
 The library / Field note
@@ -47,7 +47,7 @@ Reading time:  4 min read
 Topics:        Astro, CSS, Typography
 ```
 
-It is a `<dl>` laid out as a two-column grid, with a rule underneath. The summary that used to sit in the header moves down into the body as a deck paragraph, so the header is pure metadata and the article starts with words, not chrome.
+It is a `<dl>` laid out as a two-column grid. The summary moves down into the body, where it reads as the opening rather than another line of metadata.
 
 Case studies use the same pattern — Category, Status, Topics. A draft now says so in the Status line (*Draft · Not approved for publication*) and, separately, in a single ruled note in mono. Before, it was a tinted callout box with a bold heading, which made the warning the loudest thing on the page.
 
@@ -59,15 +59,8 @@ On Writing, that meant removing the featured card and the pager. With one post, 
 
 On Work, the per-row illustrations went. They were concept art, not project diagrams, and at thumbnail size they read as decoration. The drawing still appears inside each case study, captioned honestly as a concept illustration. Draft status becomes a small label under the category, and the page-level draft note only renders if any draft exists — so it will disappear on its own once the case studies are approved.
 
-## What it cost
+## Where an illustration belongs
 
-Overall the change came to about 190 lines added and 180 removed across six files, most of it in `content.css`. Several things were deleted outright: the tag styles, the featured-card variants, the pager, the row-with-picture layout, the old draft notice and two colour tokens nothing uses any more.
+I don't want the reading room to be unillustrated. I want the picture to turn up at the point where it can do some work. A [roof that responds to a change in wind direction](/writing/a-wind-engine-you-can-check/) can carry a point the text would otherwise have to spell out. A tiny crop of the same roof in the index would tell you less than the title.
 
-I like that balance. A redesign that ends up roughly the same size as what it replaced, while doing less on screen, usually means the old version had decisions in it that nobody was still making.
-
-## Still to do
-
-- Check the new palette against the village pages in both directions, since walking in and out of buildings is now a visible change of paper.
-- Run contrast checks on the sepia greys, particularly the label ink on paper.
-- Decide whether the contact page belongs in the reading room or stays with the village.
-- Write the next note — one from a real engineering project, as promised last time.
+That's the distinction I want to keep: the index helps you choose what to read, and the article gives the text and the pictures enough space to explain it.

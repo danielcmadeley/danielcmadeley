@@ -12,6 +12,7 @@ const work = defineCollection({
     order: z.number(),
     status: z.enum(["draft", "approved"]).default("draft"),
     visual: z.enum(["network", "frame", "grid"]),
+    visualCaption: z.string().optional(),
   }),
 });
 
