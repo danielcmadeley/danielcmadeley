@@ -71,3 +71,5 @@ The site is built with **Astro** and **Phaser**, with art in **Aseprite** and ma
 Developer notes are in **[docs/development.md](docs/development.md)**.
 
 <sub>Derby → Leeds → Cardiff → London → Oxford · Based in the Cotswolds, England</sub>
+
+![Alt](https://repobeats.axiom.co/api/embed/3e37c86b40b648e8760e0ab800c0d179c1854eff.svg "Repobeats analytics image")
