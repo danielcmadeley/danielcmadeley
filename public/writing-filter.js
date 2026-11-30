@@ -1,0 +1,28 @@
+const root = document.querySelector("[data-blog]");
+if (root) {
+  const buttons = [...root.querySelectorAll("[data-filter]")];
+  const rows = [...root.querySelectorAll("[data-tags]")];
+  const empty = root.querySelector("[data-blog-empty]");
+  const apply = (button, updateUrl) => {
+    const filter = button.getAttribute("data-filter") || "all";
+    if (updateUrl) {
+      const url = new URL(location.href);
+      if (filter === "all") url.searchParams.delete("topic");
+      else url.searchParams.set("topic", filter);
+      history.replaceState(history.state, "", url);
+    }
+    for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+    let shown = 0;
+    for (const row of rows) {
+      const tags = (row.getAttribute("data-tags") || "").split("|").filter(Boolean);
+      const match = filter === "all" || tags.includes(filter);
+      row.toggleAttribute("hidden", !match);
+      if (match) shown += 1;
+    }
+    empty?.toggleAttribute("hidden", shown !== 0);
+  };
+  for (const button of buttons) button.addEventListener("click", () => apply(button, true));
+  const requested = new URLSearchParams(location.search).get("topic");
+  const requestedButton = buttons.find((button) => button.getAttribute("data-filter") === requested);
+  if (requestedButton) apply(requestedButton, false);
+}

@@ -16,24 +16,24 @@ const formatDate = (date: Date) =>
   section="writing"
   description="Daniel Madeley's notes on engineering automation, software, and computational ideas."
 >
-  <div class="blog-shell page column" data-blog>
+  <div class="page column" data-blog>
     <header class="page-head">
       <p class="eyebrow">The library</p>
       <h1>Writing</h1>
       <p class="page-lede">Field notes on engineering software: how I model a building, test a calculation and design the screen that explains it.</p>
     </header>
 
-    <div class="blog-side" role="group" aria-label="Filter by topic">
-      <button type="button" data-filter="all" aria-pressed="true">All posts <span>{posts.length}</span></button>
-      {tags.map((tag) => (
-        <button type="button" data-filter={tag} aria-pressed="false">
-          {tag} <span>{posts.filter((post) => post.data.tags.includes(tag)).length}</span>
-        </button>
-      ))}
-    </div>
-
-    <h2 class="visually-hidden">Notes</h2>
-    <ul class="rows blog-rows" role="list">
+    <section aria-labelledby="writing-index-title">
+      <h2 id="writing-index-title" class="section-title">Notes <span class="count">{posts.length}</span></h2>
+      <div class="blog-side" role="group" aria-label="Filter by topic">
+        <button type="button" data-filter="all" aria-pressed="true">All <span>{posts.length}</span></button>
+        {tags.map((tag) => (
+          <button type="button" data-filter={tag} aria-pressed="false">
+            {tag} <span>{posts.filter((post) => post.data.tags.includes(tag)).length}</span>
+          </button>
+        ))}
+      </div>
+      <ul class="rows" role="list">
       {posts.map((post) => (
         <li data-tags={post.data.tags.join('|')}>
           <a class="entry" href={`/writing/${post.id}/`}>
@@ -44,35 +44,8 @@ const formatDate = (date: Date) =>
         </li>
       ))}
     </ul>
-    <p class="empty-note" data-blog-empty hidden={posts.length > 0}>Nothing filed under that topic yet.</p>
+      <p class="empty-note" data-blog-empty hidden={posts.length > 0}>Nothing filed under that topic yet.</p>
+    </section>
   </div>
+  <script is:inline src="/writing-filter.js" defer></script>
 </Layout>
-<script>
-  const root = document.querySelector("[data-blog]");
-  if (root) {
-    const buttons = [...root.querySelectorAll("[data-filter]")];
-    const rows = [...root.querySelectorAll("[data-tags]")];
-    const empty = root.querySelector("[data-blog-empty]");
-    for (const button of buttons) {
-      button.addEventListener("click", () => {
-        const filter = button.getAttribute("data-filter") || "all";
-        const url = new URL(location.href);
-        if (filter === "all") url.searchParams.delete("topic");
-        else url.searchParams.set("topic", filter);
-        history.replaceState(history.state, "", url);
-        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
-        let shown = 0;
-        for (const row of rows) {
-          const tags = (row.getAttribute("data-tags") || "").split("|").filter(Boolean);
-          const match = filter === "all" || tags.includes(filter);
-          row.toggleAttribute("hidden", !match);
-          if (match) shown += 1;
-        }
-        empty?.toggleAttribute("hidden", shown !== 0);
-      });
-    }
-    const requested = new URLSearchParams(location.search).get("topic");
-    const requestedButton = buttons.find((button) => button.getAttribute("data-filter") === requested);
-    if (requestedButton instanceof HTMLButtonElement) requestedButton.click();
-  }
-</script>

@@ -57,10 +57,11 @@ test("content pages offer studio navigation, shortcuts, and the village", () => 
 test("workshop, library and post office pages carry their place framing", () => {
   assert.match(read("work/index.html"), /Work/);
   assert.match(read("work/index.html"), /project-list|work-index/);
-  assert.match(read("writing/index.html"), /blog-shell/);
+  assert.match(read("writing/index.html"), /class="page column"/);
   assert.match(read("writing/index.html"), /blog-side/);
-  assert.match(read("writing/index.html"), /blog-rows/);
-  assert.match(read("writing/index.html"), /All posts/);
+  assert.match(read("writing/index.html"), /writing-index-title/);
+  assert.match(read("writing/index.html"), /src="\/writing-filter\.js"/);
+  assert.doesNotMatch(read("writing/index.html"), /<script type="module">/);
   assert.match(read("writing/index.html"), /Building this Cotswolds portfolio/);
   assert.match(read("contact/index.html"), /Contact|Work with me/);
   assert.match(read("contact/index.html"), /mailto:daniel@madeleydesignstudio\.com/);
