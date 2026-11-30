@@ -6,10 +6,10 @@ export const profile = {
   name: "Daniel Madeley",
   role: "Computational engineer",
   /** One line, used for titles and social cards. */
-  tagline: "Software for structural engineering and construction",
+  tagline: "Checkable software for structural engineering",
   /** Two sentences, used for meta descriptions and structured data. */
   summary:
-    "Daniel Madeley is a computational engineer who builds software, automation and geospatial tools for structural engineering and construction. He writes about how the tools are built, including their limits.",
+     "Daniel Madeley designs and builds structural engineering software, from Eurocode calculation tools and geospatial workflows to interactive models engineers can check.",
   site: "https://danielcmadeley.com",
   email: "daniel@madeleydesignstudio.com",
   github: "https://github.com/danielcmadeley",
@@ -26,6 +26,9 @@ export const profile = {
     "Geospatial software",
     "British National Grid",
     "Web applications",
+    "Software engineering",
+    "Design engineering",
+    "Interactive technical diagrams",
   ],
   /** The places on the homepage map, in order, with what happened there. */
   path: [
@@ -37,7 +40,7 @@ export const profile = {
   ],
 } as const;
 
-export const sameAs = [profile.github, profile.linkedin, profile.studio.url].filter(Boolean);
+export const sameAs = [profile.github, profile.linkedin].filter(Boolean);
 
 /** schema.org Person, shared by every page that describes Daniel. */
 export const personLd = {

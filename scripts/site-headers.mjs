@@ -22,7 +22,7 @@ const ASSET_TYPES = `
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
-/writing/*
+/writing/*.webp
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /favicon.svg
   Cache-Control: public, max-age=604800
@@ -52,25 +52,19 @@ export function buildHeaders({ indexable = false } = {}) {
 }
 
 /**
- * @param {{ indexable?: boolean, site?: string | URL, draftPaths?: string[] }} [opts]
+ * @param {{ indexable?: boolean, site?: string | URL }} [opts]
  * @returns {string}
  */
 export function buildRobotsTxt({
   indexable = false,
   site,
-  draftPaths = [],
 } = {}) {
   if (!indexable || !site) {
     return "User-agent: *\nDisallow: /\n";
   }
   const origin = String(site).replace(/\/$/, "");
-  const lines = ["User-agent: *", "Allow: /"];
-  for (const path of draftPaths) {
-    const normalized = path.endsWith("/") ? path : `${path}/`;
-    lines.push(`Disallow: ${normalized}`);
-  }
-  lines.push("", `Sitemap: ${origin}/sitemap-index.xml`, "");
-  return lines.join("\n");
+  // Crawlers must be able to read a draft page's noindex directive.
+  return `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap-index.xml\n`;
 }
 
 /** @returns {import('astro').AstroIntegration} */

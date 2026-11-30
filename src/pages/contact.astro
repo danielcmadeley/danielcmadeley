@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { profile } from '../lib/profile';
 
-const email = 'daniel@madeleydesignstudio.com';
+const email = profile.email;
 const [emailUser, emailDomain] = email.split('@');
 const subject = encodeURIComponent('Work with Daniel Madeley');
 const body = encodeURIComponent(
@@ -14,6 +14,7 @@ const offers = [
   'Engineering calculations or workflows that should be software, not spreadsheets',
   'Structural design tools: analysis, Eurocode checks, embodied carbon and reports',
   'Geospatial work for construction: British National Grid, GIS exchange and site context',
+  'Interface design for technical tools: interactive diagrams, editors and results people can inspect',
   'A talk, a collaboration, or a question about something I have written',
 ] as const;
 ---
@@ -27,7 +28,8 @@ const offers = [
       <p class="eyebrow">The post office</p>
       <h1>Contact</h1>
       <p class="page-lede">
-        If you have a problem worth solving — or a question about the work — write in. Email is the fastest way to start a proper conversation.
+        What does the engineer at the other end of your tool need to decide? Tell me how they do it today,
+        where the friction is, and what a useful result would look like.
       </p>
     </header>
 

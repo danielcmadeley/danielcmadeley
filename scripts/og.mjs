@@ -58,8 +58,8 @@ const render = (name, html) => {
 
 render("default", card({
   kicker: "danielcmadeley.com",
-  title: "Software for structural engineering and construction",
-  text: "Computational engineer building design tools, automation and geospatial software — and writing about how they are built.",
+  title: "Checkable software for structural engineering",
+  text: "Frame editors, geospatial tools and interactive models. Notes on how I build them, test them and design the screen that explains the result.",
 }));
 const notes = join(root, "src/content/writing");
 for (const file of readdirSync(notes).filter((f) => f.endsWith(".md"))) {

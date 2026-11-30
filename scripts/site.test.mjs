@@ -134,11 +134,11 @@ test("homepage is the village, and the studio welcome lives with the content pag
   assert.doesNotMatch(html, /Engineering ideas/);
   assert.doesNotMatch(html, /aria-label="Main navigation"/);
   assert.doesNotMatch(html, /href="\/about\/"/);
-  assert.doesNotMatch(html, /href="\/studio\/"/);
+  assert.match(html, /href="\/studio\/"/);
 
   const studio = read("studio/index.html");
-  assert.match(studio, /Welcome to/);
-  assert.match(studio, /the studio/);
+  assert.match(studio, /Software an engineer can check/);
+  assert.match(studio, /Three ways into my work/);
   assert.match(studio, /https:\/\/madeleydesignstudio\.com\//);
   assert.match(read("writing/index.html"), /href="https:\/\/madeleydesignstudio\.com\/"/);
   assert.match(studio, /id="writing-title"/);

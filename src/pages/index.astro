@@ -20,7 +20,7 @@ const jsonLd = [
 ---
 <Layout
   village
-  description="Daniel Madeley, computational engineer: software for structural engineering and construction. Explore a pixel-art Britain of the places I have lived, then read the work and writing."
+  description={profile.summary}
   jsonLd={jsonLd}
 >
   <VillageOverlay slot="overlay" />
@@ -28,7 +28,8 @@ const jsonLd = [
     <header class="page-head">
       <p class="eyebrow">Daniel Madeley</p>
       <h1>The places<br /><em>that made me.</em></h1>
-      <p>I’m Daniel Madeley, a computational engineer building software for structural engineering and construction. Walk into the Workshop for work, the Library for writing, or the Post office to get in touch.</p>
+      <p>I’m Daniel Madeley. I design software for structural engineers: tools that draw the frame, show the assumptions and let someone else check the result. This pixel map is my portfolio, built around the places I’ve lived.</p>
+      <p><a href="/studio/">Meet the engineer behind the map</a> or read <a href="/writing/abacus-week-of-frames-and-grids/">how I built and tested Abacus</a>.</p>
     </header>
     <noscript>
       <p class="village-noscript">JavaScript is needed for the village. Open a place below instead.</p>

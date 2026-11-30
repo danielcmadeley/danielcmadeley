@@ -221,6 +221,23 @@ html.village-mode body {
 .village-clock-icon {
   color: #b98a2e;
 }
+.village-signature {
+  align-self: flex-start;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.village-signature a {
+  display: grid;
+  max-width: 14ch;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #f6f4ed;
+  color: #263b32;
+  font: 12px/1.35 monospace;
+}
+.village-signature a strong { font-family: var(--display); font-size: 16px; }
+.village-signature a:hover strong, .village-loading-message a { text-decoration: underline; }
 .village-overlay:is([data-phase="dusk"], [data-phase="night"]) :is(.village-clock, .village-hud-links) {
   color: var(--paper);
   background: #263b32d9;

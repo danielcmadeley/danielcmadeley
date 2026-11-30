@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import * as Dialog from '@radix-ui/react-dialog';
 import { commandRank } from '../lib/command-search';
-import { searchShortcut } from '../lib/search-shortcut';
+import { isSearchShortcut, searchShortcut } from '../lib/search-shortcut';
 
 export type SearchEntry = {
   title: string;
@@ -34,9 +34,9 @@ export default function CommandMenu({ entries }: { entries: SearchEntry[] }) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const groups = [...new Set(entries.map(entry => entry.group))];
 
-  function changeOpen(next: boolean) {
+  function changeOpen(next: boolean, trigger?: HTMLElement) {
     if (next) {
-      returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      returnFocus.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       setSearch('');
     }
     document.documentElement.toggleAttribute('data-search-open', next);
@@ -54,13 +54,15 @@ export default function CommandMenu({ entries }: { entries: SearchEntry[] }) {
       if (hint) hint.textContent = shortcut.label;
     });
     const keydown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.repeat || event.isComposing) return;
+      if (!isSearchShortcut(event, navigator.platform)) return;
       event.preventDefault();
       event.stopPropagation();
+      if (event.repeat) return;
       changeOpen(!document.documentElement.hasAttribute('data-search-open'));
     };
     const click = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('button[data-search-open]')) changeOpen(true);
+      const trigger = event.target instanceof Element && event.target.closest<HTMLButtonElement>('button[data-search-open]');
+      if (trigger) changeOpen(true, trigger);
     };
     document.addEventListener('keydown', keydown, true);
     document.addEventListener('click', click);
@@ -80,10 +82,14 @@ export default function CommandMenu({ entries }: { entries: SearchEntry[] }) {
     }
   }
 
+  const input = useRef<HTMLInputElement>(null);
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <Dialog.Portal>
       <Dialog.Overlay className="command-overlay" />
-      <Dialog.Content className="command-dialog" onCloseAutoFocus={event => {
+      <Dialog.Content className="command-dialog" onOpenAutoFocus={event => {
+        event.preventDefault();
+        input.current?.focus();
+      }} onCloseAutoFocus={event => {
         event.preventDefault();
         const target = returnFocus.current;
         if (target?.isConnected && !target.closest('[inert]')) target.focus({ preventScroll: true });
@@ -98,7 +104,7 @@ export default function CommandMenu({ entries }: { entries: SearchEntry[] }) {
         <Command label="Search the world and site" filter={commandRank} loop>
           <div className="command-input-row">
             <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges"><path d="M3 1h6v2h2v6H9v2H3V9H1V3h2zm0 2v6h6V3zm8 8h2v2h2v2h-2v-2h-2z" fill="currentColor" /></svg>
-            <Command.Input value={search} onValueChange={setSearch} placeholder="Where would you like to go?" autoFocus />
+            <Command.Input ref={input} value={search} onValueChange={setSearch} placeholder="Search work, writing or places…" />
           </div>
           <Command.List>
             <Command.Empty><PixelIcon name="pin" /><strong>No paths found</strong><span>Try a place, project or topic.</span></Command.Empty>

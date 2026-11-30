@@ -9,7 +9,7 @@ The site is a static Astro build deployed as Cloudflare Worker static assets via
 | `preview` | `npm run deploy -- --stage preview` | `*.workers.dev` review URL |
 | `prod` | `npm run deploy -- --stage prod --yes` | https://danielcmadeley.com (`www` → apex) |
 
-Default local and preview builds stay `noindex` (meta robots, `robots.txt`, and `X-Robots-Tag`). Production Alchemy deploys set `astro.site` to `https://danielcmadeley.com`, which enables indexing for public pages, emits `sitemap-index.xml` + `rss.xml`, and drops the blanket `X-Robots-Tag`. Draft case studies remain `noindex` and are disallowed in `robots.txt`. Security headers (HSTS, CSP, frame denial, Permissions-Policy, COOP/CORP) ship on every stage via `_headers`.
+Default local and preview builds stay `noindex` (meta robots, `robots.txt`, and `X-Robots-Tag`). Production Alchemy deploys set `astro.site` to `https://danielcmadeley.com`, which enables indexing for public pages, emits `sitemap-index.xml` + `rss.xml`, and drops the blanket `X-Robots-Tag`. Draft case studies are omitted from the sitemap but remain crawlable so search engines can read their `noindex` directive. Security headers (HSTS, CSP, frame denial, Permissions-Policy, COOP/CORP) ship on every stage via `_headers`.
 
 ## One-time auth
 

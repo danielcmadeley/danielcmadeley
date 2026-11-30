@@ -45,7 +45,7 @@ const siteReady = Boolean(Astro.site);
 const indexable = siteReady && !noindex;
 const pageTitle = title
   ? `${title} — Daniel Madeley`
-  : `${profile.name} — ${profile.role}`;
+  : `${profile.name} — Computational engineer & software designer`;
 const canonical = siteReady
   ? new URL(Astro.url.pathname, Astro.site).toString()
   : undefined;

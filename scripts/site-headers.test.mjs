@@ -33,9 +33,8 @@ test("robots.txt allows indexing only when the site is public", () => {
   const prod = buildRobotsTxt({
     indexable: true,
     site: "https://danielcmadeley.com",
-    draftPaths: ["/work/ai-structures/"],
   });
   assert.match(prod, /Allow: \//);
-  assert.match(prod, /Disallow: \/work\/ai-structures\//);
+  assert.doesNotMatch(prod, /Disallow:/);
   assert.match(prod, /Sitemap: https:\/\/danielcmadeley\.com\/sitemap-index\.xml/);
 });
