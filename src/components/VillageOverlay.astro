@@ -74,6 +74,18 @@ import { souvenirs } from '../village/souvenirs';
         <p class="village-souvenir-count"><span id="village-souvenir-count">0</span> / {souvenirs.length} souvenirs</p>
       </div>
     </section>
-    <nav class="village-hud-links" aria-label="Village destinations"><button type="button" class="search-launch" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">Search <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd></button>{destinations.map(destination => <a href={destination.href}>{destination.label}</a>)}</nav>
+    <nav class="village-hud-links" aria-label="Village destinations">
+      <button type="button" class="hud-search" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h6v2h2v4H7v2H1V7H0V3h1zm8 6h2v2h-2z" /></svg>
+        <span>Search</span>
+        <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
+      </button>
+      {destinations.map((destination) => (
+        <a href={destination.href}>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d={destination.id === 'work' ? 'M2 1h5v2h3v8H1V3h1zm2 2v1h2V3z' : destination.id === 'writing' ? 'M1 1h4v1h2V1h4v8H7v1H5v-1H1z' : 'M1 2h10v7H1zm1 2v3h8V4H8v1H4V4z'} /></svg>
+          <span>{destination.label}</span>
+        </a>
+      ))}
+    </nav>
   </div>
 </div>

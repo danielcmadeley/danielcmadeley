@@ -238,34 +238,60 @@ html.village-mode body {
 }
 .village-signature a strong { font-family: var(--display); font-size: 16px; }
 .village-signature a:hover strong, .village-loading-message a { text-decoration: underline; }
-.village-overlay:is([data-phase="dusk"], [data-phase="night"]) :is(.village-clock, .village-hud-links) {
+.village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-clock {
   color: var(--paper);
   background: #263b32d9;
 }
 .village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-clock-icon {
   color: #f3dd8c;
 }
-.village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-hud-links a {
-  border-color: #f6f4ed55;
-}
-.village-hud-links {
-  margin: 0;
-  padding: 8px 14px;
-  font-size: 12px;
-  background: #f6f4edd9;
-  border-radius: 4px;
+.village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-hud-links {
+  color: #f6f4ed;
+  background: #1b2b24;
+  border-color: #a0b081;
 }
 .village-hud-links {
   display: flex;
-  gap: 4px 18px;
-  flex-wrap: wrap;
+  align-items: stretch;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px;
+  overflow-x: auto;
+  color: #263b32;
+  background: #f6f4ed;
+  border: 2px solid #3d5c4a;
+  outline: 2px solid #15291f;
+  box-shadow: 4px 4px 0 #15291f;
+  font: 600 12px/1 var(--mono);
 }
-.village-hud-links a {
-  font-family: monospace;
-  border-bottom: 1px solid var(--line);
+.village-hud-links a,
+.village-hud-links .hud-search {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 9px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-decoration: none;
 }
-.village-hud-links a:hover {
-  border-color: var(--green);
+.village-hud-links svg { width: 12px; height: 12px; fill: currentColor; shape-rendering: crispEdges; }
+.village-hud-links .hud-search { padding-right: 5px; }
+.village-hud-links kbd {
+  padding: 3px 4px;
+  border: 1px solid currentColor;
+  font: 10px/1 var(--mono);
+}
+.village-hud-links a:hover,
+.village-hud-links .hud-search:hover,
+.village-hud-links a:focus-visible,
+.village-hud-links .hud-search:focus-visible {
+  color: #f6f4ed;
+  background: #263b32;
+  outline: none;
 }
 @media (max-width: 760px) {
   .village-hud {
@@ -474,8 +500,7 @@ html.village-mode body {
 .search-launch { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 10px; color: var(--green); background: transparent; border: 1px solid var(--line); font: 500 12px var(--mono); white-space: nowrap; }
 .search-launch:hover { background: var(--soft); }
 .search-launch kbd { font: 10px var(--mono); color: var(--muted); }
-.village-hud-links .search-launch { color: inherit; border-color: currentColor; }
-.village-hud-links .search-launch kbd { color: inherit; }
+
 .command-overlay { position: fixed; inset: 0; z-index: 300; background: #14261fcc; }
 .command-dialog { position: fixed; z-index: 301; top: min(14vh, 110px); left: 50%; transform: translateX(-50%); width: min(580px, calc(100% - 40px)); max-height: calc(100dvh - min(14vh, 110px) - 24px); display: flex; flex-direction: column; color: var(--ink); background: var(--paper); border: 2px solid var(--moss); outline: 4px solid #15291f; box-shadow: 8px 8px 0 #15291f, inset 0 2px #fffaf0; overflow: hidden; }
 .command-dialog:focus { outline: 4px solid #15291f; }
