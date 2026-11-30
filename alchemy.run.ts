@@ -34,6 +34,8 @@ export default Alchemy.Stack(
     const origin = `https://${ZONE}`;
 
     const site = yield* Cloudflare.Website.Astro("Website", {
+      // Production's custom domains are attached to this Worker.
+      name: isProd ? "danielcmadeley" : undefined,
       assets: {
         htmlHandling: "force-trailing-slash",
         notFoundHandling: "404-page",

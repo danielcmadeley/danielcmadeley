@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { existsSync } from 'node:fs';
 import Layout from '../../layouts/Layout.astro';
 import { personLd, profile } from '../../lib/profile';
 
@@ -24,7 +23,8 @@ const readingMinutes = Math.max(
 const canonicalPath = `/writing/${post.id}/`;
 const url = `${profile.site}${canonicalPath}`;
 // Each published note has its own social card (npm run og); fall back to the site card.
-const card = existsSync(`public/og/${post.id}.png`) ? `/og/${post.id}.png` : '/og/default.png';
+const cards = import.meta.glob('/public/og/*.png', { eager: true, query: '?url', import: 'default' });
+const card = `/public/og/${post.id}.png` in cards ? `/og/${post.id}.png` : '/og/default.png';
 const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 const jsonLd = [
   {
