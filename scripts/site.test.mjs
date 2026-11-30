@@ -9,7 +9,7 @@ const files = readdirSync("dist", { recursive: true }).filter((p) =>
 );
 const read = (file) => readFileSync(join("dist", file), "utf8");
 
-// Nine fixed pages, plus one per published note in the Library.
+// Ten fixed pages, plus one per published note in the Library.
 const publishedPosts = readdirSync("src/content/writing").filter(
   (name) =>
     name.endsWith(".md") &&
@@ -17,7 +17,7 @@ const publishedPosts = readdirSync("src/content/writing").filter(
 ).length;
 
 test("every page has initial HTML content and unique metadata", () => {
-  assert.equal(files.length, 9 + publishedPosts);
+  assert.equal(files.length, 10 + publishedPosts);
   const titles = new Set();
   for (const file of files) {
     const html = read(file);

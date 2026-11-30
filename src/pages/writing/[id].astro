@@ -6,14 +6,21 @@ import PortalWindFigure from '../../components/PortalWindFigure.astro';
 import { personLd, profile } from '../../lib/profile';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing');
-  return posts
+  const posts = (await getCollection('writing'))
     .filter((post) => post.data.status === 'published')
-    .map((post) => ({ params: { id: post.id }, props: { post } }));
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+  }));
 }
 
-interface Props { post: CollectionEntry<'writing'> }
-const { post } = Astro.props;
+interface Props {
+  post: CollectionEntry<'writing'>;
+  newer?: CollectionEntry<'writing'>;
+  older?: CollectionEntry<'writing'>;
+}
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -86,6 +93,12 @@ const jsonLd = [
         construction. <a href="/studio/">More about me</a>, or <a href="/contact/">get in touch</a>.
       </p>
     </aside>
+    {(newer || older) && (
+      <nav class="reading-trail" aria-label="More writing">
+        {older ? <a href={`/writing/${older.id}/`}><span>Earlier</span>{older.data.title}</a> : <span></span>}
+        {newer && <a href={`/writing/${newer.id}/`}><span>Later</span>{newer.data.title}</a>}
+      </nav>
+    )}
     <footer class="article-end">
       <a href="/writing/">← All writing</a>
       <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn ↗</a>

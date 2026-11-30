@@ -76,7 +76,9 @@
   from { opacity: 0; transform: translateY(4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .content-body > main { animation: none; }
+  .content-body > main,
+  .content-nav-links a,
+  .field-grid a { animation: none; transition: none; }
 }
 .content-body h1,
 .content-body h2,
@@ -134,8 +136,17 @@
 }
 
 /* ---------------------------------------------------------------- Header */
-/* Name and role on the left, plain words for the sections on the right. */
-.content-nav { padding: clamp(var(--space-6), 6vw, var(--space-8)) 0 0; }
+/* Sticky wayfinding: Earendil’s quiet chrome, with Paco’s command shortcut kept visible. */
+.content-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: var(--space-4) 0;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+}
+.content-nav:focus-within { border-bottom-color: var(--line); }
 .content-nav-inner {
   display: flex;
   flex-wrap: wrap;
@@ -145,14 +156,15 @@
 }
 .content-brand {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
   font-size: 15px;
   line-height: 1.35;
 }
+.content-brand span { display: flex; flex-direction: column; }
+.content-brand-mark { width: 28px; height: 28px; color: var(--ink); }
 .content-brand-name { font-weight: 500; color: var(--ink); }
 .content-brand-role { color: var(--muted); }
-.content-brand-mark { display: none; }
 .content-nav-tools {
   display: flex;
   align-items: center;
@@ -177,16 +189,18 @@
   border: 0;
   transition: color 0.15s var(--ease);
 }
+.content-nav-links a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: color 0.15s var(--ease), background-size 0.2s var(--ease);
+}
 .content-nav-links a:hover,
 .content-nav .search-launch:hover,
-.content-nav .console-launch:hover { color: var(--ink); background: none; }
-.content-nav-links a[aria-current="page"] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--faint);
-}
+.content-nav .console-launch:hover { color: var(--ink); background-color: transparent; }
+.content-nav-links a:hover,
+.content-nav-links a[aria-current="page"] { color: var(--ink); background-size: 100% 1px; }
 .nav-icon,
 .nav-key { display: none; }
 .content-nav kbd {
@@ -225,7 +239,7 @@
 
 /* ---------------------------------------------------------------- Page head */
 .page,
-.editorial { padding-top: clamp(var(--space-8), 10vw, 128px); }
+.editorial { padding-top: clamp(var(--space-6), 6vw, 72px); }
 .page-head { padding: 0 0 var(--space-6); }
 
 /* ---------------------------------------------------------------- Sections */
@@ -245,6 +259,68 @@
 
 .section-lede { margin: calc(-1 * var(--space-2)) 0 var(--space-4); font-size: 15px; line-height: 1.55; color: var(--muted); }
 .home-intro .actions { margin-top: var(--space-6); }
+.today {
+  display: grid;
+  gap: 4px;
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.today span { color: var(--ink); font: 12px var(--mono); }
+.field-grid { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.field-grid a {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.field-grid a:hover { border-color: var(--faint); transform: translateY(-1px); }
+.field-grid span { color: var(--faint); font: 12px var(--mono); }
+.field-grid strong { font: 400 1.25rem/1.3 var(--display); }
+.field-grid p { margin: 0; color: var(--muted); font-size: 15px; }
+.field-grid img {
+  width: calc(100% + 2 * var(--space-4));
+  max-width: none;
+  height: 92px;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-3);
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-radius: 7px 7px 0 0;
+}
+.craft-lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font: 400 clamp(1.35rem, 1.1rem + 1vw, 1.8rem)/1.25 var(--display);
+}
+.spec, .sources { margin: 0; }
+.spec { display: grid; grid-template-columns: 8ch minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
+.spec dt { color: var(--faint); font: 13px var(--mono); }
+.spec dd { margin: 0; }
+.sources { padding: 0; list-style: none; }
+.sources li + li { margin-top: var(--space-5); }
+.sources a { font: 400 1.35rem/1.3 var(--display); }
+.sources p { margin: 4px 0 0; color: var(--muted); }
+.reading-trail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+.reading-trail a { display: grid; gap: 4px; }
+.reading-trail a:last-child { text-align: end; }
+.reading-trail span { color: var(--faint); font: 12px var(--mono); }
+@media (max-width: 599px) {
+  .field-grid a:hover { transform: none; }
+}
 .home-intro .eyebrow { margin: 0 0 var(--space-3); }
 .studio-fieldnote { margin: 0 0 var(--space-5); }
 .studio-fieldnote img {
@@ -371,6 +447,20 @@
 @media (max-width: 599px) {
   .entry { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-3); }
   .entry-meta { grid-column: 1; grid-row: auto; order: -1; }
+}
+.entry-work { grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; }
+.entry-work .entry-sketch { grid-column: 1; grid-row: 1 / span 2; }
+.entry-work .entry-title { grid-column: 2; grid-row: 1; }
+.entry-work .entry-meta { grid-column: 3; grid-row: 1; }
+.entry-work .entry-text { grid-column: 2 / -1; grid-row: 2; }
+.entry-sketch { color: var(--moss); }
+.entry-sketch svg { width: 92px; height: 52px; border: 0; background: transparent; }
+@media (max-width: 599px) {
+  .entry-work { grid-template-columns: 72px minmax(0, 1fr); }
+  .entry-work .entry-title,
+  .entry-work .entry-meta,
+  .entry-work .entry-text { grid-column: 2; grid-row: auto; }
+  .entry-sketch svg { width: 72px; }
 }
 
 /* ---------------------------------------------------------------- Filters */

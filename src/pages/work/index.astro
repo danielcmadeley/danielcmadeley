@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
 
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -29,7 +30,8 @@ const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.d
       <ul class="rows work-index" role="list">
         {projects.map((project) => (
           <li>
-            <a class="entry" href={`/work/${project.id}/`}>
+            <a class="entry entry-work" href={`/work/${project.id}/`}>
+              <span class="entry-sketch" aria-hidden="true"><ProjectArt kind={project.data.visual} /></span>
               <span class="entry-title">{project.data.title}</span>
               <span class:list={['entry-meta', { 'entry-status': project.data.status === 'draft' }]}>
                 {project.data.status === 'draft' ? 'Draft' : 'Approved'}

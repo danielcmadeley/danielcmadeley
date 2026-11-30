@@ -9,6 +9,7 @@ const pages: SearchEntry[] = [
   { title: 'Library', description: 'Notes on building things', href: '/writing/', group: 'Destinations', icon: 'book', keywords: ['writing', 'articles', 'blog'] },
   { title: 'Post office', description: 'Get in touch', href: '/contact/', group: 'Destinations', icon: 'mail', keywords: ['contact', 'email'] },
   { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'home', keywords: ['about', 'daniel', 'design engineering', 'profile'] },
+  { title: 'Colophon', description: 'How this site is made, and the work it borrows from', href: '/colophon/', group: 'Destinations', icon: 'book', keywords: ['design', 'inspiration', 'type', 'stack'] },
 ];
 const projects: SearchEntry[] = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).map(project => ({
   title: project.data.title, description: project.data.summary, href: `/work/${project.id}/`, group: 'Case studies', icon: 'work', keywords: [project.data.category, ...project.data.tags], badge: project.data.status === 'draft' ? 'Draft' : undefined,

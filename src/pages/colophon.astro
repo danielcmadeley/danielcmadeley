@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const sources = [
+  ['Maggie Appleton', 'https://maggieappleton.com/', 'The village is a garden: Workshop, Library and Post office are places ideas can grow, not a grid of services. Illustrated notes, a Now section and this colophon come from the same habit of making the site’s structure visible.'],
+  ['Earendil', 'https://earendil.com/', 'One idea at a time, with enough space to read it. Earlier layout work also looked at the Pi 1.0 essay for a calmer reading measure.'],
+  ['Emil Kowalski', 'https://emilkowal.ski/', 'The Today line, and indexes that stay lists rather than becoming cards. Motion is kept for a change of state — a row, a menu, a wind direction — not added for atmosphere.'],
+  ['Rauno Freiberg', 'https://rauno.me/', 'The craft checks at the bottom of the Studio page. His are about making; mine are about whether an engineer can inspect the result. Focus states and the command menu get the same care as the drawing.'],
+  ['Paco Coursey', 'https://paco.me/', 'Search uses cmdk, the command menu he published. The personal Now section is also his kind of page: what I am actually doing, not a résumé in paragraphs.'],
+  ['Gavin Nelson', 'https://nelson.co/', 'Selected work as a short, dated record, and email treated as the real way to start. I have not grouped three drafts into a fake chronology.'],
+  ['Lynn Fisher', 'https://lynnandtonic.com/', 'Permission for the site to have a mode. The village is mine: a pixel world you can walk, with a console underneath the reading room.'],
+  ['Mitchell Hashimoto', 'https://mitchellh.com/', 'The restraint check. A project earns its place by being named plainly. Decoration that does not explain a frame, a route or a result does not ship.'],
+];
+---
+<Layout
+  title="Colophon"
+  section="home"
+  description="How danielcmadeley.com is designed and built, including the personal sites it borrows from and what it deliberately does not copy."
+>
+  <article class="page column">
+    <header class="page-head">
+      <p class="eyebrow">The making of this site</p>
+      <h1>Colophon</h1>
+      <p class="page-lede">A record of the stack, the type and the sites I studied before changing this one. Borrowed ideas are named. The village, the notes and the engineering checks are mine.</p>
+    </header>
+
+    <section class="home-section" aria-labelledby="made-title">
+      <h2 id="made-title" class="section-title">Made with</h2>
+      <dl class="spec">
+        <dt>Pages</dt><dd>Astro, static HTML, validated Markdown</dd>
+        <dt>Village</dt><dd>Phaser, Aseprite and Tiled. The map is the front door, not a trap for the content.</dd>
+        <dt>Search</dt><dd>A command menu: Command K or Control K on a Mac, Control K on Windows and Linux.</dd>
+        <dt>Type</dt><dd>Fraunces for titles, a system serif for reading, IBM Plex Sans and Mono for interface and metadata.</dd>
+        <dt>Colour</dt><dd>Limestone, moss and ink from the village, with a warmer paper for long reading. Light and dark follow the system setting.</dd>
+        <dt>Host</dt><dd>Cloudflare Workers, deployed with Alchemy. The source is on <a href="https://github.com/danielcmadeley/danielcmadeley">GitHub</a>.</dd>
+      </dl>
+    </section>
+
+    <section class="home-section" aria-labelledby="studied-title">
+      <h2 id="studied-title" class="section-title">Studied</h2>
+      <ol class="sources">
+        {sources.map(([name, href, note]) => (
+          <li>
+            <a href={href}>{name}</a>
+            <p>{note}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </article>
+</Layout>
