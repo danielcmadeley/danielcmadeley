@@ -68,13 +68,32 @@ test("workshop, library and post office pages carry their place framing", () => 
   assert.match(read("contact/index.html"), /work-with/);
 });
 
+test("no page relies on an inline module, which the site policy blocks", () => {
+  for (const file of files) {
+    assert.doesNotMatch(read(file), /<script type="module">/, file);
+    assert.match(read(file), /data-command-root/, file);
+    assert.match(read(file), /data-search-open/, file);
+  }
+});
+
+test("writing articles use the same page shell as Work and Contact", () => {
+  for (const file of files.filter((name) => /^writing\/[^/]+\/index\.html$/.test(name))) {
+    const html = read(file);
+    assert.match(html, /class="page column"/, file);
+    assert.doesNotMatch(html, /article-shell editorial/, file);
+    assert.match(html, /class="page-head"/, file);
+  }
+  assert.match(read("work/index.html"), /class="page column"/);
+  assert.match(read("contact/index.html"), /class="page wrap"/);
+});
+
 test("the first library article is published and linked from the writing index", () => {
   const article = read("writing/building-this-site/index.html");
   assert.match(article, /Building this Cotswolds portfolio/);
   assert.match(article, /game-first/);
   assert.match(article, /Astro/);
   assert.match(article, /Phaser/);
-  assert.match(article, /article-shell/);
+  assert.match(article, /class="page column"/);
   assert.match(article, /village-day\.webp/);
   assert.match(article, /village-dusk\.webp/);
   assert.match(article, /workshop\.webp/);

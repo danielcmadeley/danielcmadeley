@@ -70,20 +70,24 @@ const jsonLd = [
   imageAlt={`${post.data.title} — a note by ${profile.name}`}
   jsonLd={jsonLd}
 >
-  <article class="article-shell editorial wrap">
-    <header class="editorial-head">
+  <article class="page column">
+    <header class="page-head">
       <a class="back-link" href="/writing/">← Writing</a>
+      <p class="eyebrow">The library</p>
       <h1>{post.data.title}</h1>
-      <dl class="editorial-meta">
-        <dt>Date:</dt><dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
-        <dt>From:</dt><dd>Daniel Madeley</dd>
-        <dt>To:</dt><dd>You</dd>
-        <dt>Reading:</dt><dd>{readingMinutes} min read</dd>
-        {post.data.tags.length > 0 && <><dt>Topics:</dt><dd>{post.data.tags.join(', ')}</dd></>}
-      </dl>
+      <p class="page-lede">{post.data.summary}</p>
     </header>
+    <dl class="editorial-meta">
+      <dt>Date:</dt><dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
+      <dt>Reading:</dt><dd>{readingMinutes} min read</dd>
+      {post.data.tags.length > 0 && (
+        <>
+          <dt>Topics:</dt>
+          <dd>{post.data.tags.map((tag, index) => <>{index > 0 && ', '}<a href={`/writing/?topic=${encodeURIComponent(tag)}`}>{tag}</a></>)}</dd>
+        </>
+      )}
+    </dl>
     <div class="prose">
-      <p class="editorial-deck">{post.data.summary}</p>
       {post.id === 'a-wind-engine-you-can-check' && <PortalWindFigure />}
       <Content />
     </div>
