@@ -2,20 +2,7 @@
 // "On the bench": the three live tools as specimen tags. Used on the homepage and the Work page.
 import ProjectArt from './ProjectArt.astro';
 
-const bench = [
-  { specimen: '03.1', status: 'Beta · 3 workflows', name: 'Abacus', art: 'grid' as const,
-    what: 'A structural engineering toolkit. Set up a project once; frames, carbon and references all work against it.',
-    check: 'Its British National Grid conversion agrees with PROJ to 0.011 mm.',
-    href: '/writing/abacus-week-of-frames-and-grids/', link: 'Read the build log' },
-  { specimen: '03.2', status: 'Plan · published', name: 'Wind load engine', art: 'frame' as const,
-    what: 'Wind loads traced from peak velocity pressure to the load on each frame, with the zones drawn.',
-    check: 'Flip the wind in the figure and see which span meets it first.',
-    href: '/writing/a-wind-engine-you-can-check/', link: 'Read the write-up' },
-  { specimen: '03.3', status: 'Starting', name: 'Struxure', art: 'network' as const,
-    what: 'Checkable Eurocode calculations for small UK practices, with auditable reports.',
-    check: 'Aim: every clause and input used is in the report.',
-    href: '/contact/', link: 'Ask about Struxure' },
-];
+import { bench } from '../lib/bench';
 import Icon from './Icon.astro';
 ---
 <ul class="fb-bench" aria-label="On the bench">

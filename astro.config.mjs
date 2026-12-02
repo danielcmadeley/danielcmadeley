@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import { assertReleaseReady } from "./scripts/release-gate.mjs";
 import { siteHeadersIntegration } from "./scripts/site-headers.mjs";
+import { readdirSync, readFileSync } from "node:fs";
 
 if (process.env.SITE_RELEASE === "true") assertReleaseReady();
 
@@ -12,6 +13,26 @@ const draftWorkPaths = [
   "/work/heathrow-surveying-app/",
   "/work/stage-2-carbon-tool/",
 ];
+
+/**
+ * Real change dates for the sitemap: each published note's `updated` (or `date`), and the newest
+ * of those for the pages that list them. Pages without a dated source get no lastmod, as a
+ * guessed one teaches search engines to ignore the field.
+ */
+function writingDates() {
+  const dir = "./src/content/writing/";
+  const dates = new Map();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
+    const front = readFileSync(dir + file, "utf8").split(/^---$/m)[1] ?? "";
+    const field = (name) => front.match(new RegExp(`^${name}:\\s*["']?([^"'\\n]+)`, "m"))?.[1]?.trim();
+    if (field("status") !== "published") continue;
+    dates.set(`/writing/${file.replace(/\.md$/, "")}/`, new Date(field("updated") ?? field("date")));
+  }
+  const newest = new Date(Math.max(...[...dates.values()].map(Number)));
+  for (const path of ["/", "/writing/", "/studio/"]) dates.set(path, newest);
+  return dates;
+}
+const lastmod = writingDates();
 
 export default defineConfig({
   // Dev server reachable over Tailscale (MagicDNS names end in .ts.net).
@@ -31,6 +52,10 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !draftWorkPaths.some((path) => page.includes(path)),
+      serialize: (item) => {
+        const date = lastmod.get(new URL(item.url).pathname);
+        return date ? { ...item, lastmod: date.toISOString() } : item;
+      },
     }),
   ],
 });

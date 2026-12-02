@@ -204,7 +204,7 @@ a:hover > .icon-arrow-left { translate: -2px 0; }
 /* The same arrow, for corners drawn in CSS. */
 :root { --icon-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 14 14 6M7.5 6H14v6.5'/%3E%3C/svg%3E"); }
 
-/* Search menu icons: the pixel set belongs to the village; the reading pages use the line set. */
+/* Search menu icons: the line set on every Field Book page (the village included, as its body is .content-body). */
 .command-dialog .icon-line { display: none; }
 .content-body .command-dialog .icon-pixel,
 .fb .command-dialog .icon-pixel { display: none; }
@@ -216,8 +216,7 @@ a:hover > .icon-arrow-left { translate: -2px 0; }
 :is(.fb, .content-body) .command-dialog [cmdk-item][data-selected="true"] .command-icon { background: var(--fb-card); color: var(--fb-ink); }
 .fb-btag-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; }
 
-/* Search on Field Book pages (homepage and content pages): paper, ink rule, offset shadow.
-   The village keeps its own pixel-framed dialog from global.css. */
+/* Search on Field Book pages (homepage, content pages and the village): paper, ink rule, offset shadow. */
 :is(.fb, .content-body) .command-overlay { background: rgb(16 41 33 / .55); backdrop-filter: blur(2px); }
 :is(.fb, .content-body) .command-dialog {
   border: 1.5px solid var(--fb-ink); border-radius: 6px; outline: 0;

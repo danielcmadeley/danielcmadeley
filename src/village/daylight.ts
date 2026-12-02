@@ -71,9 +71,9 @@ const grades: [elevation: number, rgb: [number, number, number]][] = [
   [12, [255, 255, 255]], // day
   [5, [255, 238, 214]], // golden hour
   [0, [255, 184, 142]], // sunset
-  [-4, [196, 142, 158]], // afterglow
-  [-8, [112, 118, 168]], // blue hour
-  [-14, [58, 70, 118]], // night
+  [-4, [206, 150, 178]], // afterglow, toward the Field Book lilac
+  [-8, [108, 126, 160]], // blue hour
+  [-14, [52, 78, 98]], // night, toward the book's deep green
 ];
 
 export type Phase = "day" | "golden" | "sunset" | "dusk" | "night";
@@ -110,7 +110,8 @@ export function lightingFor(elevation: number): Lighting {
  */
 export function villageNow(search = typeof location === "undefined" ? "" : location.search) {
   const now = new Date();
-  const match = /(?:^|[?&])time=(\d{1,2}):?(\d{2})/.exec(search);
+  // URLSearchParams writes the colon as %3A when the village tidies ?place= out of the address.
+  const match = /(?:^|[?&])time=(\d{1,2})(?::|%3A)?(\d{2})/i.exec(search);
   if (match) now.setHours(Number(match[1]) % 24, Number(match[2]) % 60, 0, 0);
   return now;
 }

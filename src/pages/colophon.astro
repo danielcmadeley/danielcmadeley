@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
+import { breadcrumbs, ids, webPage } from '../lib/seo';
+import { profile } from '../lib/profile';
 
 const sources = [
   ['Maggie Appleton', 'https://maggieappleton.com/', 'The village is a garden: Workshop, Library and Post office are places ideas can grow, not a grid of services. Illustrated notes, a Now section and this colophon come from the same habit of making the site’s structure visible.'],
@@ -14,10 +16,20 @@ const sources = [
   ['Making Software, by Dan Hollick', 'https://www.makingsoftware.com/', 'Technical drawing as the explanation, not decoration. The isometric art kit, the specimen cards on the bench and the diagrams in the notes aim for the same thing: a picture that shows how something works, clearly enough to check.'],
   ['Mitchell Hashimoto', 'https://mitchellh.com/', 'The restraint check. A project earns its place by being named plainly. Decoration that does not explain a frame, a route or a result does not ship.'],
 ];
+const description = 'How danielcmadeley.com is designed and built, including the personal sites it borrows from and what it deliberately does not copy.';
+const schema = [
+  webPage('/colophon/', 'AboutPage', 'Colophon', description, {
+    about: { '@id': ids.website },
+    breadcrumb: { '@id': `${profile.site}/colophon/#breadcrumb` },
+    citation: sources.map(([name, url]) => ({ '@type': 'WebSite', name, url })),
+  }),
+  breadcrumbs('/colophon/', [['Colophon', '/colophon/']]),
+];
 ---
 <Layout
   title="Colophon"
-  description="How danielcmadeley.com is designed and built, including the personal sites it borrows from and what it deliberately does not copy."
+  description={description}
+  schema={schema}
 >
   <article class="page column">
     <header class="page-head">

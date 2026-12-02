@@ -6,7 +6,8 @@ import Layout from '../../layouts/Layout.astro';
 import ArticleContents from '../../components/ArticleContents.astro';
 import PageArt from '../../components/PageArt.astro';
 import PortalWindFigure from '../../components/PortalWindFigure.astro';
-import { personLd, profile } from '../../lib/profile';
+import { profile } from '../../lib/profile';
+import { blogNode, breadcrumbs, ids, webPage } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('writing'))
@@ -37,41 +38,57 @@ const url = `${profile.site}${canonicalPath}`;
 const cards = import.meta.glob('/public/og/*.png', { eager: true, query: '?url', import: 'default' });
 const card = `/public/og/${post.id}.png` in cards ? `/og/${post.id}.png` : '/og/default.png';
 const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-const jsonLd = [
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const published = post.data.date.toISOString();
+const modified = (post.data.updated ?? post.data.date).toISOString();
+const description = post.data.description ?? post.data.summary;
+const schema = [
+  blogNode,
+  webPage(canonicalPath, 'WebPage', post.data.title, description, {
+    breadcrumb: { '@id': `${url}#breadcrumb` },
+    primaryImageOfPage: { '@id': `${url}#image` },
+    datePublished: published,
+    dateModified: modified,
+  }),
   {
-    '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': `${url}#article`,
     headline: post.data.title,
     description: post.data.summary,
-    datePublished: post.data.date.toISOString(),
-    dateModified: post.data.date.toISOString(),
+    abstract: post.data.summary,
+    url,
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    isPartOf: { '@id': ids.blog },
+    author: { '@id': ids.person },
+    publisher: { '@id': ids.person },
+    datePublished: published,
+    dateModified: modified,
     inLanguage: 'en-GB',
-    author: personLd,
-    publisher: { '@id': personLd['@id'] },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    image: `${profile.site}${card}`,
-    keywords: post.data.tags.join(', '),
-    wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+    image: { '@type': 'ImageObject', '@id': `${url}#image`, url: `${profile.site}${card}`, width: 1200, height: 630 },
+    keywords: post.data.tags,
+    articleSection: post.data.tags[0],
+    about: post.data.tags.map((name) => ({ '@type': 'Thing', name })),
+    wordCount: words,
+    timeRequired: `PT${readingMinutes}M`,
+    isAccessibleForFree: true,
+    encodingFormat: 'text/html',
+    associatedMedia: { '@type': 'MediaObject', contentUrl: `${profile.site}/writing/${post.id}.md`, encodingFormat: 'text/markdown' },
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Writing', item: `${profile.site}/writing/` },
-      { '@type': 'ListItem', position: 2, name: post.data.title, item: url },
-    ],
-  },
+  breadcrumbs(canonicalPath, [['Writing', '/writing/'], [post.data.title, canonicalPath]]),
 ];
 ---
 <Layout
   title={post.data.title}
   section="writing"
-  description={post.data.summary}
+  description={description}
   ogType="article"
-  publishedTime={post.data.date.toISOString()}
+  publishedTime={published}
+  modifiedTime={modified}
+  tags={post.data.tags}
   image={card}
   imageAlt={`${post.data.title} — a note by ${profile.name}`}
-  jsonLd={jsonLd}
+  markdown={`/writing/${post.id}.md`}
+  schema={schema}
 >
   <article class="page column" data-reading-page>
     <header class="page-head">
@@ -82,7 +99,8 @@ const jsonLd = [
       <p class="page-lede">{post.data.summary}</p>
     </header>
     <dl class="editorial-meta">
-      <dt>Date:</dt><dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
+      <dt>Date:</dt><dd><time datetime={published}>{formatDate(post.data.date)}</time></dd>
+      {post.data.updated && <><dt>Updated:</dt><dd><time datetime={modified}>{formatDate(post.data.updated)}</time></dd></>}
       <dt>Reading:</dt><dd>{readingMinutes} min read</dd>
       {post.data.tags.length > 0 && (
         <>

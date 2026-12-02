@@ -22,6 +22,22 @@ const areas = ["world", "workshop", "library", "post-office"];
 const mapUrl = (area: string) =>
   `${area === "world" ? "/village/world.tmj" : `/village/interiors/${area}.tmj`}?v=real-geography-1`;
 
+/** Field Book colours and type, shared with src/styles/field-parts.css. */
+const FB = {
+  ink: "#12291f",
+  paper: "#f5efde",
+  card: "#fff8e8",
+  orange: "#ff572c",
+  mono: '"IBM Plex Mono", ui-monospace, monospace',
+  sans: '"IBM Plex Sans", system-ui, sans-serif',
+} as const;
+/** In-world labels: ink on card, in the site's mono. Sized for 2×; sizeText keeps that on screen. */
+const tagStyle: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontFamily: FB.mono, fontSize: "8px", fontStyle: "500", color: FB.ink, backgroundColor: FB.card,
+};
+/** Cache key for the art: bump when the sheets change (they are cached for a week). */
+const ART = "?v=field-book-1";
+
 /** A tile-per-pixel picture of the world for the minimap, plus where each place is. */
 export interface Minimap {
   width: number;
@@ -33,15 +49,15 @@ export interface Minimap {
 const CITY = 1489;
 const minimapColour = (ground: number, detail: number, above: number, blocked: boolean): number => {
   const g = ground & 0x1fffffff, d = detail & 0x1fffffff, a = above & 0x1fffffff;
-  if (blocked && d >= CITY && (d < CITY + 768 || (d >= CITY + 896 && d < CITY + 1088))) return 0xb0705a; // city roofs
-  if (a && a < CITY && blocked === false && a >= 129 && a <= 164) return 0x648c58; // treetops
-  if (blocked && d && d < CITY) return d >= 161 && d <= 164 ? 0x648c58 : 0xc4ae84; // trunks / stone cottages
-  if (d === CITY + 1123) return 0x6d8f58; // hedgerows
-  if (g >= 65 && g < 112) return 0x7fb0a8; // water
-  if ([768, 769, 772, 775, 1132].some(id => g === CITY + id)) return 0x8e948c; // roads
-  if (d === CITY + 803 || (g >= 17 && g < 64) || g === 737 || g === 738 || [770, 1120, 1121].some(id => g === CITY + id)) return 0xd8ccb0;
-  if (g === CITY + 1131) return 0xbccb92; // crops and lawns
-  return blocked ? 0x7c9a6b : 0xa9c48a;
+  if (blocked && d >= CITY && (d < CITY + 768 || (d >= CITY + 896 && d < CITY + 1088))) return 0xc4654a; // city roofs
+  if (a && a < CITY && blocked === false && a >= 129 && a <= 164) return 0x4b9359; // treetops
+  if (blocked && d && d < CITY) return d >= 161 && d <= 164 ? 0x4b9359 : 0xcbb384; // trunks / stone cottages
+  if (d === CITY + 1123) return 0x589759; // hedgerows
+  if (g >= 65 && g < 112) return 0x7eb6ad; // water
+  if ([768, 769, 772, 775, 1132].some(id => g === CITY + id)) return 0x8d9891; // roads
+  if (d === CITY + 803 || (g >= 17 && g < 64) || g === 737 || g === 738 || [770, 1120, 1121].some(id => g === CITY + id)) return 0xe2d5b7;
+  if (g === CITY + 1131) return 0xc8d896; // crops and lawns
+  return blocked ? 0x75a26a : 0xb3d08b;
 };
 
 const speed = 80;
@@ -228,17 +244,25 @@ export function createVillage(
         );
         for (const area of new Set(["world", this.area]))
           if (!this.cache.tilemap.exists(`map-${area}`)) this.load.tilemapTiledJSON(`map-${area}`, mapUrl(area));
-        if (!this.textures.exists("village-tiles")) this.load.image("village-tiles", "/village/tiles.png");
-        if (!this.textures.exists("city-tiles")) this.load.image("city-tiles", "/village/city-tiles.png?v=real-geography-1");
+        if (!this.textures.exists("village-tiles")) this.load.image("village-tiles", `/village/tiles.png${ART}`);
+        if (!this.textures.exists("city-tiles")) this.load.image("city-tiles", `/village/city-tiles.png${ART}`);
         for (const place of landmarks)
-          if (!this.textures.exists(`landmark-${place.id}`)) this.load.image(`landmark-${place.id}`, `/village/landmarks/${place.id}.png`);
+          if (!this.textures.exists(`landmark-${place.id}`)) this.load.image(`landmark-${place.id}`, `/village/landmarks/${place.id}.png${ART}`);
         const sheets: [string, number, number][] = [["engineer", 16, 24], ["robots", 32, 32], ["villagers", 16, 24], ["souvenirs", 16, 16]];
         for (const [key, frameWidth, frameHeight] of sheets)
-          if (!this.textures.exists(key)) this.load.spritesheet(key, `/village/${key}.png?v=real-geography-1`, { frameWidth, frameHeight });
+          if (!this.textures.exists(key)) this.load.spritesheet(key, `/village/${key}.png${ART}`, { frameWidth, frameHeight });
       }
 
       create() {
         if (finished && !game) return;
+        this.tags.clear();
+        this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.drawTags, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.drawTags, this));
+        // Labels use the site's IBM Plex. If it is still loading, redraw them once it arrives.
+        if (document.fonts && !document.fonts.check(`500 8px ${FB.mono}`))
+          Promise.all([document.fonts.load(`500 16px ${FB.mono}`), document.fonts.load(`400 16px ${FB.sans}`)])
+            .then(() => this.sys.isActive() && this.children.list.forEach(child => child instanceof Phaser.GameObjects.Text && child.updateText()))
+            .catch(() => {});
         this.village = readVillage(this.cache.tilemap.get(`map-${this.area}`).data as TiledMap);
         const map = this.add.tilemap(`map-${this.area}`);
         const tiles = map.addTilesetImage("village", "village-tiles");
@@ -248,18 +272,18 @@ export function createVillage(
         map.createLayer("Ground", tilesets)?.setDepth(depth.ground);
         map.createLayer("Detail", tilesets)?.setDepth(depth.detail);
         map.createLayer("Above", tilesets)?.setDepth(depth.above);
+        // World labels keep their size in the world; render them sharp enough for the closest zoom.
+        const labelResolution = 4 * window.devicePixelRatio;
         for (const place of this.village.places.filter(p => p.landmark)) {
           const [x, y] = place.rect;
           this.add.image(x, y, `landmark-${place.landmark}`).setOrigin(0).setDepth(y + 144);
-          this.add.text(x + 80, y + 188, `${place.city}\n${place.name}`, {
-            fontFamily: "monospace", fontSize: "8px", color: "#263b32",
-            backgroundColor: "#f6f4ede6", align: "center", padding: { x: 5, y: 3 },
-          }).setOrigin(0.5, 0).setDepth(depth.ui - 1);
+          this.tag(this.add.text(x + 80, y + 188, `${place.city}\n${place.name}`, {
+            ...tagStyle, align: "center", padding: { x: 5, y: 3 },
+          }).setOrigin(0.5, 0).setDepth(depth.ui - 1).setResolution(labelResolution));
         }
         for (const label of this.village.labels) this.add.text(label.x, label.y, label.name, {
-          fontFamily: "monospace", fontSize: "7px", color: "#354d42",
-          backgroundColor: "#eee6cf", padding: { x: 4, y: 2 },
-        }).setOrigin(0.5).setDepth(depth.ui - 2);
+          ...tagStyle, fontSize: "7px", backgroundColor: FB.paper, padding: { x: 4, y: 2 },
+        }).setOrigin(0.5).setDepth(depth.ui - 2).setResolution(labelResolution);
         if (this.village.indoor) onArea(this.area);
         onMap(this.village.indoor ? null : this.minimap());
         this.createAnimations();
@@ -274,19 +298,13 @@ export function createVillage(
         if (!this.village.indoor) this.addAmbientLife();
         this.addLighting(map.widthInPixels, map.heightInPixels);
         this.prompt = this.add
-          .text(0, 0, "", {
-            fontFamily: "monospace",
-            fontSize: "8px",
-            color: "#f6f4ed",
-            backgroundColor: "#263b32",
-            padding: { x: 4, y: 3 },
-          })
+          .text(0, 0, "", { ...tagStyle, color: FB.paper, backgroundColor: FB.ink, padding: { x: 4, y: 3 } })
           .setOrigin(0.5, 0)
           .setDepth(depth.ui)
           .setVisible(false);
 
         const camera = this.cameras.main;
-        camera.setBackgroundColor(this.village.indoor ? "#1f1a16" : "#e8eddf");
+        camera.setBackgroundColor(this.village.indoor ? FB.ink : "#fcf7e6");
         camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
         camera.startFollow(this.player, true);
         const fit = () => {
@@ -304,7 +322,7 @@ export function createVillage(
         fit();
         this.scale.on("resize", fit);
         this.events.once("shutdown", () => this.scale.off("resize", fit));
-        if (finished && !reducedMotion) camera.fadeIn(220, 31, 26, 22);
+        if (finished && !reducedMotion) camera.fadeIn(220, 18, 41, 31);
 
         // Tap a building or object to use it, a villager to talk, or the ground to walk.
         // Build the walking grid while the visitor looks around, not on their first tap.
@@ -459,9 +477,9 @@ export function createVillage(
           onComplete: () => sprite.destroy(),
         });
         const souvenir = souvenirs.find((s) => s.id === keepsake.id)!;
-        const note = this.add.text(Math.round(this.player.x), Math.round(this.player.y) - 34, `Found: ${souvenir.name}`, {
-          fontFamily: "monospace", fontSize: "8px", color: "#263b32", backgroundColor: "#f3dd8c", padding: { x: 5, y: 3 },
-        }).setOrigin(0.5, 1).setDepth(depth.ui);
+        const note = this.tag(this.add.text(Math.round(this.player.x), Math.round(this.player.y) - 34, `Found: ${souvenir.name}`, {
+          ...tagStyle, backgroundColor: FB.orange, padding: { x: 5, y: 3 },
+        }).setOrigin(0.5, 1).setDepth(depth.ui));
         this.sizeText(note);
         this.tweens.add({ targets: note, y: note.y - 10, alpha: 0, delay: 1400, duration: 600, onComplete: () => note.destroy() });
         onCollect(keepsake.id);
@@ -477,16 +495,16 @@ export function createVillage(
           // Nowhere to go: a brief muted ring where they tapped.
           this.route = [];
           const miss = this.add.graphics({ x: point[0], y: point[1] }).setDepth(depth.shadow);
-          miss.lineStyle(1, 0x8b5a4a, 0.7).strokeEllipse(0, 0, 12, 6);
+          miss.lineStyle(1, 0xff572c, 0.7).strokeEllipse(0, 0, 12, 6);
           this.tweens.add({ targets: miss, alpha: 0, duration: 500, onComplete: () => miss.destroy() });
           return;
         }
         this.route = route;
         const [gx, gy] = route[route.length - 1];
         const marker = this.marker = this.add.graphics({ x: gx, y: gy }).setDepth(depth.shadow);
-        marker.fillStyle(0xf6f4ed, 0.28).fillEllipse(0, 0, 16, 8);
-        marker.lineStyle(1, 0xf6f4ed, 0.95).strokeEllipse(0, 0, 16, 8);
-        marker.lineStyle(1, 0x263b32, 0.35).strokeEllipse(0, 0.5, 18, 9);
+        marker.fillStyle(0xf5efde, 0.3).fillEllipse(0, 0, 16, 8);
+        marker.lineStyle(1, 0xff572c, 0.95).strokeEllipse(0, 0, 16, 8);
+        marker.lineStyle(1, 0x12291f, 0.4).strokeEllipse(0, 0.5, 18, 9);
         if (!reducedMotion) {
           marker.setScale(1.6).setAlpha(0);
           this.tweens.add({ targets: marker, scale: 1, alpha: 1, duration: 160, ease: "Back.easeOut",
@@ -521,12 +539,34 @@ export function createVillage(
           const usable = leg === last ? length - 7 : length;
           for (let d = carry; d < usable; d += 7) {
             const t = d / length, dx = Math.round(px + (x - px) * t), dy = Math.round(py + (y - py) * t);
-            this.trail!.fillStyle(0x263b32, 0.12).fillRect(dx - 1, dy, 3, 2);
-            this.trail!.fillStyle(0xf6f4ed, 0.55).fillRect(dx - 1, dy - 1, 2, 2);
+            this.trail!.fillStyle(0x12291f, 0.14).fillRect(dx - 1, dy, 3, 2);
+            this.trail!.fillStyle(0xf5efde, 0.6).fillRect(dx - 1, dy - 1, 2, 2);
           }
           carry = length < carry ? carry - length : carry + 7 * Math.floor((length - carry) / 7) + 7 - length;
           [px, py] = [x, y];
         });
+      }
+
+      /** Field Book cards: an ink outline and offset ink shadow behind each tagged label. */
+      private tags = new Map<Phaser.GameObjects.Text, Phaser.GameObjects.Graphics>();
+      private tag(text: Phaser.GameObjects.Text) {
+        const frame = this.add.graphics();
+        this.tags.set(text, frame);
+        text.once(Phaser.GameObjects.Events.DESTROY, () => {
+          frame.destroy();
+          this.tags.delete(text);
+        });
+        return text;
+      }
+      private drawTags() {
+        const px = 1 / this.cameras.main.zoom; // one screen pixel, in world units
+        for (const [text, frame] of this.tags) {
+          frame.clear().setDepth(text.depth - 0.01).setVisible(text.visible).setAlpha(text.alpha);
+          if (!text.visible) continue;
+          const b = text.getBounds();
+          frame.fillStyle(0x12291f, 1).fillRect(b.x + 3 * px, b.y + 3 * px, b.width, b.height);
+          frame.lineStyle(3 * px, 0x12291f, 1).strokeRect(b.x - 0.75 * px, b.y - 0.75 * px, b.width + 1.5 * px, b.height + 1.5 * px);
+        }
       }
 
       /** Keep text the same size on screen whatever the zoom (it is designed for 2×). */
@@ -604,16 +644,16 @@ export function createVillage(
           c.fillRect(0, 0, 64, 64);
         }, true);
         canvas("puff", 6, 6, (c) => {
-          c.fillStyle = "#f6f4ed";
+          c.fillStyle = FB.paper;
           c.fillRect(1, 0, 4, 6);
           c.fillRect(0, 1, 6, 4);
         });
         canvas("butterfly", 5, 3, (c) => {
-          c.fillStyle = "#f3dd8c";
+          c.fillStyle = "#ffea90";
           c.fillRect(0, 0, 2, 2); c.fillRect(3, 0, 2, 2);
-          c.fillStyle = "#d9a07a";
+          c.fillStyle = "#f59870";
           c.fillRect(0, 2, 1, 1); c.fillRect(4, 2, 1, 1);
-          c.fillStyle = "#33433e";
+          c.fillStyle = "#283b35";
           c.fillRect(2, 0, 1, 3);
         });
       }
@@ -682,7 +722,7 @@ export function createVillage(
             if (!view.contains(x, y)) return;
             const phase = elapsed*0.65+i*1.7;
             const alpha = 0.1+0.15*(Math.sin(phase)+1)/2;
-            ripples.fillStyle(0xd2e2d0,alpha).fillRect(x+3+Math.round(Math.sin(phase)*2),y+5+(i%5),5,1);
+            ripples.fillStyle(0xe1f2de,alpha).fillRect(x+3+Math.round(Math.sin(phase)*2),y+5+(i%5),5,1);
           });
         });
       }
@@ -841,17 +881,12 @@ export function createVillage(
         const line = lines[npc.next % lines.length];
         npc.next++;
         npc.bubble?.destroy();
-        npc.bubble = this.add
+        npc.bubble = this.tag(this.add
           .text(Math.round(npc.sprite.x), Math.round(npc.sprite.y) - 26, line, {
-            fontFamily: "monospace",
-            fontSize: "8px",
-            color: "#263b32",
-            backgroundColor: "#f6f4ed",
-            padding: { x: 5, y: 4 },
-            wordWrap: { width: 120 },
+            ...tagStyle, fontFamily: FB.sans, fontStyle: "400", padding: { x: 5, y: 4 }, wordWrap: { width: 120 },
           })
           .setOrigin(0.5, 1)
-          .setDepth(depth.ui);
+          .setDepth(depth.ui));
         this.sizeText(npc.bubble);
         npc.bubbleUntil = this.elapsed + 2 + line.length / 18;
         onPrompt(`${name}: ${line}`);
@@ -899,10 +934,9 @@ export function createVillage(
         if (place.story) {
           onPrompt(`${place.city} — ${place.name}. ${place.story}`);
           this.landmarkNote?.destroy();
-          const note = this.landmarkNote = this.add.text(place.rect[0] + 80, place.rect[1] + 70, `${place.city}\n${place.story}`, {
-            fontFamily: "monospace", fontSize: "8px", color: "#263b32", backgroundColor: "#f6f4ed",
-            padding: { x: 8, y: 6 }, wordWrap: { width: 160 }, align: "center",
-          }).setOrigin(0.5).setDepth(depth.ui + 1);
+          const note = this.landmarkNote = this.tag(this.add.text(place.rect[0] + 80, place.rect[1] + 70, `${place.city}\n${place.story}`, {
+            ...tagStyle, fontFamily: FB.sans, fontStyle: "400", padding: { x: 8, y: 6 }, wordWrap: { width: 160 }, align: "center",
+          }).setOrigin(0.5).setDepth(depth.ui + 1));
           this.sizeText(note);
           this.time.delayedCall(7000, () => note.destroy());
           return;
@@ -932,7 +966,7 @@ export function createVillage(
         forget();
         const restart = () => this.scene.restart({ area, at, facing });
         if (reducedMotion) return restart();
-        this.cameras.main.fadeOut(220, 31, 26, 22);
+        this.cameras.main.fadeOut(220, 18, 41, 31);
         this.cameras.main.once("camerafadeoutcomplete", restart);
       }
     }
@@ -941,7 +975,7 @@ export function createVillage(
       game = new Phaser.Game({
         type: Phaser.AUTO,
         parent: host,
-        backgroundColor: "#e8eddf",
+        backgroundColor: "#fcf7e6",
         pixelArt: true,
         antialias: false,
         audio: { noAudio: true },

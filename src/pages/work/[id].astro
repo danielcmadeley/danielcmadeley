@@ -6,6 +6,8 @@ import Layout from '../../layouts/Layout.astro';
 import ArticleContents from '../../components/ArticleContents.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
 import PageArt from '../../components/PageArt.astro';
+import { profile } from '../../lib/profile';
+import { breadcrumbs, ids, webPage } from '../../lib/seo';
 
 export async function getStaticPaths() {
   return (await getCollection('work')).map((project) => ({
@@ -18,12 +20,34 @@ interface Props { project: CollectionEntry<'work'> }
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
 const isDraft = project.data.status !== 'approved';
+const path = `/work/${project.id}/`;
+const url = `${profile.site}${path}`;
+const description = project.data.description ?? project.data.summary;
+// Drafts are noindex: they describe the page only. Approved studies also claim an Article.
+const schema = [
+  webPage(path, 'WebPage', project.data.title, description, { breadcrumb: { '@id': `${url}#breadcrumb` } }),
+  ...(isDraft ? [] : [{
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: project.data.title,
+    description: project.data.summary,
+    url,
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    author: { '@id': ids.person },
+    publisher: { '@id': ids.person },
+    articleSection: project.data.category,
+    keywords: project.data.tags,
+    inLanguage: 'en-GB',
+  }]),
+  breadcrumbs(path, [['Work', '/work/'], [project.data.title, path]]),
+];
 ---
 <Layout
   title={project.data.title}
   section="work"
-  description={project.data.summary}
+  description={description}
   noindex={isDraft}
+  schema={schema}
 >
   <article class="page column" data-reading-page>
     <header class="page-head">

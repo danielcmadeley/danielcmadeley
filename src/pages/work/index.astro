@@ -4,13 +4,29 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
 import Bench from '../../components/Bench.astro';
 import PageArt from '../../components/PageArt.astro';
+import { benchSchema } from '../../lib/bench';
+import { profile } from '../../lib/profile';
+import { breadcrumbs, ids, webPage } from '../../lib/seo';
 
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+const description =
+  'Structural engineering software by Daniel Madeley: the Abacus toolkit, a checkable wind load engine and Struxure, plus draft case studies from practice.';
+const tools = benchSchema(profile.site, ids.person);
+const schema = [
+  webPage('/work/', 'CollectionPage', 'Selected work', description, {
+    about: tools.map((tool) => ({ '@id': tool['@id'] })),
+    breadcrumb: { '@id': `${profile.site}/work/#breadcrumb` },
+  }),
+  ...tools,
+  breadcrumbs('/work/', [['Work', '/work/']]),
+];
 ---
 <Layout
-  title="Work"
+  title="Work: structural engineering software"
   section="work"
-  description="Draft case studies in structural engineering, software, and engineering automation by Daniel Madeley."
+  description={description}
+  schema={schema}
 >
   <div class="page column">
     <header class="page-head">

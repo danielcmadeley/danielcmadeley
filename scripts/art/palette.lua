@@ -1,4 +1,5 @@
--- Village palette: warm editorial greens, paper and timber, matching src/styles/global.css.
+-- Village palette: the source colours for the Aseprite art. Exports are then moved onto the Field Book
+-- palette by scripts/art/field-book-grade.mjs (run at the end of `npm run art:export`), so edit here and re-export.
 return {
   grass = "#b4c797", grassDark = "#a9be8c", grassMid = "#afc291", grassLight = "#bfd0a4",
   tuft = "#8da671", bankLip = "#91ac7e",

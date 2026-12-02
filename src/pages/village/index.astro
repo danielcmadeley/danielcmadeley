@@ -2,43 +2,73 @@
 import Layout from '../../layouts/Layout.astro';
 import VillageOverlay from '../../components/VillageOverlay.astro';
 import { destinations } from '../../lib/destinations';
-import { personLd, profile } from '../../lib/profile';
+import { profile } from '../../lib/profile';
+import { breadcrumbs, ids, webPage } from '../../lib/seo';
+import landmarks from '../../village/landmarks.json';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'The village',
-  url: `${profile.site}/village/`,
-  isPartOf: { '@id': `${profile.site}/#website` },
-  author: { '@id': personLd['@id'] },
-};
+const description = 'A playable pixel map of the places Daniel Madeley has lived and worked. Walk into the workshop, library and post office, or take the travel map.';
+const schema = [
+  webPage('/village/', 'WebPage', 'The village', description, {
+    mainEntity: { '@id': ids.village },
+    breadcrumb: { '@id': `${profile.site}/village/#breadcrumb` },
+  }),
+  {
+    '@type': 'VideoGame',
+    '@id': ids.village,
+    name: 'The village: a pixel map of the places that made me',
+    description,
+    url: `${profile.site}/village/`,
+    author: { '@id': ids.person },
+    gamePlatform: 'Web browser',
+    applicationCategory: 'Game',
+    genre: 'Exploration',
+    playMode: 'SinglePlayer',
+    isAccessibleForFree: true,
+    inLanguage: 'en-GB',
+    image: `${profile.site}/writing/building-this-site/village-day.webp`,
+    contentLocation: landmarks.map((place) => ({ '@type': 'Place', name: place.city, description: place.description })),
+  },
+  breadcrumbs('/village/', [['Village', '/village/']]),
+];
 ---
 <Layout
   village
+  section="village"
   title="The village"
-  description="A playable pixel map of the places Daniel Madeley has lived and worked. Walk into the workshop, library and post office, or take the travel map."
-  jsonLd={jsonLd}
+  description={description}
+  schema={schema}
 >
   <VillageOverlay slot="overlay" />
-  <div class="village-fallback wrap">
+  <div class="page wrap village-fallback">
     <header class="page-head">
-      <p class="eyebrow">Daniel Madeley</p>
-      <h1>The places<br /><em>that made me.</em></h1>
-      <p>I’m Daniel Madeley. I design software for structural engineers: tools that draw the frame, show the assumptions and let someone else check the result. This pixel map is my portfolio, built around the places I’ve lived.</p>
-      <p><a href="/studio/">Meet the engineer behind the map</a> or read <a href="/writing/abacus-week-of-frames-and-grids/">how I built and tested Abacus</a>.</p>
+      <p class="eyebrow">05 / Village — The places that made me</p>
+      <img class="page-art village-fallback-art" src="/field-book/prop-village-800.webp" alt="" width="800" height="452" />
+      <h1>The places that <em>made me.</em></h1>
+      <p class="page-lede">I’m Daniel Madeley. I design software for structural engineers: tools that draw the frame, show the assumptions and let someone else check the result. This pixel map of Britain is built around the places I’ve lived.</p>
     </header>
     <noscript>
-      <p class="village-noscript">JavaScript is needed for the village. Open a place below instead.</p>
+      <p class="village-noscript">The village needs JavaScript to play. Every place in it is an ordinary page below.</p>
     </noscript>
-    <nav class="destination-links" aria-label="Village destinations">
-      {destinations.map((destination, i) => (
-        <a href={destination.href}>
-          <span class="destination-number">0{i + 1}</span>
-          <span>{destination.label}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      ))}
-    </nav>
+    <section aria-labelledby="destinations-title">
+      <h2 id="destinations-title" class="section-title" data-kicker="In the village square">Walk in</h2>
+      <ul class="rows" role="list">
+        {destinations.map((destination) => (
+          <li>
+            <a class="entry" href={destination.href}>
+              <span class="entry-title">{destination.label}</span>
+              <span class="entry-meta">{destination.description}</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="entry" href="/studio/">
+            <span class="entry-title">Studio</span>
+            <span class="entry-meta">The engineer behind the map</span>
+          </a>
+        </li>
+      </ul>
+      <p class="fine-print">Or read <a class="inline-link" href="/writing/abacus-week-of-frames-and-grids/">how I built and tested Abacus</a>.</p>
+    </section>
   </div>
 </Layout>
 <script>

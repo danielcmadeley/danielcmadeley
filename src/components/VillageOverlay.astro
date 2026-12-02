@@ -2,37 +2,39 @@
 import landmarks from '../village/landmarks.json';
 import { destinations } from '../lib/destinations';
 import { souvenirs } from '../village/souvenirs';
+import '../styles/village.css';
 ---
 <div class="village-overlay" id="village-overlay" aria-busy="true" role="dialog" aria-modal="true" tabindex="-1" aria-label="The places in Daniel Madeley’s life. Enter buildings to open Work, Writing, or Contact.">
   <div class="village-loading" role="status" aria-live="polite">
     <div class="village-loading-card">
-      <p class="village-loading-byline">Daniel Madeley · Computational engineer</p>
+      <p class="village-loading-byline">Daniel Madeley <span aria-hidden="true">/</span> Computational engineer</p>
       <div class="village-loading-scene" aria-hidden="true">
         <svg viewBox="0 0 112 48" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
           <!-- A tiny patch of the world, drawn on the same pixel grid as the game. -->
-          <path d="M8 31H104V43H96V46H16V43H8Z" fill="#344d3b" />
-          <path d="M8 31H104V38H8Z" fill="#779065" />
-          <path d="M8 31H104V33H8Z" fill="#a0b081" />
-          <path d="M45 31H67V35H73V38H39V35H45Z" fill="#b9ad88" />
-          <path d="M47 32H55V33H47ZM59 35H68V36H59ZM43 37H51V38H43Z" fill="#ded0a5" />
-          <path d="M23 19H27V32H23Z" fill="#8c8260" />
-          <path d="M17 5H32V9H37V23H32V27H17V23H12V9H17Z" fill="#486747" />
-          <path d="M18 5H31V8H35V15H14V9H18Z" fill="#78935c" />
-          <path d="M18 8H26V10H18ZM15 12H20V14H15Z" fill="#a0b081" />
-          <path d="M86 14H88V33H86Z" fill="#a3926f" />
-          <path d="M82 5H92V8H94V17H80V8H82Z" fill="#465b4b" />
-          <path d="M83 8H91V15H83Z" fill="#e8c780" />
-          <path d="M85 9H89V13H85Z" fill="#fff0bf" />
-          <path d="M83 18H91V20H83Z" fill="#a3926f" />
-          <path d="M15 35H18V37H15ZM32 33H35V35H32ZM76 34H79V36H76ZM96 33H99V35H96Z" fill="#496a47" />
-          <path d="M35 29H37V31H35ZM75 28H77V30H75Z" fill="#c5ac78" />
-          <path d="M45 5H47V7H45ZM68 12H70V14H68ZM100 21H102V23H100Z" fill="#a0b081" opacity=".6" />
+          <path d="M8 31H104V43H96V46H16V43H8Z" fill="#244935" />
+          <path d="M8 31H104V38H8Z" fill="#6b9766" />
+          <path d="M8 31H104V33H8Z" fill="#a7ba82" />
+          <path d="M45 31H67V35H73V38H39V35H45Z" fill="#bfb289" />
+          <path d="M47 32H55V33H47ZM59 35H68V36H59ZM43 37H51V38H43Z" fill="#eadaaa" />
+          <path d="M23 19H27V32H23Z" fill="#8e835e" />
+          <path d="M17 5H32V9H37V23H32V27H17V23H12V9H17Z" fill="#336947" />
+          <path d="M18 5H31V8H35V15H14V9H18Z" fill="#689b5c" />
+          <path d="M18 8H26V10H18ZM15 12H20V14H15Z" fill="#a7ba82" />
+          <path d="M86 14H88V33H86Z" fill="#a7956e" />
+          <path d="M82 5H92V8H94V17H80V8H82Z" fill="#3f5a49" />
+          <path d="M83 8H91V15H83Z" fill="#f4cf7f" />
+          <path d="M85 9H89V13H85Z" fill="#fffac7" />
+          <path d="M83 18H91V20H83Z" fill="#a7956e" />
+          <path d="M15 35H18V37H15ZM32 33H35V35H32ZM76 34H79V36H76ZM96 33H99V35H96Z" fill="#326d47" />
+          <path d="M35 29H37V31H35ZM75 28H77V30H75Z" fill="#ccb177" />
+          <path d="M45 5H47V7H45ZM68 12H70V14H68ZM100 21H102V23H100Z" fill="#a7ba82" opacity=".6" />
         </svg>
         <span class="village-loading-engineer"></span>
       </div>
       <p class="village-loading-title">A world of places</p>
       <p class="village-loading-message">Opening the world… or <a href="/studio/">go straight to my studio</a>.</p>
       <div class="village-loading-track" aria-hidden="true"><span></span></div>
+      <p class="village-loading-caption" aria-hidden="true"><span>Fig. 05</span> <span>The village, in pixels</span> <span>Playable map</span></p>
     </div>
   </div>
   <div id="village-canvas" aria-hidden="true"></div>
@@ -51,7 +53,7 @@ import { souvenirs } from '../village/souvenirs';
     </nav>
     <div class="village-signature">
       <a class="village-field-book" href="/"><span aria-hidden="true">←</span> Field Book</a>
-      <a href="/studio/"><strong>Daniel Madeley</strong><span>Computational engineer ↗</span></a>
+      <a class="village-name" href="/studio/"><strong>Daniel Madeley</strong><span>Computational engineer <span aria-hidden="true">↗</span></span></a>
       <p class="village-clock" aria-hidden="true"><span class="village-clock-icon"></span><time id="village-clock"></time></p>
     </div>
   </div>

@@ -40,6 +40,8 @@ npm run deploy -- --stage prod --yes --adopt
 npm run destroy -- --stage preview --yes
 ```
 
+After a production deploy, run `npm run indexnow` to notify Bing and the other IndexNow engines. Search setup and the answer-engine files are described in [seo.md](seo.md).
+
 Rollback: redeploy the previous known-good commit (`git checkout <sha> && npm run deploy -- --stage prod --yes`) or destroy and redeploy.
 
 ## Cloudflare dashboard checklist
@@ -58,6 +60,7 @@ The deploy token can edit Workers but not zone settings. In the Cloudflare dashb
 | Rocket Loader | **Off** | Breaks module/Phaser scripts |
 | Auto Minify JS | **Off** | Avoid rewriting bundled modules |
 | Hotlink Protection | Optional On | Stops hotlinking village art |
+| AI Crawl Control: block AI bots, managed robots.txt | **Off** | Otherwise AI search and assistants cannot read the site; see [seo.md](seo.md) |
 | Bot Fight Mode | Optional On | Cheap bot friction on Free |
 | Email Address Obfuscation | **Off** if mailto breaks | Contact uses a real mailto |
 

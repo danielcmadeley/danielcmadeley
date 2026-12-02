@@ -8,20 +8,16 @@ import Lineage from '../components/Lineage.astro';
 import FieldIndex from '../components/FieldIndex.astro';
 import Icon from '../components/Icon.astro';
 import pieces from '../lib/field-pieces.json';
-import { personLd, profile } from '../lib/profile';
+import { profile } from '../lib/profile';
+import { defaultDescription, ids, webPage } from '../lib/seo';
 
-const jsonLd = [
-  { '@context': 'https://schema.org', ...personLd },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${profile.site}/#website`,
-    url: `${profile.site}/`,
-    name: profile.name,
-    description: profile.summary,
-    inLanguage: 'en-GB',
-    author: { '@id': personLd['@id'] },
-  },
+// The front door: a page about Daniel, inside the site that he writes and publishes.
+const schema = [
+  webPage('/', 'WebPage', 'Daniel Madeley — Computational engineer', defaultDescription, {
+    about: { '@id': ids.person },
+    mainEntity: { '@id': ids.person },
+    primaryImageOfPage: { '@type': 'ImageObject', url: `${profile.site}/og/default.png`, width: 1200, height: 630 },
+  }),
 ];
 
 type Key = 'studio' | 'work' | 'writing' | 'village' | 'contact';
@@ -64,7 +60,7 @@ const marquee = ['Show the assumption', 'Name what isn’t verified', 'Leave a p
 // Twinkling pixel stars on the village wall: fixed positions, so the page renders the same every time.
 const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 26], [63, 74], [71, 40], [79, 14], [86, 66], [92, 30], [52, 88], [25, 90]];
 ---
-<FieldBookLayout description={profile.summary} jsonLd={jsonLd}>
+<FieldBookLayout schema={schema}>
   <Fragment slot="chrome">
     <header class="fb-mast" data-fb-mast>
       <div class="fb-mast-identity">

@@ -8,106 +8,32 @@ import SiteConsole from '../components/SiteConsole.astro';
 import SearchMenu from '../components/SearchMenu.astro';
 import FieldIndex from '../components/FieldIndex.astro';
 import FieldFooter from '../components/FieldFooter.astro';
-import { profile } from '../lib/profile';
+import SeoHead, { type Props as SeoProps } from '../components/SeoHead.astro';
 
-interface Props {
-  title?: string;
-  description?: string;
-  /** Full-screen village homepage. */
+interface Props extends SeoProps {
+  /** Full-screen village page. */
   village?: boolean;
   /** Active content section for the site nav. */
-  section?: 'home' | 'studio' | 'work' | 'writing' | 'contact';
-  /** Force noindex even on the production site (drafts, 404). */
-  noindex?: boolean;
-  /** Open Graph type */
-  ogType?: 'website' | 'article';
-  /** Absolute or site-relative 1200×630 PNG for social cards */
-  image?: string;
-  /** What the social card shows, for screen readers */
-  imageAlt?: string;
-  /** ISO date for articles */
-  publishedTime?: string;
-  /** JSON-LD objects to embed */
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  section?: 'home' | 'studio' | 'work' | 'writing' | 'village' | 'contact';
 }
 
-const {
-  title,
-  village = false,
-  section,
-  description = profile.summary,
-  noindex = false,
-  ogType = 'website',
-  image = '/og/default.png',
-  imageAlt = `${profile.name} — ${profile.tagline.toLowerCase()}`,
-  publishedTime,
-  jsonLd,
-} = Astro.props;
+const { village = false, section, ...seo } = Astro.props;
 
-const routes = { home: '#b4d9b1', studio: '#b4d9b1', work: '#b8d5f5', writing: '#dced94', contact: '#f0aaa6' } as const;
+const routes = { home: '#b4d9b1', studio: '#b4d9b1', work: '#b8d5f5', writing: '#dced94', village: '#d6bdf8', contact: '#f0aaa6' } as const;
 const route = section ? routes[section] : '#f2d9ae';
 const indexCurrent = section === 'home' ? 'studio' : section ?? 'none';
-const siteReady = Boolean(Astro.site);
-const indexable = siteReady && !noindex;
-const pageTitle = title
-  ? `${title} — Daniel Madeley`
-  : `${profile.name} — Computational engineer & software designer`;
-const canonical = siteReady
-  ? new URL(Astro.url.pathname, Astro.site).toString()
-  : undefined;
-const ogImage = siteReady
-  ? new URL(image, Astro.site).toString()
-  : image;
-const jsonLdBlocks = jsonLd
-  ? Array.isArray(jsonLd)
-    ? jsonLd
-    : [jsonLd]
-  : [];
 ---
 <!doctype html>
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
-    {village ? (
-      <meta name="theme-color" content="#eef1e6" />
-    ) : (
-      <>
-        <meta name="theme-color" content="#f5efde" />
-      </>
-    )}
-    <meta name="author" content="Daniel Madeley" />
-    <title>{pageTitle}</title>
-    {canonical && <link rel="canonical" href={canonical} />}
-    {siteReady && <link rel="alternate" type="application/rss+xml" title="Daniel Madeley — Library" href={new URL('/rss.xml', Astro.site).toString()} />}
-
-    <meta property="og:locale" content="en_GB" />
-    <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
-    {canonical && <meta property="og:url" content={canonical} />}
-    <meta property="og:site_name" content={profile.name} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content={imageAlt} />
-    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    {ogType === 'article' && <meta property="article:author" content={siteReady ? new URL('/studio/', Astro.site).toString() : profile.name} />}
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="theme-color" content={village ? '#102921' : '#f5efde'} />
+    <SeoHead {...seo} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="me" href={profile.github} />
-    {profile.linkedin && <link rel="me" href={profile.linkedin} />}
     <link rel="preload" href="/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/fonts.css" as="style" />
@@ -115,25 +41,17 @@ const jsonLdBlocks = jsonLd
     <script is:inline src="/fonts/activate.js" defer></script>
     <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
     {village && <script is:inline src="/village/early-boot.js" defer></script>}
-    {jsonLdBlocks.map((block) => (
-      <script type="application/ld+json" set:html={JSON.stringify(block).replace(/</g, '\\u003c')} />
-    ))}
   </head>
-  <body class:list={[{ 'content-body': !village }]} style={village ? undefined : `--route:${route}`}>
+  <body class:list={['content-body', { 'village-body': village }]} style={`--route:${route}`}>
     <slot name="overlay" />
     <SearchMenu />
-    {village ? (
-      <a class="skip-link" href="#main">Skip to destinations</a>
-    ) : (
-      <>
-        <a class="skip-link" href="#main">Skip to content</a>
-        <ContentNav section={section} title={title} />
-        <SiteConsole />
-        <FieldIndex current={indexCurrent} />
-      </>
-    )}
+    <a class="skip-link" href="#main">{village ? 'Skip to destinations' : 'Skip to content'}</a>
+    <ContentNav section={section} title={seo.title} console={!village} />
+    {/* The console's single-key shortcuts (W, R, C…) would fight the game's WASD, so the village has none. */}
+    {!village && <SiteConsole />}
+    <FieldIndex current={indexCurrent} />
     <main id="main" tabindex="-1"><slot /></main>
-    {!village && <FieldFooter />}
+    <FieldFooter />
     <script>
       // No-op on the village, which has no Index dialog.
       import { setupIndex } from '../scripts/field-index';

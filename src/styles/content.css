@@ -621,7 +621,7 @@
 .article-end a:hover { color: var(--ink); }
 
 /* ---------------------------------------------------------------- Search, on content pages */
-/* The village keeps its pixel-framed dialog; the reading pages get a quiet one. */
+/* Every page, the village included, gets the quiet Field Book dialog. */
 .content-body .command-overlay { background: color-mix(in srgb, var(--ink) 18%, transparent); backdrop-filter: blur(2px); }
 .content-body .command-dialog {
   border: 1px solid var(--line);
@@ -647,11 +647,6 @@
 .content-body .command-dialog [cmdk-item][data-selected="true"] .command-badge { color: var(--muted); }
 .content-body .command-go { color: var(--faint); }
 .content-body .command-footer { background: var(--paper); }
-
-/* ---------------------------------------------------------------- Village fallback (no JavaScript) */
-.village-fallback { padding-bottom: var(--space-7); }
-.village-fallback .page-head h1 { font: 400 clamp(2rem, 1.45rem + 2.4vw, 3rem)/1.05 var(--display); margin: 0; }
-.village-fallback .destination-links { margin-top: var(--space-4); }
 
 /* ---------------------------------------------------------------- Console */
 .console-layer {

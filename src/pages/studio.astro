@@ -5,7 +5,8 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
 import ProjectArt from '../components/ProjectArt.astro';
-import { personLd, profile } from '../lib/profile';
+import { profile, xUrl } from '../lib/profile';
+import { breadcrumbs, ids, webPage } from '../lib/seo';
 import landmarks from '../village/landmarks.json';
 
 const posts = (await getCollection('writing'))
@@ -17,15 +18,18 @@ const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const city = (id: string) => landmarks.find((place) => place.id === id);
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  url: `${profile.site}/studio/`,
-  name: `About ${profile.name}`,
-  mainEntity: personLd,
-};
+const description =
+  'About Daniel Madeley, a computational engineer writing checkable structural engineering software: frame editors, carbon tools and National Grid exports.';
+const schema = [
+  webPage('/studio/', 'ProfilePage', `About ${profile.name}`, description, {
+    about: { '@id': ids.person },
+    mainEntity: { '@id': ids.person },
+    breadcrumb: { '@id': `${profile.site}/studio/#breadcrumb` },
+  }),
+  breadcrumbs('/studio/', [['Studio', '/studio/']]),
+];
 ---
-<Layout title="Computational engineering & software design" section="studio" description={profile.summary} jsonLd={jsonLd}>
+<Layout title="About Daniel Madeley — computational engineer & software designer" section="studio" description={description} ogType="profile" schema={schema}>
   <div class="page column">
     <header class="page-head home-intro">
       <p class="eyebrow">02 / Studio — How I work</p>
@@ -176,6 +180,12 @@ const jsonLd = {
             </a>
           </li>
         )}
+        <li>
+          <a class="entry" href={xUrl} rel="me">
+            <span class="entry-title">X</span>
+            <span class="entry-text">@{profile.x}: shorter notes and links.</span>
+          </a>
+        </li>
         <li>
           <a class="entry" href={profile.github} rel="me">
             <span class="entry-title">GitHub</span>

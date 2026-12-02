@@ -328,3 +328,17 @@ test("country stops have residents, clear routes and working atlas dimensions", 
   const tiles=map.tilesets.find(t=>t.name==='city');
   assert.equal(tiles.imagewidth,atlas.readUInt32BE(16));assert.equal(tiles.imageheight,atlas.readUInt32BE(20));
 });
+
+test("every exported sheet carries the Field Book colour grade", async () => {
+  const { grade, sheets } = await import("./art/field-book-grade.mjs");
+  const ledger = JSON.parse(readFileSync("scripts/art/field-book-grade.json", "utf8"));
+  const { createHash } = await import("node:crypto");
+  for (const sheet of sheets) {
+    const hash = createHash("sha256").update(readFileSync(`public/village/${sheet}`)).digest("hex").slice(0, 16);
+    assert.equal(ledger[sheet], hash, `${sheet} was exported without node scripts/art/field-book-grade.mjs`);
+  }
+  // The grade settles lights on paper and darks on ink, and warms brick toward the orange.
+  const [r, g, b] = grade([0xc9, 0x87, 0x6a]);
+  assert.ok(r > g && r - b > 0x60, "brick leans to the Field Book orange");
+  assert.deepEqual(grade([0xff, 0xff, 0xff]).map(v => v > 0xe8), [true, true, true]);
+});

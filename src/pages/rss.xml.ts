@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { absoluteLinks } from "../lib/markdown";
 
 export const prerender = true;
 
@@ -25,6 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
       <guid>${link}</guid>
       <pubDate>${post.data.date.toUTCString()}</pubDate>
       <description><![CDATA[${post.data.summary}]]></description>
+${post.rendered?.html ? `      <content:encoded><![CDATA[${absoluteLinks(post.rendered.html).replaceAll("]]>", "]]]]><![CDATA[>")}]]></content:encoded>` : ""}
       <author>daniel@madeleydesignstudio.com (Daniel Madeley)</author>
 ${post.data.tags.map((tag) => `      <category><![CDATA[${tag}]]></category>`).join("\n")}
     </item>`;
@@ -32,15 +34,16 @@ ${post.data.tags.map((tag) => `      <category><![CDATA[${tag}]]></category>`).j
     .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Daniel Madeley — Writing</title>
+    <image><url>${origin}/icon-512.png</url><title>Daniel Madeley — Writing</title><link>${origin}/writing/</link></image>
     <link>${origin}/writing/</link>
     <atom:link href="${origin}/rss.xml" rel="self" type="application/rss+xml" />
     <description>Notes from a computational engineer on building software for structural engineering and construction.</description>
     <language>en-GB</language>
     <managingEditor>daniel@madeleydesignstudio.com (Daniel Madeley)</managingEditor>
-    <lastBuildDate>${(posts[0]?.data.date ?? new Date()).toUTCString()}</lastBuildDate>
+    <lastBuildDate>${new Date(Math.max(...posts.map((p) => (p.data.updated ?? p.data.date).valueOf()))).toUTCString()}</lastBuildDate>
 ${items}
   </channel>
 </rss>

@@ -14,7 +14,9 @@ export const profile = {
   email: "daniel@madeleydesignstudio.com",
   github: "https://github.com/danielcmadeley",
   /** Add the public profile URL to show LinkedIn links and include it in structured data. */
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/danielcmadeley/",
+  /** X (Twitter) handle, without the @. */
+  x: "danielcmadeley",
   studio: { name: "Madeley Design Studio", url: "https://madeleydesignstudio.com/" },
   location: "Cotswolds, England",
   knowsAbout: [
@@ -40,19 +42,8 @@ export const profile = {
   ],
 } as const;
 
-export const sameAs = [profile.github, profile.linkedin].filter(Boolean);
+export const xUrl = `https://x.com/${profile.x}`;
+/** Profiles Daniel controls: they tell search engines and LLMs which Daniel Madeley this is. */
+export const sameAs = [profile.linkedin, xUrl, profile.github].filter(Boolean);
 
-/** schema.org Person, shared by every page that describes Daniel. */
-export const personLd = {
-  "@type": "Person",
-  "@id": `${profile.site}/#person`,
-  name: profile.name,
-  url: `${profile.site}/`,
-  jobTitle: profile.role,
-  description: profile.summary,
-  email: `mailto:${profile.email}`,
-  homeLocation: { "@type": "Place", name: profile.location },
-  knowsAbout: [...profile.knowsAbout],
-  sameAs,
-  affiliation: { "@type": "Organization", name: profile.studio.name, url: profile.studio.url },
-};
+// The schema.org Person and the rest of the structured data live in ./seo.ts.

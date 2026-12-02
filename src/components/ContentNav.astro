@@ -1,10 +1,12 @@
 ---
 // Field Book masthead for content pages: brand back to the homepage, route pills, Search, Index, Console.
 interface Props {
-  section?: 'home' | 'studio' | 'work' | 'writing' | 'contact';
+  section?: 'home' | 'studio' | 'work' | 'writing' | 'village' | 'contact';
   title?: string;
+  /** The console button (the village has no console). */
+  console?: boolean;
 }
-const { section, title } = Astro.props;
+const { section, title, console = true } = Astro.props;
 const current = section === 'home' ? 'studio' : section;
 
 // Single-key shortcuts stay available (aria-keyshortcuts); the keys themselves are not shown.
@@ -41,9 +43,11 @@ import Icon from './Icon.astro';
         <Icon name="search" /> <span>Search</span> <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
       </button>
       <button type="button" class="index-launch" data-fb-index-open aria-haspopup="dialog" aria-controls="fb-index">Index <Icon name="index" /></button>
-      <button type="button" class="console-launch" data-console-open aria-keyshortcuts="`" title="Console (`)">
-        <span class="visually-hidden">Console</span><Icon name="console" />
-      </button>
+      {console && (
+        <button type="button" class="console-launch" data-console-open aria-keyshortcuts="`" title="Console (`)">
+          <span class="visually-hidden">Console</span><Icon name="console" />
+        </button>
+      )}
     </div>
   </div>
 </header>

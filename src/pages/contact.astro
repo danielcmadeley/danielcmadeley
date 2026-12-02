@@ -2,7 +2,8 @@
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
-import { profile } from '../lib/profile';
+import { profile, xUrl } from '../lib/profile';
+import { breadcrumbs, ids, webPage } from '../lib/seo';
 
 const email = profile.email;
 const [emailUser, emailDomain] = email.split('@');
@@ -19,11 +20,24 @@ const offers = [
   'Interface design for technical tools: interactive diagrams, editors and results people can inspect',
   'A talk, a collaboration, or a question about something I have written',
 ] as const;
+const description = 'Get in touch with Daniel Madeley about structural engineering software, engineering automation, geospatial tools, or a collaboration.';
+const schema = [
+  webPage('/contact/', 'ContactPage', 'Contact Daniel Madeley', description, {
+    about: { '@id': ids.person },
+    mainEntity: {
+      '@id': ids.person,
+      contactPoint: { '@type': 'ContactPoint', contactType: 'Enquiries', email: profile.email, availableLanguage: 'en-GB', areaServed: 'GB' },
+    },
+    breadcrumb: { '@id': `${profile.site}/contact/#breadcrumb` },
+  }),
+  breadcrumbs('/contact/', [['Contact', '/contact/']]),
+];
 ---
 <Layout
   title="Contact"
   section="contact"
-  description="Get in touch with Daniel Madeley about structural engineering software, engineering automation, geospatial tools, or a collaboration."
+  description={description}
+  schema={schema}
 >
   <div class="page wrap">
     <header class="page-head">
@@ -57,6 +71,7 @@ const offers = [
         <h2 id="elsewhere-title" class="section-title" data-kicker="Find me">Elsewhere</h2>
         <p class="fine-print">
           {profile.linkedin && <><a class="inline-link" href={profile.linkedin} rel="me">LinkedIn</a> · </>}
+          <a class="inline-link" href={xUrl} rel="me">X</a> ·
           <a class="inline-link" href={profile.github} rel="me">GitHub</a> ·
           <a class="inline-link" href="/studio/">About me</a>
         </p>

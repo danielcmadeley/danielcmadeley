@@ -85,12 +85,12 @@ function minimapPainter(canvas: HTMLCanvasElement) {
       if (!map || !base || !context) return;
       const t = map.tile;
       context.drawImage(base, 0, 0);
-      context.strokeStyle = "#263b32";
+      context.strokeStyle = "#12291f";
       context.lineWidth = 1;
       context.strokeRect(Math.round(vx / t) + 0.5, Math.round(vy / t) + 0.5, Math.round(vw / t), Math.round(vh / t));
-      context.fillStyle = "#f6f4ed";
+      context.fillStyle = "#f5efde";
       context.fillRect(Math.round(x / t) - 3, Math.round(y / t) - 3, 6, 6);
-      context.fillStyle = "#c3352b";
+      context.fillStyle = "#ff572c";
       context.fillRect(Math.round(x / t) - 2, Math.round(y / t) - 2, 4, 4);
     },
   };

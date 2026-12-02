@@ -1,6 +1,7 @@
 ---
 title: "A wind load engine you can check by hand"
 summary: "A multispan portal frame in Tekla Structural Designer sent me looking for a better way to trace wind loads. Here is what I would build first, and where I would leave CFD out of it."
+description: "A multispan portal frame in Tekla sent me looking for a better way to trace wind loads: what I would build first, and where I would leave CFD out of it."
 date: 2026-11-30
 tags: [Structural engineering, Eurocodes, Python, Wind]
 status: published

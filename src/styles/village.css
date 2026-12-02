@@ -1,0 +1,423 @@
+/*
+ * The village overlay, in the Field Book's hand: paper cards with an ink rule and an offset ink
+ * shadow, IBM Plex type, the orange accent and the village's lilac route colour. The pixel art,
+ * portrait and souvenir icons stay pixel-crisp inside those cards. Imported by VillageOverlay.astro,
+ * so it only ships on /village/. Tokens come from field-parts.css.
+ */
+.village-overlay {
+  --v-ink: var(--fb-ink);
+  --v-paper: var(--fb-paper);
+  --v-card: var(--fb-card);
+  --v-orange: var(--fb-orange);
+  --v-lilac: #d6bdf8;
+  --v-muted: var(--fb-muted);
+  --v-rule: 1.5px solid var(--v-ink);
+  --v-shadow: 4px 4px 0 var(--v-ink);
+  --v-radius: 6px;
+  display: none;
+  color: var(--v-ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+html.village-mode body { overflow: hidden; }
+.village-mode .village-overlay {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--fb-green);
+}
+.village-overlay:focus { outline: none; }
+.village-overlay :focus-visible { outline: 3px solid var(--v-orange); outline-offset: 3px; }
+
+/* A Field Book card: the shared surface for every panel over the game. */
+.village-loading-card,
+.village-minimap,
+.village-area-info,
+.village-name,
+.village-clock,
+.village-hud-links,
+.village-portrait,
+.village-souvenir-card,
+.village-souvenir-count {
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: var(--v-rule);
+  border-radius: var(--v-radius);
+  box-shadow: var(--v-shadow);
+}
+
+/* ---------------------------------------------------------------- Loading */
+.village-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    linear-gradient(rgb(245 239 222 / .05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgb(245 239 222 / .05) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--fb-green);
+  text-align: center;
+}
+.village-loading-card {
+  width: min(420px, 100%);
+  padding: 24px 20px 0;
+  box-shadow: 6px 6px 0 rgb(0 0 0 / .45);
+  overflow: hidden;
+}
+.village-loading-byline {
+  margin: 0 0 16px;
+  color: var(--v-muted);
+  font: 500 11px/1.5 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.village-loading-byline span { color: var(--v-orange); }
+.village-loading-scene {
+  position: relative;
+  width: 336px;
+  height: 144px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--v-ink);
+  border-radius: 3px;
+  background: #fcf7e6;
+}
+.village-loading-scene svg { display: block; width: 100%; height: 100%; }
+.village-loading-engineer {
+  position: absolute;
+  left: calc(50% - 24px);
+  bottom: 45px;
+  width: 48px;
+  height: 72px;
+  background: url("/village/engineer.png?v=field-book-1") no-repeat 0 0 / 576px 72px;
+  image-rendering: pixelated;
+  animation: village-loading-walk .8s steps(4) infinite;
+}
+.village-loading-title { margin: 0; font: 600 26px/1.15 var(--sans); letter-spacing: -.035em; }
+.village-loading-message { margin: 6px 0 18px; color: var(--v-muted); font: 15px/1.5 var(--sans); }
+.village-loading-message a { color: var(--v-ink); text-decoration: underline; text-underline-offset: 3px; }
+.village-loading-message a:hover { color: var(--v-orange); }
+.village-loading-track {
+  width: 160px;
+  height: 10px;
+  margin: 0 auto 22px;
+  padding: 1.5px;
+  border: var(--v-rule);
+  border-radius: 999px;
+  background: var(--v-paper);
+  overflow: hidden;
+}
+.village-loading-track span {
+  display: block;
+  width: 28px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--v-orange);
+  animation: village-loading-travel 1.6s steps(7) infinite alternate;
+}
+/* The caption strip from the homepage's figure cards. */
+.village-loading-caption {
+  display: flex;
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 10px 14px;
+  border-top: var(--v-rule);
+  background: var(--v-paper);
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.village-loading-caption span:last-child { margin-left: auto; color: var(--v-muted); }
+@keyframes village-loading-walk { to { background-position-x: -192px; } }
+@keyframes village-loading-travel { to { transform: translateX(126px); } }
+@media (max-width: 420px) {
+  .village-loading-scene { width: 224px; height: 96px; }
+  .village-loading-engineer { transform: scale(0.6666667); transform-origin: center bottom; bottom: 30px; }
+  .village-loading-title { font-size: 22px; }
+  .village-loading-caption span:nth-child(2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .village-loading-engineer, .village-loading-track span { animation: none; }
+  .village-loading-track span { transform: translateX(63px); }
+}
+.village-overlay:not([data-ready]) [data-village-controls] { visibility: hidden; }
+.village-overlay[data-ready] .village-loading { display: none; }
+
+/* ---------------------------------------------------------------- Game */
+#village-canvas { position: absolute; inset: 0; opacity: 0; }
+#village-canvas.is-ready { opacity: 1; }
+#village-canvas canvas { display: block; image-rendering: pixelated; }
+
+/* ---------------------------------------------------------------- HUD frame */
+.village-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 24px;
+  pointer-events: none;
+}
+.village-hud > * { pointer-events: auto; }
+.village-hud-bottom {
+  inset: auto 0 0;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  align-items: flex-end;
+  flex-wrap: wrap-reverse;
+}
+@media (max-width: 760px) { .village-hud { padding: 12px; } }
+
+/* Name, clock and the way back to the Field Book. */
+.village-signature { align-self: flex-start; display: grid; justify-items: end; gap: 10px; }
+.village-name {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px 10px;
+  transition: translate 120ms ease-out, box-shadow 120ms ease-out;
+}
+.village-name strong { font: 600 17px/1.1 var(--sans); letter-spacing: -.03em; }
+.village-name > span { color: var(--v-muted); font: 500 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.village-name:hover { translate: -1px -1px; box-shadow: 5px 5px 0 var(--v-ink); }
+.village-name:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.village-signature .village-field-book { display: none; }
+.village-clock {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--v-ink);
+  font: 500 14px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.village-clock-icon { color: var(--v-orange); }
+.village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-clock {
+  color: var(--v-paper);
+  background: var(--v-ink);
+  border-color: var(--v-paper);
+  box-shadow: 3px 3px 0 rgb(0 0 0 / .5);
+}
+.village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-clock-icon { color: var(--v-lilac); }
+
+/* ---------------------------------------------------------------- Minimap */
+.village-minimap {
+  --minimap-width: min(260px, calc(100vw - 150px));
+  position: relative;
+  z-index: 2;
+  width: var(--minimap-width);
+  aspect-ratio: 300 / 192;
+  padding: 0;
+  background: #b3d08b;
+  overflow: hidden;
+}
+.village-minimap canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.village-minimap button {
+  position: absolute;
+  transform: translate(-50%, 0);
+  padding: 2px 6px;
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: 1px solid var(--v-ink);
+  border-radius: 999px;
+  font: 500 10px/1.2 var(--mono);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.village-minimap button:hover,
+.village-minimap button:focus-visible { background: var(--v-lilac); }
+.village-minimap button[aria-current="true"] { color: var(--v-paper); background: var(--v-ink); }
+.village-minimap button:disabled { cursor: wait; }
+.village-minimap[data-indoors] canvas { opacity: .45; }
+.village-travel { display: none; }
+
+/* What this place is: a folded note under the map. */
+.village-area-info {
+  position: absolute;
+  left: 24px;
+  top: calc(16px + min(260px, calc(100vw - 150px)) * 0.64 + 20px);
+  max-width: min(320px, calc(100vw - 48px));
+  padding: 9px 14px;
+}
+.village-area-info summary { cursor: pointer; font: 600 15px/1.4 var(--sans); letter-spacing: -.01em; }
+.village-area-info summary::marker { color: var(--v-orange); }
+.village-area-info p { margin: 8px 0 2px; font: 14px/1.55 var(--sans); }
+.village-area-info .village-explore-hint {
+  padding-top: 8px;
+  border-top: 1.5px dashed rgb(18 41 31 / .35);
+  color: var(--v-muted);
+  font: 500 11px/1.5 var(--mono);
+}
+@media (max-width: 760px) {
+  .village-minimap button { font-size: 8px; padding: 1px 4px; }
+  .village-area-info { left: 12px; top: calc(12px + min(260px, calc(100vw - 150px)) * 0.64 + 20px); }
+}
+
+/* ---------------------------------------------------------------- Destinations */
+.village-hud-links {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px;
+  overflow-x: auto;
+  font: 600 13px/1 var(--sans);
+}
+.village-hud-links a,
+.village-hud-links .hud-search {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  text-decoration: none;
+}
+.village-hud-links svg { width: 12px; height: 12px; fill: currentColor; shape-rendering: crispEdges; }
+.village-hud-links .hud-search { padding-right: 6px; }
+.village-hud-links kbd {
+  padding: 3px 5px;
+  border: 1px solid rgb(18 41 31 / .3);
+  border-radius: 3px;
+  background: var(--v-paper);
+  font: 500 10px/1 var(--mono);
+}
+.village-hud-links a:hover,
+.village-hud-links .hud-search:hover,
+.village-hud-links a:focus-visible,
+.village-hud-links .hud-search:focus-visible {
+  background: var(--v-lilac);
+  border-color: var(--v-ink);
+}
+
+/* ---------------------------------------------------------------- Hotbar */
+/* The engineer's portrait and a slot for each souvenir. */
+.village-hotbar { display: flex; align-items: flex-end; gap: 10px; }
+.village-portrait {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  background: var(--v-card) url("/village/engineer.png?v=field-book-1") no-repeat -2px 4px / 768px 96px;
+  image-rendering: pixelated;
+}
+.village-hotbar-body { position: relative; }
+.village-slots {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--v-ink);
+  border: 1.5px solid var(--v-ink);
+  border-radius: var(--v-radius);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / .35);
+}
+.village-slots button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: var(--v-paper);
+  border: 1.5px solid var(--v-paper);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.village-slots button:not([data-found]) { background: #1d3a2e; border-color: #2c4a3c; }
+.village-slots button:hover { border-color: var(--v-lilac); }
+.village-slots button[aria-pressed="true"] { border-color: var(--v-orange); box-shadow: 0 0 0 2px var(--v-orange); z-index: 1; }
+.village-slot-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+.village-slots button:not([data-found]) .village-slot-icon { background: none; }
+.village-slots button:not([data-found]) .village-slot-icon::after {
+  content: "?";
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: rgb(245 239 222 / .35);
+  font: 500 16px var(--mono);
+}
+.village-slots button[data-found] .village-slot-icon {
+  background: url("/village/souvenirs.png?v=field-book-1") no-repeat calc(var(--frame) * -32px) 0 / 288px 32px;
+}
+.village-slots button[data-new] .village-slot-icon { animation: village-slot-pop 0.5s ease-out; }
+@keyframes village-slot-pop {
+  0% { transform: scale(0.3); }
+  60% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.village-slot-key { position: absolute; top: 1px; left: 3px; color: rgb(18 41 31 / .55); font: 500 9px var(--mono); }
+.village-slots button:not([data-found]) .village-slot-key { color: rgb(245 239 222 / .5); }
+.village-souvenir-count {
+  width: fit-content;
+  margin: 8px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--v-ink);
+  font: 500 11px/1.4 var(--mono);
+}
+.village-souvenir-card {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  max-width: min(340px, calc(100vw - 24px));
+  margin: 0;
+  padding: 10px 14px;
+  font: 14px/1.5 var(--sans);
+}
+.village-souvenir-card strong { display: block; margin-bottom: 2px; color: var(--v-orange); font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .village-portrait { width: 44px; height: 44px; background-position: -10px 0; background-size: 576px 72px; }
+  .village-hotbar { max-width: 100%; gap: 6px; }
+  .village-hotbar-body { min-width: 0; }
+  .village-slots { overflow-x: auto; max-width: calc(100vw - 94px); }
+  .village-slots li { flex-shrink: 0; }
+  .village-slots button { width: 44px; height: 44px; }
+  .village-slot-key { display: none; }
+  .village-souvenir-count { font-size: 10px; }
+}
+@media (max-width: 599px) {
+  .village-signature .village-field-book {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+    color: var(--v-ink); background: var(--v-card); border: var(--v-rule); border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--v-ink); font: 600 13px/1 var(--sans);
+  }
+  .village-minimap { width: min(44vw, 176px); aspect-ratio: auto; }
+  .village-minimap canvas { height: auto; aspect-ratio: 300 / 192; }
+  .village-minimap button { display: none; }
+  .village-travel {
+    display: block; width: 100%; min-height: 44px; padding-inline: 8px;
+    border: 0; border-top: var(--v-rule); border-radius: 0;
+    background: var(--v-card); color: var(--v-ink); font: 500 16px/1.2 var(--mono);
+  }
+  .village-area-info { top: calc(66px + min(44vw, 176px) * .64); padding: 0 12px; }
+  .village-area-info summary { padding-block: 12px; min-height: 44px; }
+  .village-area-info[open] { padding-bottom: 10px; }
+  .village-hud-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .village-hud-links { gap: 0; padding: 3px; font-size: 12px; }
+  .village-hud-links kbd { display: none; }
+  .village-hud-links a, .village-hud-links .hud-search { gap: 5px; min-height: 44px; padding: 0 8px; }
+  .village-name { padding: 7px 10px; }
+  .village-name strong { font-size: 15px; }
+  .village-name > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .village-slots button[data-new] .village-slot-icon { animation: none; }
+  .village-name { transition: none; }
+}
+
+/* ---------------------------------------------------------------- Fallback page (no JavaScript, or the game failed) */
+.village-fallback .page-head h1 em { font: italic 400 1.02em/1 var(--display); letter-spacing: -.045em; color: #8e321a; }
+.village-fallback .village-fallback-art { border: 1.5px solid var(--fb-ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--fb-ink); }
+.village-noscript { margin: 0 0 32px; padding: 12px 16px; border: 1.5px solid var(--fb-orange); border-radius: 4px; color: var(--fb-ink); font: 500 13px/1.5 var(--mono); }
+.village-fallback section { margin-bottom: clamp(48px, 7vw, 88px); }

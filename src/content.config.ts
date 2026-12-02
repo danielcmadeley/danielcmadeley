@@ -10,6 +10,8 @@ const work = defineCollection({
     category: z.string(),
     tags: z.array(z.string()),
     order: z.number(),
+    /** Search-result description, when the summary runs past about 160 characters. */
+    description: z.string().max(170).optional(),
     status: z.enum(["draft", "approved"]).default("draft"),
     visual: z.enum(["network", "frame", "grid"]),
     visualCaption: z.string().optional(),
@@ -22,6 +24,10 @@ const writing = defineCollection({
     title: z.string(),
     summary: z.string(),
     date: z.coerce.date(),
+    /** When the note last changed in substance (not typo fixes). Shown on the page and sent to search engines. */
+    updated: z.coerce.date().optional(),
+    /** Search-result description, when the summary runs past about 160 characters. */
+    description: z.string().max(170).optional(),
     tags: z.array(z.string()),
     status: z.enum(["draft", "published"]).default("draft"),
   }),

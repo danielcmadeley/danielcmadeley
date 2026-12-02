@@ -32,6 +32,10 @@ const ASSET_TYPES = `
   Cache-Control: public, max-age=31536000, immutable
 /writing/*.webp
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
 /favicon.svg
   Cache-Control: public, max-age=604800
 
@@ -71,8 +75,46 @@ export function buildRobotsTxt({
     return "User-agent: *\nDisallow: /\n";
   }
   const origin = String(site).replace(/\/$/, "");
-  // Crawlers must be able to read a draft page's noindex directive.
-  return `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap-index.xml\n`;
+  // Crawlers must be able to read a draft page's noindex directive, so nothing is disallowed.
+  return [
+    "# Search engines and AI assistants are welcome to read, cite and learn from this site.",
+    "# Content signals (https://contentsignals.org): search, answers (ai-input) and training (ai-train).",
+    "# A guide for language models: " + origin + "/llms.txt",
+    "",
+    "User-agent: *",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+    "Allow: /",
+    "",
+    "# Named so that a stricter upstream default (a CDN's managed robots.txt) never shuts them out.",
+    ...AI_CRAWLERS.map((agent) => `User-agent: ${agent}`),
+    "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+    "Allow: /",
+    "",
+    `Sitemap: ${origin}/sitemap-index.xml`,
+    "",
+  ].join("\n");
+}
+
+/** Answer-engine, AI search and training crawlers, by their published user-agent tokens. */
+export const AI_CRAWLERS = [
+  "OAI-SearchBot", "ChatGPT-User", "GPTBot",
+  "Claude-SearchBot", "Claude-User", "ClaudeBot",
+  "PerplexityBot", "Perplexity-User",
+  "Google-Extended", "Applebot", "Applebot-Extended",
+  "bingbot", "DuckAssistBot", "Amazonbot", "meta-externalagent", "MistralAI-User", "CCBot",
+];
+
+/**
+ * Markdown copies of the writing share their article's canonical URL (an HTTP Link header, as a
+ * text file has no <head>), so search engines credit the HTML page and never index both.
+ * @param {string[]} slugs
+ * @param {string | URL | undefined} site
+ */
+export function markdownHeaders(slugs, site) {
+  const origin = String(site ?? "https://danielcmadeley.com").replace(/\/$/, "");
+  return slugs
+    .map((slug) => `/writing/${slug}.md\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${origin}/writing/${slug}/>; rel="canonical"`)
+    .join("\n");
 }
 
 /** @returns {import('astro').AstroIntegration} */
@@ -86,11 +128,12 @@ export function siteHeadersIntegration() {
         site = config.site;
       },
       "astro:build:done": async ({ dir }) => {
-        const { writeFile } = await import("node:fs/promises");
+        const { readdir, writeFile } = await import("node:fs/promises");
         const indexable = Boolean(site);
+        const slugs = (await readdir(new URL("writing/", dir))).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
         await writeFile(
           new URL("_headers", dir),
-          buildHeaders({ indexable }),
+          `${buildHeaders({ indexable })}\n${markdownHeaders(slugs, site)}\n`,
           "utf8",
         );
       },

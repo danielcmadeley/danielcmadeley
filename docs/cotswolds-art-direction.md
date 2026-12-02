@@ -8,7 +8,8 @@ The 64×36 tile map opens in the square. Roads bend through enclosed cottage gar
 
 ## Editable sources
 
-- `scripts/art/palette.lua`: shared colours.
+- `scripts/art/palette.lua`: shared source colours.
+- `scripts/art/field-book-grade.mjs`: the Field Book colour grade, applied to every exported sheet (and the poster) at the end of `npm run art:export`. It moves the art onto the site's palette in OKLCH: ink-green darks, paper lights, orange for brick and terracotta, lilac, lime and blue for the chapter colours. Graded files are recorded by hash in `scripts/art/field-book-grade.json`, so it never grades a sheet twice; `--check` fails if a sheet was exported without it, and `--preview in.png out.png` tries the grade on any image. Colours drawn in code (`minimapColour` and the labels in `game.ts`, the minimap marker in `bootstrap.ts`, the night grade in `daylight.ts`) use the graded values or the Field Book tokens directly. Bump `ART` in `game.ts` and the `?v=` keys in `village.css` whenever the sheets change, as the art is cached for a week.
 - `scripts/art/village-tiles.lua`: base terrain, trees, legacy tiles and interiors.
 - `scripts/art/cotswolds.lua`: regional architecture and landscape, applied after the base art.
 - `scripts/art/scaffold-map.mjs`: terrain, scenery, collisions, lights and NPC routes.
