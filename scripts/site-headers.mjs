@@ -17,8 +17,16 @@ const ASSET_TYPES = `
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Village art, fonts, and writing screenshots.
-/village/*
+# Village art (not the /village/ page itself), fonts, and writing screenshots.
+/village/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/village/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/village/*.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/village/*.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/field-book/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

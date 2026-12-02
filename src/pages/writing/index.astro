@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import PageArt from '../../components/PageArt.astro';
 
 const posts = (await getCollection('writing'))
   .filter((post) => post.data.status === 'published')
@@ -18,13 +19,20 @@ const formatDate = (date: Date) =>
 >
   <div class="page column" data-blog>
     <header class="page-head">
-      <p class="eyebrow">The library</p>
-      <h1>Writing</h1>
+      <p class="eyebrow">04 / Writing — The library</p>
+      <PageArt kind="writing" />
+      <h1>Writing.</h1>
       <p class="page-lede">Field notes on engineering software: how I model a building, test a calculation and design the screen that explains it.</p>
     </header>
 
     <section aria-labelledby="writing-index-title">
-      <h2 id="writing-index-title" class="section-title">Notes <span class="count">{posts.length}</span></h2>
+      <h2 id="writing-index-title" class="section-title" data-kicker="Published notes">From the reading room <span class="count">{posts.length}</span></h2>
+      <label class="topic-picker">Filter by topic
+        <select data-topic-picker>
+          <option value="all">All notes ({posts.length})</option>
+          {tags.map(tag => <option value={tag}>{tag} ({posts.filter(post => post.data.tags.includes(tag)).length})</option>)}
+        </select>
+      </label>
       <div class="blog-side" role="group" aria-label="Filter by topic">
         <button type="button" data-filter="all" aria-pressed="true">All <span>{posts.length}</span></button>
         {tags.map((tag) => (
@@ -33,7 +41,7 @@ const formatDate = (date: Date) =>
           </button>
         ))}
       </div>
-      <ul class="rows" role="list">
+      <ul class="rows writing-index" role="list">
       {posts.map((post) => (
         <li data-tags={post.data.tags.join('|')}>
           <a class="entry" href={`/writing/${post.id}/`}>

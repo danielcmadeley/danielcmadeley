@@ -1,10 +1,13 @@
 ---
 import '../styles/global.css';
 import '../styles/content.css';
+import '../styles/field-parts.css';
+import '../styles/field-theme.css';
 import ContentNav from '../components/ContentNav.astro';
 import SiteConsole from '../components/SiteConsole.astro';
 import SearchMenu from '../components/SearchMenu.astro';
-import { studioUrl } from '../lib/studio';
+import FieldIndex from '../components/FieldIndex.astro';
+import FieldFooter from '../components/FieldFooter.astro';
 import { profile } from '../lib/profile';
 
 interface Props {
@@ -13,7 +16,7 @@ interface Props {
   /** Full-screen village homepage. */
   village?: boolean;
   /** Active content section for the site nav. */
-  section?: 'home' | 'work' | 'writing' | 'contact';
+  section?: 'home' | 'studio' | 'work' | 'writing' | 'contact';
   /** Force noindex even on the production site (drafts, 404). */
   noindex?: boolean;
   /** Open Graph type */
@@ -41,6 +44,9 @@ const {
   jsonLd,
 } = Astro.props;
 
+const routes = { home: '#b4d9b1', studio: '#b4d9b1', work: '#b8d5f5', writing: '#dced94', contact: '#f0aaa6' } as const;
+const route = section ? routes[section] : '#f2d9ae';
+const indexCurrent = section === 'home' ? 'studio' : section ?? 'none';
 const siteReady = Boolean(Astro.site);
 const indexable = siteReady && !noindex;
 const pageTitle = title
@@ -69,8 +75,7 @@ const jsonLdBlocks = jsonLd
       <meta name="theme-color" content="#eef1e6" />
     ) : (
       <>
-        <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#f5efde" />
       </>
     )}
     <meta name="author" content="Daniel Madeley" />
@@ -114,7 +119,7 @@ const jsonLdBlocks = jsonLd
       <script type="application/ld+json" set:html={JSON.stringify(block).replace(/</g, '\\u003c')} />
     ))}
   </head>
-  <body class:list={[{ 'content-body': !village }]}>
+  <body class:list={[{ 'content-body': !village }]} style={village ? undefined : `--route:${route}`}>
     <slot name="overlay" />
     <SearchMenu />
     {village ? (
@@ -122,22 +127,17 @@ const jsonLdBlocks = jsonLd
     ) : (
       <>
         <a class="skip-link" href="#main">Skip to content</a>
-        <ContentNav section={section} />
+        <ContentNav section={section} title={title} />
         <SiteConsole />
+        <FieldIndex current={indexCurrent} />
       </>
     )}
     <main id="main" tabindex="-1"><slot /></main>
-    {!village && (
-      <footer class="content-footer column">
-        <div class="content-footer-row">
-          <p>Daniel Madeley</p>
-          <nav aria-label="Footer">
-            <a href="/colophon/">Colophon</a>
-            <a href={studioUrl}>Madeley Design Studio</a>
-            <a href="/rss.xml">RSS</a>
-          </nav>
-        </div>
-      </footer>
-    )}
+    {!village && <FieldFooter />}
+    <script>
+      // No-op on the village, which has no Index dialog.
+      import { setupIndex } from '../scripts/field-index';
+      setupIndex();
+    </script>
   </body>
 </html>

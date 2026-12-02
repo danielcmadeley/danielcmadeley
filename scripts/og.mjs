@@ -21,29 +21,45 @@ const frontmatter = (file) => {
   return data;
 };
 
-const card = ({ kicker, title, text }) => `<!doctype html><meta charset="utf-8"><style>
-@font-face { font-family: Fraunces; src: ${font("fraunces-latin-400-normal.woff2")}; }
+// The band drawing a page shows, lifted from the built HTML so the card always matches the page.
+// Run `npm run build` first; without a build the cards are drawn without art.
+const pageArt = (path) => {
+  try {
+    return readFileSync(join(root, "dist", path, "index.html"), "utf8").match(/<svg class="page-art[\s\S]*?<\/svg>/)?.[0] ?? "";
+  } catch { return ""; }
+};
+
+const card = ({ kicker, title, text, route = "#dced94", art = "", hero = false }) => `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Plex; src: ${font("ibm-plex-sans-latin-400-normal.woff2")}; }
 @font-face { font-family: Plex; font-weight: 500; src: ${font("ibm-plex-sans-latin-500-normal.woff2")}; }
+@font-face { font-family: Plex; font-weight: 600; src: ${font("ibm-plex-sans-latin-600-normal.woff2")}; }
 @font-face { font-family: PlexMono; src: ${font("ibm-plex-mono-latin-500-normal.woff2")}; }
+:root { --fb-ink: #12291f; --fb-card: #fff8e8; --fb-paper: #f5efde; --fb-orange: #ff572c; }
 * { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; display: grid; grid-template-columns: 1fr 420px; background: #faf9f6; color: #21201c; font-family: Plex; }
-.copy { display: flex; flex-direction: column; padding: 72px 64px 64px 80px; }
-.kicker { font: 22px PlexMono; color: #8d8d86; }
-h1 { margin-top: 36px; font: 400 ${title.length > 48 ? 58 : 68}px/1.08 Fraunces; letter-spacing: -0.02em; text-wrap: balance; }
-p { margin-top: 28px; font-size: 26px; line-height: 1.45; color: #63635e; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.by { margin-top: auto; display: flex; flex-direction: column; gap: 2px; font-size: 24px; line-height: 1.35; }
-.by b { font-weight: 500; }
-.by span { color: #8d8d86; }
-.world { background: url("file://${join(root, "public/village/poster.png")}") 38% 42% / auto no-repeat; image-rendering: pixelated; border-left: 1px solid #e4e2dc; }
+body { width: 1200px; height: 630px; display: grid; grid-template-rows: 1fr 84px; background: ${hero ? "#102921" : route}; color: ${hero ? "#f5efde" : "#12291f"}; font-family: Plex; overflow: hidden; }
+.band { position: relative; display: grid; grid-template-columns: 1fr ${art ? "430px" : hero ? "380px" : "0"}; align-items: center; gap: 40px; padding: 64px 72px 48px; }
+.kicker { font: 22px/1.3 PlexMono; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+h1 { margin-top: 22px; font: 600 ${hero ? 112 : title.length > 52 ? 60 : 72}px/1 Plex; letter-spacing: -0.045em; text-wrap: balance; }
+h1 em { font-style: normal; color: #ff572c; }
+p { margin-top: 24px; max-width: 30ch; font-size: 26px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.art svg { width: 100%; height: auto; }
+.hero { position: absolute; inset: 0; background: url("file://${join(root, "public/field-book/hero-1800.webp")}") 70% 50% / cover no-repeat; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #102921 30%, rgb(16 41 33 / .2) 75%); }
+.band > .copy { position: relative; grid-column: 1; }
+.band > .art { grid-column: 2; }
+footer { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; background: #102921; color: #f5efde; font: 20px PlexMono; letter-spacing: .08em; text-transform: uppercase; border-top: 2px solid #12291f; }
+footer b { font: 600 22px Plex; letter-spacing: 0; text-transform: none; padding: 10px 16px; border-radius: 4px; background: #fff8e8; color: #12291f; }
 </style>
-<div class="copy">
-  <div class="kicker">${escape(kicker)}</div>
-  <h1>${escape(title)}</h1>
-  ${text ? `<p>${escape(text)}</p>` : ""}
-  <div class="by"><b>Daniel Madeley</b><span>Computational engineer · danielcmadeley.com</span></div>
-</div>
-<div class="world"></div>`;
+<section class="band">
+  ${hero ? '<div class="hero"></div>' : ""}
+  <div class="copy">
+    <div class="kicker">${escape(kicker)}</div>
+    <h1>${hero ? title : escape(title)}</h1>
+    ${text ? `<p>${escape(text)}</p>` : ""}
+  </div>
+  ${art ? `<div class="art">${art}</div>` : ""}
+</section>
+<footer><span>DM / Field Book · Daniel Madeley</span><b>danielcmadeley.com</b></footer>`;
 
 const out = join(root, "public/og");
 mkdirSync(out, { recursive: true });
@@ -57,14 +73,16 @@ const render = (name, html) => {
 };
 
 render("default", card({
-  kicker: "danielcmadeley.com",
-  title: "Checkable software for structural engineering",
-  text: "Frame editors, geospatial tools and interactive models. Notes on how I build them, test them and design the screen that explains the result.",
+  hero: true,
+  kicker: "Computational engineer · Cotswolds",
+  title: "Build. Check.<br><em>Repeat.</em>",
+  text: "Software for structural engineering that you can check, with notes on how it is built.",
 }));
 const notes = join(root, "src/content/writing");
 for (const file of readdirSync(notes).filter((f) => f.endsWith(".md"))) {
   const data = frontmatter(join(notes, file));
   if (data.status !== "published") continue;
   const date = new Date(data.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  render(file.replace(/\.md$/, ""), card({ kicker: `Writing · ${date}`, title: data.title, text: data.summary }));
+  const id = file.replace(/\.md$/, "");
+  render(id, card({ kicker: `04 / Writing — ${date}`, title: data.title, text: data.summary, art: pageArt(`writing/${id}`) }));
 }

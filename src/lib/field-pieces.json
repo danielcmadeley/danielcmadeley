@@ -1,0 +1,102 @@
+{
+ "work": [
+  {
+   "name": "tag",
+   "src": "/field-book/pieces/work-tag.webp",
+   "left": 43.75,
+   "top": 18.81,
+   "width": 37.44,
+   "w": 479,
+   "h": 458
+  },
+  {
+   "name": "stamp",
+   "src": "/field-book/pieces/work-stamp.webp",
+   "left": 68.56,
+   "top": 10.51,
+   "width": 25.56,
+   "w": 327,
+   "h": 336
+  },
+  {
+   "name": "bolt",
+   "src": "/field-book/pieces/work-bolt.webp",
+   "left": 77.81,
+   "top": 55.75,
+   "width": 14.62,
+   "w": 187,
+   "h": 183
+  },
+  {
+   "name": "nut",
+   "src": "/field-book/pieces/work-nut.webp",
+   "left": 85.44,
+   "top": 71.13,
+   "width": 8.81,
+   "w": 113,
+   "h": 109
+  }
+ ],
+ "writing": [
+  {
+   "name": "model",
+   "src": "/field-book/pieces/writing-model.webp",
+   "left": 44.56,
+   "top": 17.59,
+   "width": 53.31,
+   "w": 682,
+   "h": 427
+  },
+  {
+   "name": "pencil",
+   "src": "/field-book/pieces/writing-pencil.webp",
+   "left": 72.88,
+   "top": 77.99,
+   "width": 27.12,
+   "w": 347,
+   "h": 150
+  },
+  {
+   "name": "arrow",
+   "src": "/field-book/pieces/writing-arrow.webp",
+   "left": 70.75,
+   "top": 62.28,
+   "width": 14.37,
+   "w": 184,
+   "h": 86
+  }
+ ],
+ "studio": [
+  {
+   "name": "sheet",
+   "src": "/field-book/pieces/studio-sheet.webp",
+   "left": 39.81,
+   "top": 8.52,
+   "width": 57.38,
+   "w": 734,
+   "h": 630
+  }
+ ],
+ "village": [
+  {
+   "name": "house",
+   "src": "/field-book/pieces/village-house.webp",
+   "left": 42.19,
+   "top": 7.41,
+   "width": 51.94,
+   "w": 665,
+   "h": 566
+  }
+ ],
+ "contact": [
+  {
+   "name": "letter",
+   "src": "/field-book/pieces/contact-letter.webp",
+   "left": 45.31,
+   "top": 13.72,
+   "width": 52.44,
+   "w": 671,
+   "h": 618
+  }
+ ]
+}

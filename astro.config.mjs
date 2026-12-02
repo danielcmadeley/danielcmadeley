@@ -14,10 +14,17 @@ const draftWorkPaths = [
 ];
 
 export default defineConfig({
+  // Dev server reachable over Tailscale (MagicDNS names end in .ts.net).
+  server: { allowedHosts: [".ts.net"] },
   output: "static",
   trailingSlash: "always",
   site: process.env.PUBLIC_SITE_URL || undefined,
-  vite: { build: { chunkSizeWarningLimit: 1600 } },
+  // Never inline scripts, however small: the production CSP allows only same-origin script files.
+  vite: {
+    build: { chunkSizeWarningLimit: 1600, assetsInlineLimit: (file) => (/\.[cm]?[jt]sx?$/.test(file) ? false : undefined) },
+    // Lazily imported (the village game, the homepage film): pre-bundle them so dev never serves a stale-hash 504.
+    optimizeDeps: { include: ["phaser", "gsap", "gsap/ScrollTrigger", "gsap/Draggable", "gsap/InertiaPlugin", "lenis"] },
+  },
   integrations: [
     react(),
     siteHeadersIntegration(),

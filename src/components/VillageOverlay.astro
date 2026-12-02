@@ -39,6 +39,10 @@ import { souvenirs } from '../village/souvenirs';
   <div class="village-hud" data-village-controls inert>
     <nav class="village-minimap" aria-label="Map of the places from my life">
       <canvas id="village-minimap" width="300" height="192" aria-hidden="true"></canvas>
+      <select class="village-travel" aria-label="Travel to a place" disabled>
+        <option value="">Travel to…</option>
+        {landmarks.map(place => <option value={place.id}>{place.city}</option>)}
+      </select>
       {landmarks.map(place => (
         <button type="button" data-visit={place.id} style={`left:${place.map[0]}%;top:${place.map[1]}%`}>
           {place.city}<span class="sr-only">: {place.description}. {place.story}</span>
@@ -46,6 +50,7 @@ import { souvenirs } from '../village/souvenirs';
       ))}
     </nav>
     <div class="village-signature">
+      <a class="village-field-book" href="/"><span aria-hidden="true">←</span> Field Book</a>
       <a href="/studio/"><strong>Daniel Madeley</strong><span>Computational engineer ↗</span></a>
       <p class="village-clock" aria-hidden="true"><span class="village-clock-icon"></span><time id="village-clock"></time></p>
     </div>

@@ -16,7 +16,7 @@ type Project = {
 type Catalog = { posts: Post[]; projects: Project[] };
 
 const routes: Record<string, string> = {
-  v: "/",
+  v: "/village/",
   w: "/work/",
   r: "/writing/",
   c: "/contact/",
@@ -125,7 +125,8 @@ export function mountSiteChrome() {
 
     if (name === "help") {
       write("help                 list commands");
-      write("village              homepage                  [V]");
+      write("home                 the field book");
+      write("village              the pixel village         [V]");
       write("studio               madeleydesignstudio.com");
       write("notes                notes home");
       write("work                 workshop index            [W]");
@@ -153,9 +154,14 @@ export function mountSiteChrome() {
       go("/studio/");
       return;
     }
-    if (name === "home" || name === "village" || name === "v") {
-      write("Opening the village…");
+    if (name === "home" || name === "start") {
+      write("Opening the field book…");
       go("/");
+      return;
+    }
+    if (name === "village" || name === "v") {
+      write("Opening the village…");
+      go("/village/");
       return;
     }
     if (name === "work" || name === "w" || name === "workshop") {

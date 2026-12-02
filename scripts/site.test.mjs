@@ -9,7 +9,7 @@ const files = readdirSync("dist", { recursive: true }).filter((p) =>
 );
 const read = (file) => readFileSync(join("dist", file), "utf8");
 
-// Ten fixed pages, plus one per published note in the Library.
+// Eleven fixed pages (the field book home and the village among them), plus one per published note.
 const publishedPosts = readdirSync("src/content/writing").filter(
   (name) =>
     name.endsWith(".md") &&
@@ -17,7 +17,7 @@ const publishedPosts = readdirSync("src/content/writing").filter(
 ).length;
 
 test("every page has initial HTML content and unique metadata", () => {
-  assert.equal(files.length, 10 + publishedPosts);
+  assert.equal(files.length, 11 + publishedPosts);
   const titles = new Set();
   for (const file of files) {
     const html = read(file);
@@ -41,7 +41,7 @@ test("content pages offer studio navigation, shortcuts, and the village", () => 
   ]) {
     const html = read(file);
     assert.match(html, /href="\/studio\/"/, file);
-    assert.match(html, /aria-keyshortcuts="V"[^>]*href="\/"|href="\/"[^>]*aria-keyshortcuts="V"/, file);
+    assert.match(html, /aria-keyshortcuts="V"[^>]*href="\/village\/"|href="\/village\/"[^>]*aria-keyshortcuts="V"/, file);
     assert.match(html, /aria-keyshortcuts="W"/, file);
     assert.match(html, /aria-keyshortcuts="R"/, file);
     assert.match(html, /aria-keyshortcuts="C"/, file);
@@ -50,7 +50,8 @@ test("content pages offer studio navigation, shortcuts, and the village", () => 
     assert.match(html, /content-nav/, file);
     assert.match(html, /aria-label="Site"/, file);
   }
-  assert.match(read("404.html"), /Back to village/);
+  assert.match(read("404.html"), /Back to the start/);
+  assert.match(read("404.html"), /href="\/village\/"/);
   assert.doesNotMatch(read("index.html"), /content-nav/);
 });
 
@@ -136,8 +137,26 @@ test("draft pages and default build consistently prevent indexing", () => {
   assert.throws(assertReleaseReady, /Release blocked/);
 });
 
-test("homepage is the village, and the studio welcome lives with the content pages", () => {
+test("homepage is the field book: named work, chapters, an index and a way into the village", () => {
   const html = read("index.html");
+  assert.match(html, /<h1 id="fb-hero-title"[^>]*>Show the <em[^>]*>workings\.<\/em><\/h1>/);
+  assert.match(html, /id="manifesto"/);
+  assert.match(html, /data-fb-watch[^>]*hidden|hidden[^>]*data-fb-watch/, "Watch only appears once the film can play");
+  for (const id of ["start", "methods", "work", "field-notes", "village", "contact"]) assert.match(html, new RegExp(`id="${id}"`), id);
+  for (const name of ["Abacus", "Wind load engine", "Struxure"]) assert.ok(html.includes(name), name);
+  assert.match(html, /<dialog class="fb-index"/);
+  assert.match(html, /href="\/village\/"/);
+  assert.match(html, /href="\/work\/"/);
+  assert.match(html, /href="\/contact\/"/);
+  assert.match(html, /data-search-open/);
+  assert.match(html, /"@type":"WebSite"/);
+  assert.doesNotMatch(html, /id="village-overlay"/);
+  assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:game\.|phaser)/i);
+  assert.doesNotMatch(html, /<script(?![^>]*(?:src=|type="application\/ld\+json"))[^>]*>[^<]/, "no inline executable scripts");
+});
+
+test("the village lives at /village/, and the studio welcome lives with the content pages", () => {
+  const html = read("village/index.html");
   for (const href of ["/work/", "/writing/", "/contact/"]) {
     assert.ok(html.includes(`href="${href}"`), href);
   }
@@ -188,7 +207,7 @@ test("default review build ships security headers", () => {
 
 
 test("the game starts behind an accessible loading screen, never a daylight map image", () => {
-  const html = read("index.html");
+  const html = read("village/index.html");
   assert.match(html, /id="village-overlay"[^>]*aria-busy="true"/);
   assert.match(html, /class="village-loading"[^>]*role="status"/);
   assert.match(html, /Opening the world/);

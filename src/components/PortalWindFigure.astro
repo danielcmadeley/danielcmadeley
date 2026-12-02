@@ -12,7 +12,7 @@ const spans = [
     <label for="wind-from-left">From the left</label>
     <input id="wind-from-right" type="radio" name="wind-direction" />
     <label for="wind-from-right">From the right</label>
-    <svg viewBox="58 -12 560 220" role="img" aria-label="Three unequal pitched roof spans. The highlighted span changes with the selected wind direction.">
+    <svg viewBox="58 -12 560 220" role="img" aria-label="Three unequal pitched roof spans numbered 1 to 3. The highlighted span changes with the selected wind direction.">
       <g class="wind-roofs" stroke-linejoin="round">
         {spans.map((d) => <path d={d} />)}
       </g>
@@ -21,9 +21,14 @@ const spans = [
         <path class="wind-from-left" d="M77 186h75m-10-8 10 8-10 8" />
         <path class="wind-from-right" d="M488 186h75m-65-8-10 8 10 8" />
       </g>
+      <g class="wind-span-labels" text-anchor="middle">
+        <text x="167" y="138">01</text>
+        <text x="292" y="138">02</text>
+        <text x="404" y="138">03</text>
+      </g>
     </svg>
-    <p class="wind-from-left">The left-hand span is upwind.</p>
-    <p class="wind-from-right">The right-hand span is upwind.</p>
+    <p class="wind-from-left">Span 01 is upwind.</p>
+    <p class="wind-from-right">Span 03 is upwind.</p>
   </fieldset>
   <figcaption>Reversing the wind changes which span comes first, without changing the roof. The highlight shows span order, not code pressure zones or design coefficients.</figcaption>
 </figure>
@@ -34,14 +39,34 @@ const spans = [
     padding: clamp(0.85rem, 3vw, 1.5rem);
     min-inline-size: 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
+    border-radius: 4px;
+    background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 12px 12px, var(--surface);
     color: var(--moss);
     font: 13px/1.6 var(--mono);
   }
   legend { padding-inline: 0.4rem; color: var(--ink); }
-  label { margin-inline: 0.15rem 0.8rem; color: var(--ink); cursor: pointer; }
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 4px 4px 0;
+    padding-inline: 8px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  input:checked + label { background: var(--route); box-shadow: inset 0 -2px var(--ink); }
+  input:focus-visible + label { outline: 3px solid var(--draft-rule); outline-offset: 3px; }
   svg { display: block; width: 100%; height: auto; margin-block: 1rem 0.6rem; }
+  .wind-span-labels { fill: currentColor; font: 500 22px var(--mono); }
   .wind-roofs { fill: transparent; stroke: currentColor; stroke-width: 2; }
   #wind-from-left:checked ~ svg .wind-roofs > :first-child,
   #wind-from-right:checked ~ svg .wind-roofs > :last-child { fill: var(--draft-rule); }

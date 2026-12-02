@@ -1,5 +1,7 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
 import { profile } from '../lib/profile';
 
 const email = profile.email;
@@ -25,8 +27,9 @@ const offers = [
 >
   <div class="page wrap">
     <header class="page-head">
-      <p class="eyebrow">The post office</p>
-      <h1>Contact</h1>
+      <p class="eyebrow">06 / Contact — The post office</p>
+      <PageArt kind="contact" />
+      <h1>Let’s talk.</h1>
       <p class="page-lede">
         What does the engineer at the other end of your tool need to decide? Tell me how they do it today,
         where the friction is, and what a useful result would look like.
@@ -35,23 +38,23 @@ const offers = [
 
     <div class="work-with">
       <section class="work-with-mail" aria-labelledby="mail-title">
-        <h2 id="mail-title" class="section-title">Email</h2>
+        <h2 id="mail-title" class="section-title" data-kicker="Send a line">Tell me what you’re building</h2>
         <a class="email-link" href={mailto}>{emailUser}<wbr />@{emailDomain}</a>
         <p class="actions">
-          <a class="button" href={mailto}>Open in mail app <span aria-hidden="true">→</span></a>
+          <a class="button" href={mailto}><Icon name="mail" /> Open in mail app</a>
         </p>
         <p class="fine-print">Replies usually within a few weekdays. Mention the village if you found this place through the map.</p>
       </section>
 
       <section class="work-with-offer" aria-labelledby="offer-title">
-        <h2 id="offer-title" class="section-title">What I can help with</h2>
+        <h2 id="offer-title" class="section-title" data-kicker="Ways to work together">What I can help with</h2>
         <ul class="rows">
           {offers.map((item) => <li class="row-plain">{item}</li>)}
         </ul>
       </section>
 
       <section aria-labelledby="elsewhere-title">
-        <h2 id="elsewhere-title" class="section-title">Elsewhere</h2>
+        <h2 id="elsewhere-title" class="section-title" data-kicker="Find me">Elsewhere</h2>
         <p class="fine-print">
           {profile.linkedin && <><a class="inline-link" href={profile.linkedin} rel="me">LinkedIn</a> · </>}
           <a class="inline-link" href={profile.github} rel="me">GitHub</a> ·

@@ -1,0 +1,51 @@
+---
+// The visual Index: six specimen tags in a modal dialog. Same component on every page.
+interface Props {
+  /** Which tag carries "You are here" when the page loads (the homepage updates it as you scroll). */
+  current?: 'start' | 'studio' | 'work' | 'writing' | 'village' | 'contact' | 'none';
+  /** On the homepage the chapter links stay in-page. */
+  home?: boolean;
+}
+const { current = 'start', home = false } = Astro.props;
+const at = (hash: string, page: string) => (home ? hash : page);
+const tags = [
+  { n: '01', name: 'Start', sub: 'Landing / introduction', href: at('#start', '/'), key: 'start', img: '/field-book/paper-bridge-800.webp' },
+  { n: '02', name: 'Studio', sub: 'Methods & checks', href: at('#methods', '/studio/'), key: 'studio', img: '/field-book/prop-studio-800.webp' },
+  { n: '03', name: 'Work', sub: 'Models & case studies', href: at('#work', '/work/'), key: 'work', img: '/field-book/prop-work-800.webp' },
+  { n: '04', name: 'Writing', sub: 'Writing & experiments', href: at('#field-notes', '/writing/'), key: 'writing', img: '/field-book/prop-writing-800.webp' },
+  { n: '05', name: 'Village', sub: home ? 'Leaves this page' : 'A playable map', href: '/village/', key: 'village', img: '/field-book/prop-village-800.webp' },
+  { n: '06', name: 'Contact', sub: 'Contact & project enquiries', href: at('#contact', '/contact/'), key: 'contact', img: '/field-book/prop-contact-800.webp' },
+];
+import Icon from './Icon.astro';
+---
+<dialog class="fb-index" id="fb-index" aria-labelledby="fb-index-title" data-fb-index data-current={current} data-lenis-prevent>
+  <div class="fb-index-inner">
+    <div class="fb-index-head">
+      {home ? (
+        <p class="fb-mark">DM / Field Book</p>
+      ) : (
+        <img class="fb-index-book" src="/field-book/masthead-book.svg" alt="" width="96" height="56" />
+      )}
+      {!home && <p class="fb-index-mobile-title">Site Index</p>}
+      <button type="button" class="fb-pill" data-fb-index-close>Close <Icon name="close" /></button>
+    </div>
+    <p class="fb-eyebrow">Contents / six routes through the site</p>
+    <h2 id="fb-index-title">Find your way.</h2>
+    <p class="fb-index-lede">Pick a specimen tag to jump to a chapter.</p>
+    <ol class="fb-tags">
+      {tags.map((t, i) => (
+        <li class:list={['fb-tag', { 'fb-tag--away': home && t.key === 'village' }]} style={`--i:${i}`} data-tag={t.key}>
+          <a href={t.href} data-cursor={home && t.key === 'village' ? 'Leave' : 'Go'}>
+            <span class="fb-hole" aria-hidden="true"></span>
+            <span class="fb-tag-art" aria-hidden="true"><img src={t.img} alt="" loading="lazy" width="800" height={t.key === 'start' ? 600 : 450} /></span>
+            <span class="fb-tag-n">{t.n}{home && t.key === 'village' && <Icon name="arrow-up-right" />}</span>
+            <span class="fb-tag-name">{t.name}</span>
+            <span class="fb-tag-sub">{t.sub}</span>
+            <span class="fb-here">You are here</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="fb-index-hint" aria-hidden="true">Tab to move / Enter to open / Esc to return</p>
+  </div>
+</dialog>

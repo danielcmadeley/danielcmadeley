@@ -1,8 +1,11 @@
 ---
+import Icon from '../../components/Icon.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ArticleContents from '../../components/ArticleContents.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
+import PageArt from '../../components/PageArt.astro';
 
 export async function getStaticPaths() {
   return (await getCollection('work')).map((project) => ({
@@ -13,7 +16,7 @@ export async function getStaticPaths() {
 
 interface Props { project: CollectionEntry<'work'> }
 const { project } = Astro.props;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 const isDraft = project.data.status !== 'approved';
 ---
 <Layout
@@ -22,23 +25,26 @@ const isDraft = project.data.status !== 'approved';
   description={project.data.summary}
   noindex={isDraft}
 >
-  <article class="article-shell editorial wrap">
-    <header class="editorial-head">
-      <a class="back-link" href="/work/">← Work</a>
+  <article class="page column" data-reading-page>
+    <header class="page-head">
+      <a class="back-link" href="/work/"><Icon name="arrow-left" /> Work</a>
+      <p class="eyebrow">03 / Work — Case study</p>
+      <PageArt kind="work" />
       <h1>{project.data.title}</h1>
-      <dl class="editorial-meta">
+      <p class="page-lede">{project.data.summary}</p>
+    </header>
+    <dl class="editorial-meta">
         <dt>Category:</dt><dd>{project.data.category}</dd>
         <dt>Status:</dt><dd>{isDraft ? 'Draft · Not approved for publication' : 'Approved'}</dd>
         {project.data.tags.length > 0 && <><dt>Topics:</dt><dd>{project.data.tags.join(', ')}</dd></>}
-      </dl>
-    </header>
+    </dl>
     {isDraft && (
       <aside class="editorial-note">
         Draft case study. Project details, individual contributions and results are awaiting review.
       </aside>
     )}
+    <ArticleContents headings={headings} />
     <div class="prose">
-      <p class="editorial-deck">{project.data.summary}</p>
       <figure class="article-art">
         <ProjectArt kind={project.data.visual} />
         <figcaption>{project.data.visualCaption ?? 'Concept illustration for this portfolio.'}</figcaption>
@@ -46,8 +52,8 @@ const isDraft = project.data.status !== 'approved';
       <Content />
     </div>
     <footer class="article-end">
-      <a href="/work/">← All work</a>
-      <a href="/contact/">Work with me →</a>
+      <a href="/work/"><Icon name="arrow-left" /> All work</a>
+      <a href="/contact/">Work with me <Icon name="arrow-right" /></a>
     </footer>
   </article>
 </Layout>

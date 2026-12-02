@@ -1,7 +1,10 @@
 ---
+import Icon from '../../components/Icon.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ArticleContents from '../../components/ArticleContents.astro';
+import PageArt from '../../components/PageArt.astro';
 import PortalWindFigure from '../../components/PortalWindFigure.astro';
 import { personLd, profile } from '../../lib/profile';
 
@@ -21,7 +24,7 @@ interface Props {
   older?: CollectionEntry<'writing'>;
 }
 const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const readingMinutes = Math.max(
@@ -70,10 +73,11 @@ const jsonLd = [
   imageAlt={`${post.data.title} — a note by ${profile.name}`}
   jsonLd={jsonLd}
 >
-  <article class="page column">
+  <article class="page column" data-reading-page>
     <header class="page-head">
-      <a class="back-link" href="/writing/">← Writing</a>
-      <p class="eyebrow">The library</p>
+      <a class="back-link" href="/writing/"><Icon name="arrow-left" /> Writing</a>
+      <p class="eyebrow">04 / Writing — Field note</p>
+      <PageArt kind={post.id === 'a-wind-engine-you-can-check' ? 'work' : 'writing'} />
       <h1>{post.data.title}</h1>
       <p class="page-lede">{post.data.summary}</p>
     </header>
@@ -87,6 +91,7 @@ const jsonLd = [
         </>
       )}
     </dl>
+    <ArticleContents headings={headings} />
     <div class="prose">
       {post.id === 'a-wind-engine-you-can-check' && <PortalWindFigure />}
       <Content />
@@ -104,8 +109,8 @@ const jsonLd = [
       </nav>
     )}
     <footer class="article-end">
-      <a href="/writing/">← All writing</a>
-      <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn ↗</a>
+      <a href="/writing/"><Icon name="arrow-left" /> All writing</a>
+      <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn <Icon name="arrow-up-right" /></a>
     </footer>
   </article>
 </Layout>

@@ -238,6 +238,7 @@ html.village-mode body {
 }
 .village-signature a strong { font-family: var(--display); font-size: 16px; }
 .village-signature a:hover strong, .village-loading-message a { text-decoration: underline; }
+.village-signature .village-field-book { display: none; }
 .village-overlay:is([data-phase="dusk"], [data-phase="night"]) .village-clock {
   color: var(--paper);
   background: #263b32d9;
@@ -368,6 +369,7 @@ html.village-mode body {
 .village-minimap button:focus-visible,
 .village-minimap button[aria-current="true"] { color: var(--paper); background: #263b32; }
 .village-minimap button:disabled { cursor: wait; }
+.village-travel { display: none; }
 .village-minimap[data-indoors] canvas { opacity: .45; }
 
 .village-area-info {
@@ -487,9 +489,29 @@ html.village-mode body {
   .village-hotbar-body { min-width: 0; }
   .village-slots { overflow-x: auto; max-width: calc(100vw - 94px); }
   .village-slots li { flex-shrink: 0; }
-  .village-slots button { width: 36px; height: 36px; }
+  .village-slots button { width: 44px; height: 44px; }
   .village-slot-key { display: none; }
   .village-souvenir-count { font-size: 10px; }
+}
+@media (max-width: 599px) {
+  .village-signature .village-field-book {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: none;
+    border: 1px solid #263b32; font: 600 12px/1 var(--mono);
+  }
+  .village-minimap { width: min(44vw, 176px); aspect-ratio: auto; }
+  .village-minimap canvas { height: auto; aspect-ratio: 300 / 192; }
+  .village-minimap button { display: none; }
+  .village-travel {
+    display: block; width: 100%; min-height: 44px; padding-inline: 8px;
+    border: 0; border-top: 2px solid #263b32; border-radius: 0;
+    background: #f6f4ed; color: #263b32; font: 600 16px/1.2 monospace;
+  }
+  .village-area-info { top: calc(66px + min(44vw, 176px) * .64); padding: 0 10px; }
+  .village-area-info summary { padding-block: 12px; min-height: 44px; }
+  .village-area-info[open] { padding-bottom: 10px; }
+  .village-hud-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .village-hud-links kbd { display: none; }
+  .village-hud-links a, .village-hud-links .hud-search { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .village-slots button[data-new] .village-slot-icon { animation: none; }

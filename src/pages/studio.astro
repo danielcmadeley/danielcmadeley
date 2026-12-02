@@ -1,6 +1,10 @@
 ---
+import ArticleContents from '../components/ArticleContents.astro';
+import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
+import ProjectArt from '../components/ProjectArt.astro';
 import { personLd, profile } from '../lib/profile';
 import landmarks from '../village/landmarks.json';
 
@@ -21,10 +25,11 @@ const jsonLd = {
   mainEntity: personLd,
 };
 ---
-<Layout title="Computational engineering & software design" section="home" description={profile.summary} jsonLd={jsonLd}>
+<Layout title="Computational engineering & software design" section="studio" description={profile.summary} jsonLd={jsonLd}>
   <div class="page column">
     <header class="page-head home-intro">
-      <p class="eyebrow">Daniel Madeley · Cotswolds, England</p>
+      <p class="eyebrow">02 / Studio — How I work</p>
+      <PageArt kind="studio" />
       <h1>Software an engineer can check.</h1>
       <p>
         I’m a computational engineer. I write software for people designing buildings: frame editors,
@@ -38,18 +43,30 @@ const jsonLd = {
       <p class="today"><span>Today</span> Building checkable engineering tools, and making the pages that explain them as carefully as the calculations.</p>
       <p class="actions">
         <a class="button" href="/contact/">Get in touch</a>
-        <a class="button button-quiet" href="/">Explore the world <span aria-hidden="true">→</span></a>
+        <a class="button button-quiet" href="/village/">Explore the world <Icon name="arrow-right" /></a>
       </p>
     </header>
+    <div class="studio-contents">
+      <ArticleContents headings={[
+        { slug: 'inside-title', text: 'Three ways into my work', depth: 2 },
+        { slug: 'now-title', text: 'Current work', depth: 2 },
+        { slug: 'writing-title', text: 'Writing', depth: 2 },
+        { slug: 'work-title', text: 'Case studies', depth: 2 },
+        { slug: 'path-title', text: 'A map of places', depth: 2 },
+        { slug: 'elsewhere-title', text: 'Elsewhere', depth: 2 },
+      ]} />
+    </div>
 
     <section class="home-section" aria-labelledby="inside-title">
-      <h2 id="inside-title" class="section-title">Three ways into my work</h2>
+      <h2 id="inside-title" class="section-title" data-kicker="On the workbench">Three ways into my work</h2>
       <ol class="field-grid" role="list">
         <li><a href="/writing/abacus-week-of-frames-and-grids/">
+          <span class="field-art" aria-hidden="true"><ProjectArt kind="grid" /></span>
           <span>01 · Build</span><strong>Inside a structural engineering toolkit</strong>
           <p>A saved frame that ignored every edit, and the test that caught it.</p>
         </a></li>
         <li><a href="/writing/a-wind-engine-you-can-check/">
+          <span class="field-art" aria-hidden="true"><ProjectArt kind="frame" /></span>
           <span>02 · Explain</span><strong>Turn the wind around</strong>
           <p>The roof stays put. The upwind span changes when you do.</p>
         </a></li>
@@ -68,7 +85,7 @@ const jsonLd = {
     </section>
 
     <section class="home-section" aria-labelledby="now-title">
-      <h2 id="now-title" class="section-title">Now</h2>
+      <h2 id="now-title" class="section-title" data-kicker="Current work">Now</h2>
       <ul class="rows" role="list">
         <li>
           <a class="entry" href="/contact/">
@@ -85,7 +102,7 @@ const jsonLd = {
           </a>
         </li>
         <li>
-          <a class="entry" href="/">
+          <a class="entry" href="/village/">
             <span class="entry-title">This site</span>
             <span class="entry-meta">Playing</span>
             <span class="entry-text">A pixel-art Britain of the places I have lived, with real rivers, roads and landmarks. Walk into a building to read.</span>
@@ -95,7 +112,7 @@ const jsonLd = {
     </section>
 
     <section class="home-section" aria-labelledby="writing-title">
-      <h2 id="writing-title" class="section-title">Writing <span class="count">{posts.length}</span></h2>
+      <h2 id="writing-title" class="section-title" data-kicker="From the reading room">Writing <span class="count">{posts.length}</span></h2>
       <ul class="rows" role="list">
         {posts.map((post) => (
           <li>
@@ -110,7 +127,7 @@ const jsonLd = {
     </section>
 
     <section class="home-section" aria-labelledby="work-title">
-      <h2 id="work-title" class="section-title">Work <span class="count">{projects.length}</span></h2>
+      <h2 id="work-title" class="section-title" data-kicker="Case studies">Work <span class="count">{projects.length}</span></h2>
       <ul class="rows" role="list">
         {projects.map((project) => (
           <li>
@@ -127,12 +144,12 @@ const jsonLd = {
     </section>
 
     <section class="home-section" aria-labelledby="path-title">
-      <h2 id="path-title" class="section-title">Path</h2>
+      <h2 id="path-title" class="section-title" data-kicker="A map of places">Path</h2>
       <p class="section-lede">Every place here is on the map. Select one to travel there.</p>
       <ol class="path" role="list">
         {profile.path.map((step) => (
           <li>
-            <a class="path-step" href={`/?place=${step.place}`}>
+            <a class="path-step" href={`/village/?place=${step.place}`}>
               <span class="path-place">{step.label}</span>
               <span class="path-text">{step.text}</span>
               {city(step.place) && <span class="path-landmark">{city(step.place)?.name}</span>}
@@ -143,7 +160,7 @@ const jsonLd = {
     </section>
 
     <section class="home-section" aria-labelledby="elsewhere-title">
-      <h2 id="elsewhere-title" class="section-title">Elsewhere</h2>
+      <h2 id="elsewhere-title" class="section-title" data-kicker="Find me">Elsewhere</h2>
       <ul class="rows" role="list">
         <li>
           <a class="entry" href={`mailto:${profile.email}`}>

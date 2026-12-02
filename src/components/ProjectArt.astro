@@ -1,11 +1,73 @@
 ---
+// Concept sketches for the tools and case studies. Same language as PageArt, drawn heavier so they
+// still read at 92px wide in a work row: a survey grid, a frame in the wind, a register of references.
+import { iso, portalFrames, type P3 } from '../lib/iso';
+
 interface Props { kind: 'network' | 'frame' | 'grid' }
 const { kind } = Astro.props;
+const ORANGE = 'var(--fb-orange, #ff572c)', GROUND = '#6f95cf', PAPER = 'var(--art-bg, #fff9ea)';
+
+// Grid: a 3 × 3 survey grid on the National Grid, one observation pinned.
+const g = iso([160, 46], 40);
+const plate = g.poly([0, 0, 0], [3, 0, 0], [3, 3, 0], [0, 3, 0]);
+const lines = g.segs([1, 2].flatMap((t) => [[[t, 0, 0], [t, 3, 0]], [[0, t, 0], [3, t, 0]]] as [P3, P3][]));
+const pinBase = g.at([1, 2, 0]), pinTop = g.at([1, 2, 1.05]);
+const leaders = g.segs([0, 1, 2, 3].map((t) => [[t, 0, 0], [t, -0.32, 0]] as [P3, P3]));
+const bubbles = [0, 1, 2, 3].map((t) => g.at([t, -0.48, 0]));
+
+// Frame: a two-bay portal frame with the wind arriving from the left.
+const f = iso([186, 60], 38);
+const shed = portalFrames(f, { bays: [0, 1, 2], span: 2.2, eave: 1, ridge: 1.45 });
+const fslab = f.poly([-0.3, -0.3, 0], [2.5, -0.3, 0], [2.5, 2.3, 0], [-0.3, 2.3, 0]);
+
+// Network: one question, four references, one traced path to the clause that answers it.
+const nodes = [
+  { x: 72, y: 62 }, { x: 98, y: 132 }, { x: 236, y: 48 }, { x: 250, y: 124 },
+];
+const hub = { x: 160, y: 90 };
 ---
-<svg class={`project-art art-${kind}`} viewBox="0 0 320 180" fill="none" aria-hidden="true">
-  <defs><pattern id={`dots-${kind}`} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".18" /></pattern></defs>
-  <rect width="320" height="180" fill={`url(#dots-${kind})`} />
-  {kind === 'network' && <g stroke="currentColor"><path d="m64 93 60-49 73 15 58 41-61 43-70-19-60-31 133-34-73 65 131-24M124 44v80l70 19 3-84" opacity=".5" />{[[64,93],[124,44],[197,59],[255,100],[194,143],[124,124]].map(([cx,cy],i)=><><circle cx={cx} cy={cy} r={i === 2 ? 12 : 8} fill="var(--art-bg)" /><circle cx={cx} cy={cy} r="3" fill="currentColor" /></>)}</g>}
-  {kind === 'frame' && <g stroke="currentColor" stroke-width="1.5"><path d="M70 133V79l70-40 69 40v54M111 154V99l70-41 69 41v55M70 79l41 20m29-60 41 19m28 21 41 20M70 133l41 21m98-21 41 21M70 79l41 75m98-75 41 75" /><path d="M48 142 156 177 274 112M59 143v-7m193 7v-7" opacity=".35"/><path d="M140 39v94m-70 0h139" stroke-dasharray="4 5" opacity=".4" /></g>}
-  {kind === 'grid' && <g stroke="currentColor"><path d="m63 66 134-32 66 65-134 40zM63 86l66 74 134-40M63 106l66 74 134-40M96 58l66 73m2-89 66 73M85 91l134-32m-112 55 134-32" opacity=".6"/><path d="m169 87 20-5v22l-20 5z" fill="currentColor"/><circle cx="94" cy="128" r="4" fill="currentColor" /></g>}
+<svg class={`project-art art-${kind}`} viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs><pattern id={`dots-${kind}`} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" stroke="none" opacity=".16" /></pattern></defs>
+  <rect width="320" height="180" fill={`url(#dots-${kind})`} stroke="none" />
+  {kind === 'grid' && (
+    <g>
+      <path d={plate} fill={GROUND} stroke="none" opacity=".9" />
+      <path d={lines} stroke={PAPER} stroke-width="2" />
+      <path d={plate} />
+      <path d={leaders} stroke-width="1.6" stroke-dasharray="2 4" />
+      {bubbles.map((b) => <circle cx={b.x} cy={b.y} r="7" fill={PAPER} stroke-width="2" />)}
+      <ellipse cx={pinBase.x} cy={pinBase.y} rx="12" ry="7" stroke={PAPER} stroke-width="2" />
+      <path d={`M${pinBase.x} ${pinBase.y}V${pinTop.y}`} />
+      <circle cx={pinTop.x} cy={pinTop.y} r="10" fill={ORANGE} />
+      <circle cx={pinTop.x} cy={pinTop.y} r="3" fill="currentColor" stroke="none" />
+      <path d="M48 156v-30m-7 9 7-9 7 9" stroke-width="2.6" />
+    </g>
+  )}
+  {kind === 'frame' && (
+    <g>
+      <path d={fslab} fill={GROUND} stroke="none" opacity=".9" />
+      <path d={shed.purlins} stroke-width="1.4" opacity=".55" />
+      <path d={shed.frame(0)} />
+      <path d={shed.frame(1)} />
+      <path d={shed.longitudinal} />
+      <path d={shed.frame(2)} stroke-width="3.2" />
+      {[58, 86, 114].map((y, i) => <path d={`M${22 + i * 6} ${y}h${44 - i * 6}m-8-7 8 7-8 7`} stroke={ORANGE} stroke-width="3.4" />)}
+    </g>
+  )}
+  {kind === 'network' && (
+    <g>
+      {nodes.map((n, i) => i !== 2 && <path d={`M${hub.x} ${hub.y}L${n.x} ${n.y}`} stroke-width="1.8" stroke-dasharray="2 6" />)}
+      <path d={`M${hub.x} ${hub.y}L${nodes[2].x} ${nodes[2].y}`} stroke={ORANGE} stroke-width="4" />
+      {nodes.map((n, i) => (
+        <g transform={`translate(${n.x - 15} ${n.y - 19})`}>
+          <path d="M0 0h20l10 10v28H0z" fill={i === 2 ? ORANGE : PAPER} />
+          <path d="M20 0v10h10" stroke-width="2" />
+          <path d="M6 18h16M6 25h12" stroke-width="2" />
+        </g>
+      ))}
+      <circle cx={hub.x} cy={hub.y} r="20" fill={PAPER} />
+      <path d={`M${hub.x - 5} ${hub.y - 5}a5 5 0 1 1 6 5c-1 .5-1 2-1 4`} stroke-width="2.6" />
+      <circle cx={hub.x} cy={hub.y + 9} r="1.6" fill="currentColor" stroke="none" />
+    </g>
+  )}
 </svg>

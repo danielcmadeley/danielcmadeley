@@ -1,0 +1,47 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import VillageOverlay from '../../components/VillageOverlay.astro';
+import { destinations } from '../../lib/destinations';
+import { personLd, profile } from '../../lib/profile';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'The village',
+  url: `${profile.site}/village/`,
+  isPartOf: { '@id': `${profile.site}/#website` },
+  author: { '@id': personLd['@id'] },
+};
+---
+<Layout
+  village
+  title="The village"
+  description="A playable pixel map of the places Daniel Madeley has lived and worked. Walk into the workshop, library and post office, or take the travel map."
+  jsonLd={jsonLd}
+>
+  <VillageOverlay slot="overlay" />
+  <div class="village-fallback wrap">
+    <header class="page-head">
+      <p class="eyebrow">Daniel Madeley</p>
+      <h1>The places<br /><em>that made me.</em></h1>
+      <p>I’m Daniel Madeley. I design software for structural engineers: tools that draw the frame, show the assumptions and let someone else check the result. This pixel map is my portfolio, built around the places I’ve lived.</p>
+      <p><a href="/studio/">Meet the engineer behind the map</a> or read <a href="/writing/abacus-week-of-frames-and-grids/">how I built and tested Abacus</a>.</p>
+    </header>
+    <noscript>
+      <p class="village-noscript">JavaScript is needed for the village. Open a place below instead.</p>
+    </noscript>
+    <nav class="destination-links" aria-label="Village destinations">
+      {destinations.map((destination, i) => (
+        <a href={destination.href}>
+          <span class="destination-number">0{i + 1}</span>
+          <span>{destination.label}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</Layout>
+<script>
+  import { setupVillage } from '../../village/bootstrap';
+  setupVillage();
+</script>

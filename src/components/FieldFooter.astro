@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../lib/profile';
+import { studioUrl } from '../lib/studio';
+
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+---
+<footer class:list={['book-footer', home ? 'fb-foot' : 'reading-footer']}>
+  <div class="footer-inner">
+    <div class="folio"><span>DM / Field Book</span><span>{home ? '06 / 06' : 'Reference desk'}</span></div>
+    {home ? (
+      <>
+        <p class="cover-line">Build. Check. <em>Repeat.</em></p>
+        <nav class="cover-links" aria-label="Footer">
+          <a href="/contact/" data-magnetic>Contact <Icon name="arrow-right" /></a>
+          <a href="/colophon/" data-magnetic>Colophon <Icon name="arrow-right" /></a>
+          <a href="#start" data-magnetic>Back to the start <Icon name="arrow-right" class="up" /></a>
+        </nav>
+      </>
+    ) : (
+      <div class="directory">
+        <a class="book-link" href="/">
+          <img src="/field-book/masthead-book.svg" alt="" width="96" height="56" loading="lazy" />
+          <span>Field Book</span>
+        </a>
+        <nav aria-label="Footer">
+          <div><p class="group-label">In the book</p>
+            <a href="/contact/">Contact <Icon name="arrow-right" /></a>
+            <a href="/colophon/">Colophon <Icon name="arrow-right" /></a>
+          </div>
+          <div><p class="group-label">Elsewhere</p>
+            <a href={studioUrl}>Madeley Design Studio <Icon name="arrow-up-right" /></a>
+            <a href="/rss.xml">RSS feed <Icon name="arrow-right" /></a>
+          </div>
+        </nav>
+      </div>
+    )}
+    <p class="imprint"><strong>{profile.name}</strong><span>{profile.location}</span></p>
+  </div>
+</footer>
+<style>
+  .book-footer { background: var(--fb-green); color: var(--fb-paper); font-family: var(--sans); }
+  .fb-foot { position: relative; z-index: 9; }
+  .reading-footer { margin-top: clamp(56px, 8vw, 112px); border-top: 4px solid var(--route); }
+  .footer-inner { max-width: 1440px; margin-inline: auto; padding: clamp(32px, 5vw, 76px) var(--pad, var(--gutter)) max(24px, env(safe-area-inset-bottom)); }
+  .reading-footer .footer-inner { max-width: calc(1200px + 2 * var(--gutter)); }
+  .folio, .group-label, .imprint { font: 500 12px/1.4 var(--mono); }
+  .folio, .imprint { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+  .folio { padding-bottom: 12px; border-bottom: 1px solid #829688; letter-spacing: .08em; text-transform: uppercase; }
+  .folio span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+  .folio span:first-child::before { content: ''; width: 8px; height: 8px; background: var(--fb-orange); border-radius: 50%; }
+  .cover-line { margin: 0; padding-block: clamp(40px, 7vw, 96px); font: 600 clamp(46px, 10.4vw, 150px)/.95 var(--sans); letter-spacing: -.06em; text-transform: uppercase; }
+  .cover-line em { color: var(--fb-orange); font: italic 400 .92em/1 var(--display); text-transform: none; }
+  .cover-links, .directory nav { display: grid; gap: 0 clamp(16px, 4vw, 64px); }
+  .cover-links { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .book-footer nav a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding-block: 8px; border-top: 1px solid #627e6f; font-weight: 600; }
+  .book-footer a { color: inherit; text-decoration: none; }
+  .book-footer a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
+  .book-footer a:focus-visible { outline: 2px solid var(--fb-paper); outline-offset: 3px; }
+  .book-footer :global(.icon) { color: #dced94; flex-shrink: 0; }
+  .book-footer :global(.up) { rotate: -90deg; }
+  .directory { display: grid; grid-template-columns: 1fr 1.65fr; gap: 32px; padding-block: clamp(24px, 4vw, 56px); }
+  .book-link { display: inline-flex; align-items: center; align-self: start; justify-self: start; gap: 12px; font: 400 clamp(26px, 3vw, 44px)/1 var(--display); }
+  .book-link { min-height: 48px; }
+  .book-link img { width: 70px; height: auto; }
+  .directory nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .group-label { margin: 0 0 10px; color: #cdd5be; text-transform: uppercase; letter-spacing: .06em; }
+  .imprint { margin: 0; padding-top: 16px; border-top: 1px dashed #627e6f; color: #cdd5be; }
+  .fb-foot .imprint { margin-top: 24px; }
+  @media (max-width: 680px) {
+    .directory { grid-template-columns: 1fr; gap: 24px; }
+    .cover-links { grid-template-columns: 1fr; }
+    .cover-line em { display: block; }
+    .book-link img { width: 56px; }
+  }
+  @media (max-width: 380px) {
+    .directory nav { grid-template-columns: 1fr; row-gap: 20px; }
+  }
+</style>

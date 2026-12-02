@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
+import Bench from '../../components/Bench.astro';
+import PageArt from '../../components/PageArt.astro';
 
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -12,21 +14,27 @@ const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.d
 >
   <div class="page column">
     <header class="page-head">
-      <p class="eyebrow">The workshop</p>
-      <h1>Work</h1>
+      <p class="eyebrow">03 / Work — The workshop</p>
+      <PageArt kind="work" />
+      <h1>Selected work.</h1>
       <p class="page-lede">
         Design problems from structural practice: comparing carbon while a grid can still move,
         tracing a survey assessment back to its evidence, and making an analysis model inspectable.
       </p>
     </header>
 
+    <section aria-labelledby="bench-title">
+      <h2 id="bench-title" class="section-title" data-kicker="On the bench / 3 tools">What’s live</h2>
+      <Bench />
+    </section>
+
     {projects.some((project) => project.data.status === 'draft') && (
       <p class="editorial-note">
         Draft case studies are awaiting publication approval. No client endorsement or verified outcome is implied.
       </p>
     )}
-    <section class="project-list" aria-labelledby="work-index-title">
-      <h2 id="work-index-title" class="section-title">Projects <span class="count">{projects.length}</span></h2>
+    <section class="project-list home-section" aria-labelledby="work-index-title">
+      <h2 id="work-index-title" class="section-title" data-kicker="Case studies / draft">Case studies in draft <span class="count">{projects.length}</span></h2>
       <ul class="rows work-index" role="list">
         {projects.map((project) => (
           <li>

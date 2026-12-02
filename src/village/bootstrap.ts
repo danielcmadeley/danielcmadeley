@@ -118,6 +118,12 @@ export function setupVillage() {
   const minimap = minimapCanvas ? minimapPainter(minimapCanvas) : undefined;
   const items = hotbar(overlay, (message) => (status.textContent = message));
   const placeButtons = overlay.querySelectorAll<HTMLButtonElement>("[data-visit]");
+  const travel = overlay.querySelector<HTMLSelectElement>(".village-travel")!;
+  travel.addEventListener("change", () => {
+    if (travel.value) instance?.visit(travel.value);
+    travel.value = "";
+    overlay.focus({ preventScroll: true });
+  });
   placeButtons.forEach(button => {
     button.disabled = true;
     button.addEventListener("click", () => {
@@ -137,6 +143,7 @@ export function setupVillage() {
     host.classList.toggle("is-ready", ready);
     controls.forEach(control => { control.inert = !ready; });
     placeButtons.forEach(button => { button.disabled = !ready; });
+    travel.disabled = !ready;
   };
   let opening = false;
   let ticking: number | undefined;

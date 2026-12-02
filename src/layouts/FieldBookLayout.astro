@@ -1,0 +1,85 @@
+---
+import FieldFooter from '../components/FieldFooter.astro';
+// Shell for the Field Book homepage: its own dark masthead, the shared search, and the same metadata rules as Layout.astro.
+import '../styles/global.css';
+import '../styles/field-parts.css';
+import '../styles/field-book.css';
+import SearchMenu from '../components/SearchMenu.astro';
+import { profile } from '../lib/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  image?: string;
+  imageAlt?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+const {
+  title,
+  description = profile.summary,
+  noindex = false,
+  image = '/og/default.png',
+  imageAlt = `${profile.name} — ${profile.tagline.toLowerCase()}`,
+  jsonLd,
+} = Astro.props;
+
+const siteReady = Boolean(Astro.site);
+const indexable = siteReady && !noindex;
+const pageTitle = title ? `${title} — Daniel Madeley` : `${profile.name} — Computational engineer & software designer`;
+const canonical = siteReady ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+const ogImage = siteReady ? new URL(image, Astro.site).toString() : image;
+const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="en-GB" class="fb-html" data-tone="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="theme-color" content="#102921" />
+    <meta name="author" content="Daniel Madeley" />
+    <title>{pageTitle}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    {siteReady && <link rel="alternate" type="application/rss+xml" title="Daniel Madeley — Library" href={new URL('/rss.xml', Astro.site).toString()} />}
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="me" href={profile.github} />
+    {profile.linkedin && <link rel="me" href={profile.linkedin} />}
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/field-book/paper-bridge-1600.webp" as="image" media="(width > 720px)" />
+    <link rel="preload" href="/fonts/fonts.css" as="style" />
+    <link id="font-css" rel="stylesheet" href="/fonts/fonts.css" media="print" />
+    <script is:inline src="/fonts/activate.js" defer></script>
+    <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block).replace(/</g, '\\u003c')} />
+    ))}
+  </head>
+  <body class="fb">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SearchMenu />
+    <slot name="chrome" />
+    <main id="main" tabindex="-1"><slot /></main>
+    <FieldFooter home />
+  </body>
+</html>

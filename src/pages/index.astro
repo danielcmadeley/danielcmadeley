@@ -1,7 +1,13 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import VillageOverlay from '../components/VillageOverlay.astro';
-import { destinations } from '../lib/destinations';
+// Field Book homepage: a scroll film (Lenis + GSAP) over plain, readable HTML.
+// Without JavaScript, or with reduced motion, it is a static page in the same order.
+// Motion notes: docs/field-book-motion/scroll-film.md. The pixel village lives at /village/.
+import FieldBookLayout from '../layouts/FieldBookLayout.astro';
+import Bench from '../components/Bench.astro';
+import Lineage from '../components/Lineage.astro';
+import FieldIndex from '../components/FieldIndex.astro';
+import Icon from '../components/Icon.astro';
+import pieces from '../lib/field-pieces.json';
 import { personLd, profile } from '../lib/profile';
 
 const jsonLd = [
@@ -17,35 +23,207 @@ const jsonLd = [
     author: { '@id': personLd['@id'] },
   },
 ];
+
+type Key = 'studio' | 'work' | 'writing' | 'village' | 'contact';
+type ChapterLink = { href: string; label: string; quiet?: boolean; hot?: boolean };
+const rooms: { id: string; key: Key; n: string; room: string; tone: 'light'; crumb: string; eyebrow: string; title: string; lede: string; links: ChapterLink[] }[] = [
+  {
+    id: 'methods', key: 'studio', n: '02', room: '#b4d9b1', tone: 'light', crumb: 'Studio',
+    eyebrow: 'Studio — how I work', title: 'Leave the workings in.',
+    lede: 'Every tool I make is judged by one question: can the engineer at the other end check it?',
+    links: [{ href: '/studio/', label: 'Studio & methods' }],
+  },
+  {
+    id: 'work', key: 'work', n: '03', room: '#b8d5f5', tone: 'light', crumb: 'Work',
+    eyebrow: 'Work — the workshop', title: 'Tools for the work.',
+    lede: 'Three tools on the bench, each with its status and one thing you can check.',
+    links: [{ href: '/work/', label: 'See the work' }],
+  },
+  {
+    id: 'field-notes', key: 'writing', n: '04', room: '#dced94', tone: 'light', crumb: 'Writing',
+    eyebrow: 'Writing — the library', title: 'Turn the wind around.',
+    lede: 'Reverse the wind and see which roof bay meets it first. Then read how the loads can be checked.',
+    links: [{ href: '/writing/a-wind-engine-you-can-check/', label: 'Explore the wind study' }, { href: '/writing/', label: 'All writing', quiet: true }],
+  },
+  {
+    id: 'village', key: 'village', n: '05', room: '#d6bdf8', tone: 'light', crumb: 'Village',
+    eyebrow: 'Village — the field map', title: 'The places that made me.',
+    lede: 'A playable pixel map of the places I’ve lived and worked. Walk into a building, collect souvenirs, or take the travel map.',
+    links: [{ href: '/village/', label: 'Visit the village', hot: true }],
+  },
+  {
+    id: 'contact', key: 'contact', n: '06', room: '#f0aaa6', tone: 'light', crumb: 'Contact',
+    eyebrow: 'Contact — the post office', title: 'Tell me what you’re building.',
+    lede: 'What does the engineer at the other end of your tool need to decide? Tell me how they do it today.',
+    links: [{ href: '/contact/', label: 'Get in touch', hot: true }],
+  },
+];
+
+const checks = ['Show the assumption.', 'Name what isn’t verified.', 'Leave a path back to the source.'];
+const marquee = ['Show the assumption', 'Name what isn’t verified', 'Leave a path back to the source', 'Let the diagram do some of the reading'];
+// Twinkling pixel stars on the village wall: fixed positions, so the page renders the same every time.
+const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 26], [63, 74], [71, 40], [79, 14], [86, 66], [92, 30], [52, 88], [25, 90]];
 ---
-<Layout
-  village
-  description={profile.summary}
-  jsonLd={jsonLd}
->
-  <VillageOverlay slot="overlay" />
-  <div class="village-fallback wrap">
-    <header class="page-head">
-      <p class="eyebrow">Daniel Madeley</p>
-      <h1>The places<br /><em>that made me.</em></h1>
-      <p>I’m Daniel Madeley. I design software for structural engineers: tools that draw the frame, show the assumptions and let someone else check the result. This pixel map is my portfolio, built around the places I’ve lived.</p>
-      <p><a href="/studio/">Meet the engineer behind the map</a> or read <a href="/writing/abacus-week-of-frames-and-grids/">how I built and tested Abacus</a>.</p>
-    </header>
-    <noscript>
-      <p class="village-noscript">JavaScript is needed for the village. Open a place below instead.</p>
-    </noscript>
-    <nav class="destination-links" aria-label="Village destinations">
-      {destinations.map((destination, i) => (
-        <a href={destination.href}>
-          <span class="destination-number">0{i + 1}</span>
-          <span>{destination.label}</span>
-          <span aria-hidden="true">↗</span>
+<FieldBookLayout description={profile.summary} jsonLd={jsonLd}>
+  <Fragment slot="chrome">
+    <header class="fb-mast" data-fb-mast>
+      <div class="fb-mast-identity">
+        <a class="fb-mast-brand" href="#start" aria-label="Field Book — back to the start">
+          <img src="/field-book/masthead-book.svg" alt="" width="96" height="56" />
+          <span>Field Book</span>
         </a>
-      ))}
-    </nav>
+        <p class="fb-crumb" data-fb-crumb aria-hidden="true"><span data-fb-crumb-n></span><span data-fb-crumb-t></span></p>
+      </div>
+      <div class="fb-mast-actions">
+        <button type="button" class="fb-pill fb-pill--ghost fb-watch" data-fb-watch aria-pressed="false" hidden>
+          <span class="fb-watch-i" aria-hidden="true"></span><span data-fb-watch-t>Watch</span>
+        </button>
+        <button type="button" class="fb-pill" data-search-open aria-label="Search the site (Ctrl+K)" data-magnetic>
+          <Icon name="search" /> <span>Search</span>
+        </button>
+        <button type="button" class="fb-pill fb-pill--ink fb-index-btn" data-fb-index-open aria-haspopup="dialog" aria-controls="fb-index" aria-expanded="false" data-magnetic>
+          Index <span class="fb-burger" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+      <span class="fb-rule" aria-hidden="true"><span class="fb-rule-fill" data-fb-progress></span></span>
+    </header>
+    <div class="fb-grain" aria-hidden="true"></div>
+    <div class="fb-dot" aria-hidden="true" data-fb-dot><span data-fb-dot-label></span></div>
+  </Fragment>
+
+  <!-- The illustrated front cover. The specimen opens onto the manifesto's cutting mat. -->
+  <section class="fb-hero" id="start" aria-labelledby="fb-hero-title" data-fb-chapter="start" data-crumb="01 / Start" data-tone="light">
+    <div class="fb-stick">
+      <div class="fb-hero-copy" data-fb-hero-copy>
+        <p class="fb-eyebrow">{profile.name} <span>/</span> {profile.location}</p>
+        <h1 id="fb-hero-title" tabindex="-1">Show the <em>workings.</em></h1>
+        <p class="fb-hero-lede">I’m a computational engineer. I build software that helps structural engineers trace and check their results.</p>
+        <p class="fb-actions">
+          <a class="fb-btn fb-btn--hot" href="#manifesto" data-cursor="scroll">Open Field Book <Icon name="arrow-right" class="fb-rot90" /></a>
+          <a class="fb-btn fb-btn--quiet" href="/work/">Selected work <Icon name="arrow-right" /></a>
+        </p>
+        <a class="fb-hero-detour" href="/village/">Take the village detour <Icon name="arrow-up-right" /></a>
+      </div>
+      <figure class="fb-hero-plate">
+        <div class="fb-hero-frame">
+          <picture class="fb-hero-art" data-fb-hero-art>
+            <source media="(max-width: 720px)" srcset="/field-book/paper-bridge-800.webp" />
+            <img src="/field-book/paper-bridge-1600.webp" width="1600" height="1200" alt="A folded-paper bridge spans two terracotta blocks on a green cutting mat." fetchpriority="high" />
+          </picture>
+          <span class="fb-hero-plate-label" aria-hidden="true">01 <span>Paper span</span></span>
+        </div>
+        <figcaption class="fb-hero-fig"><strong>Fig. 01</strong><span>Bridge in folded card</span><span>Illustrative model</span></figcaption>
+      </figure>
+      <p class="fb-hint" aria-hidden="true"><i></i>Scroll to turn the page</p>
+      <div class="fb-portal" aria-hidden="true" data-fb-portal></div>
+    </div>
+  </section>
+
+  <!-- Manifesto: the line lights up word by word; then SH○W rises and the camera dives through the O. -->
+  <section class="fb-manifesto" id="manifesto" aria-labelledby="fb-manifesto-title" data-fb-chapter="start" data-crumb="01 / The idea" data-tone="dark">
+    <div class="fb-stick">
+      <div class="fb-manifesto-copy" data-fb-manifesto-copy>
+        <p class="fb-eyebrow">01 / The idea</p>
+        <h2 id="fb-manifesto-title" class="fb-say" tabindex="-1" data-split-words>
+          I design software for people who <mark class="fb-hl fb-hl--sage">design and build.</mark>{' '}
+          The <mark class="fb-hl fb-hl--scribble">workings<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C60 6 120 20 180 10s90 4 116-2" pathLength="1" /></svg></mark>{' '}
+          are part of the <mark class="fb-hl fb-hl--blue">interface,</mark> so I leave them in.
+        </h2>
+      </div>
+      <p class="fb-giant" aria-hidden="true" data-fb-giant>
+        <span class="fb-gl">S</span><span class="fb-gl">H</span><span class="fb-gl fb-o" data-fb-o><i></i></span><span class="fb-gl">W</span>
+      </p>
+    </div>
+  </section>
+
+  <div class="fb-rooms">
+    {rooms.map((c, i) => (<>
+      <section class:list={['fb-room', `fb-room--${c.key}`]} id={c.id} data-fb-chapter={c.key} data-fb-room data-tone={c.tone}
+        data-crumb={`${c.n} / ${c.crumb}`} style={`--room:${c.room};--z:${i + 2}`} aria-labelledby={`fb-${c.id}-title`}>
+        <div class="fb-stick">
+          <div class="fb-room-in" data-fb-room-in>
+            <span class="fb-num" aria-hidden="true" data-fb-num>{c.n}</span>
+            {c.key === 'writing' && (
+              <div class="fb-wind" aria-hidden="true" data-fb-wind>
+                {Array.from({ length: 9 }, (_, s) => <i style={`--y:${8 + s * 10.5}%;--l:${18 + ((s * 37) % 26)}vw;--o:${(s * 53) % 100}`}></i>)}
+              </div>
+            )}
+            {c.key === 'village' && (
+              <div class="fb-stars" aria-hidden="true">
+                {stars.map(([x, y], s) => <i style={`left:${x}%;top:${y}%;--d:${(s * 0.37) % 2.4}s`}></i>)}
+              </div>
+            )}
+            <div class="fb-room-copy">
+              <p class="fb-eyebrow fb-eyebrow--room">{c.n} / {c.eyebrow}</p>
+              <h2 id={`fb-${c.id}-title`} tabindex="-1" data-split-words>{c.title}</h2>
+              <p class="fb-lede" data-fb-fade>{c.lede}</p>
+              {c.key === 'studio' && (
+                <ul class="fb-checks" data-fb-checks>
+                  {checks.map((t) => (
+                    <li><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="4" /><path d="M7 14.5 12 19.5 21.5 8.5" pathLength="1" /></svg>{t}</li>
+                  ))}
+                </ul>
+              )}
+              {c.key === 'writing' && (
+                <p class="fb-wind-ctl" data-fb-fade>
+                  <button type="button" class="fb-btn fb-btn--quiet" data-fb-wind-turn aria-pressed="false" data-magnetic>
+                    <span aria-hidden="true" class="fb-wind-arrow">→</span> <span data-fb-wind-label>Wind from the west</span> · turn it around
+                  </button>
+                </p>
+              )}
+              {c.key === 'contact' && (
+                <p class="fb-mail" data-fb-fade><a href={`mailto:${profile.email}`} data-magnetic>{profile.email}</a></p>
+              )}
+              <p class="fb-actions fb-room-actions" data-fb-fade>
+                {c.links.map((l) => (
+                  <a class:list={['fb-btn', { 'fb-btn--quiet': l.quiet, 'fb-btn--hot': l.hot }]} href={l.href} data-magnetic>{l.label} <Icon name="arrow-up-right" /></a>
+                ))}
+              </p>
+            </div>
+
+            <div class="fb-stage" aria-hidden="true" data-fb-stage>
+              {pieces[c.key].map((p, k) => (
+                <div class="fb-piece" data-piece={p.name} style={`left:${p.left}%;top:${p.top}%;width:${p.width}%;--k:${k}`}>
+                  <div class="fb-piece-drift">
+                    <div class="fb-piece-drag" data-fb-drag data-cursor={c.key === 'work' && p.name === 'stamp' ? 'stamp' : 'drag'}>
+                      <img class="fb-piece-img" src={p.src} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" draggable="false" />
+                      {c.key === 'village' && <span class="fb-smoke"><i></i><i></i><i></i></span>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {c.key === 'work' && (
+              <div class="fb-bench-wrap">
+                <Bench />
+                <p class="fb-footnote">Draft case studies — AI Structures · Stage 2 Carbon · Heathrow surveying — are on the Work page, awaiting review.</p>
+              </div>
+            )}
+            {c.key === 'work' && <div class="fb-stamps" aria-hidden="true" data-fb-stamps></div>}
+          </div>
+          <div class="fb-room-dim" aria-hidden="true" data-fb-dim></div>
+        </div>
+      </section>
+      {c.key === 'studio' && <Lineage />}
+    </>))}
   </div>
-</Layout>
+
+  <div class="fb-marquee" aria-hidden="true" data-fb-marquee>
+    <div class="fb-marquee-track" data-fb-marquee-track>
+      {[0, 1].map(() => (
+        <span>{marquee.map((m) => <><b>{m}</b><svg viewBox="0 0 20 20"><path d="M10 1v18M1 10h18M3.6 3.6l12.8 12.8M16.4 3.6 3.6 16.4" /></svg></>)}</span>
+      ))}
+    </div>
+  </div>
+
+  <svg class="fb-defs" aria-hidden="true" focusable="false">
+    <filter id="fb-ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
+  </svg>
+
+  <FieldIndex home />
+</FieldBookLayout>
 <script>
-  import { setupVillage } from '../village/bootstrap';
-  setupVillage();
+  import { setupFieldBook } from '../scripts/field-book';
+  setupFieldBook();
 </script>

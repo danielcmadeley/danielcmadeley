@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('writing'))
@@ -33,7 +34,7 @@ const catalog = { posts, projects };
     <div class="console-bar" data-console-drag>
       <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span id="console-title">Console</span>
-      <button type="button" class="console-close" data-console-close aria-label="Close console">×</button>
+      <button type="button" class="console-close" data-console-close aria-label="Close console"><Icon name="close" /></button>
     </div>
     <div class="console-screen" id="console-log"></div>
     <form class="console-form" id="console-form">

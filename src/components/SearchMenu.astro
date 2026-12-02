@@ -4,11 +4,12 @@ import type { SearchEntry } from './CommandMenu';
 import landmarks from '../village/landmarks.json';
 
 const pages: SearchEntry[] = [
-  { title: 'Explore the world', description: 'The places I have lived, in pixels', href: '/', group: 'Destinations', icon: 'world', keywords: ['village', 'game', 'map', 'home'] },
+  { title: 'Home', description: 'The field book: work, writing and how I check things', href: '/', group: 'Destinations', icon: 'home', keywords: ['home', 'start', 'field book', 'landing'] },
+  { title: 'Explore the world', description: 'The places I have lived, in pixels', href: '/village/', group: 'Destinations', icon: 'world', keywords: ['village', 'game', 'map'] },
   { title: 'Workshop', description: 'Selected work & engineering projects', href: '/work/', group: 'Destinations', icon: 'work', keywords: ['work', 'projects', 'portfolio'] },
   { title: 'Library', description: 'Notes on building things', href: '/writing/', group: 'Destinations', icon: 'book', keywords: ['writing', 'articles', 'blog'] },
   { title: 'Post office', description: 'Get in touch', href: '/contact/', group: 'Destinations', icon: 'mail', keywords: ['contact', 'email'] },
-  { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'home', keywords: ['about', 'daniel', 'design engineering', 'profile'] },
+  { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'studio', keywords: ['about', 'daniel', 'design engineering', 'profile'] },
   { title: 'Colophon', description: 'How this site is made, and the work it borrows from', href: '/colophon/', group: 'Destinations', icon: 'book', keywords: ['design', 'inspiration', 'type', 'stack'] },
 ];
 const projects: SearchEntry[] = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).map(project => ({
@@ -18,10 +19,15 @@ const posts: SearchEntry[] = (await getCollection('writing')).filter(post => pos
   title: post.data.title, description: post.data.summary, href: `/writing/${post.id}/`, group: 'Writing', icon: 'book', keywords: post.data.tags,
 }));
 const places: SearchEntry[] = landmarks.map(place => ({
-  title: place.city, description: place.description, href: `/?place=${place.id}`, place: place.id, group: 'Places in my world', icon: 'pin', keywords: [place.name, place.story, 'travel', 'city'],
+  title: place.city, description: place.description, href: `/village/?place=${place.id}`, place: place.id, group: 'Places in my world', icon: 'pin', keywords: [place.name, place.story, 'travel', 'city'],
 }));
 ---
 <div data-command-root data-entries={JSON.stringify([...pages, ...places, ...projects, ...posts])}></div>
+{import.meta.env.DEV && (
+  /* Dev only. The menu is mounted by hand rather than as an island (islands need inline scripts, which the
+     production CSP blocks), so Astro never injects React Fast Refresh's preamble. Install it before the mount. */
+  <script is:inline type="module" set:html={`import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => (type) => type; window.__vite_plugin_react_preamble_installed__ = true;`} />
+)}
 <script>
   import { createElement } from 'react';
   import { createRoot } from 'react-dom/client';

@@ -1,46 +1,48 @@
 ---
+// Field Book masthead for content pages: brand back to the homepage, route pills, Search, Index, Console.
 interface Props {
-  section?: 'home' | 'work' | 'writing' | 'contact';
+  section?: 'home' | 'studio' | 'work' | 'writing' | 'contact';
+  title?: string;
 }
-const { section } = Astro.props;
+const { section, title } = Astro.props;
+const current = section === 'home' ? 'studio' : section;
 
 // Single-key shortcuts stay available (aria-keyshortcuts); the keys themselves are not shown.
 const links = [
-  { id: 'village', key: 'V', label: 'Village', href: '/' },
-  { id: 'work', key: 'W', label: 'Work', href: '/work/' },
-  { id: 'writing', key: 'R', label: 'Writing', href: '/writing/' },
-  { id: 'contact', key: 'C', label: 'Contact', href: '/contact/' },
+  { id: 'studio', label: 'Studio', href: '/studio/', route: '#b4d9b1' },
+  { id: 'work', key: 'W', label: 'Work', href: '/work/', route: '#b8d5f5' },
+  { id: 'writing', key: 'R', label: 'Writing', href: '/writing/', route: '#dced94' },
+  { id: 'village', key: 'V', label: 'Village', href: '/village/', route: '#d6bdf8' },
+  { id: 'contact', key: 'C', label: 'Contact', href: '/contact/', route: '#f0aaa6' },
 ] as const;
+const location = links.find(link => link.id === current)?.label ?? title ?? 'Portfolio';
+import Icon from './Icon.astro';
 ---
 <header class="content-nav">
-  <div class="content-nav-inner column">
-    <a class="content-brand" href="/studio/" aria-current={section === 'home' ? 'page' : undefined}>
-      <svg class="content-brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" rx="8" fill="currentColor" />
-        <path d="M9 29V11h8l6 9v9M23 29V11h8v18M9 21h22" fill="none" stroke="var(--paper)" stroke-width="3" />
-      </svg>
-      <span>
-        <span class="content-brand-name">Daniel Madeley</span>
-        <span class="content-brand-role">Computational engineer</span>
-      </span>
+  <div class="content-nav-inner">
+    <a class="content-brand" href="/" aria-label="Field Book home">
+      <img src="/field-book/masthead-book.svg" alt="" width="96" height="56" />
+      <span class="content-nav-context"><b>Field Book</b><small>{location}</small></span>
     </a>
+    <nav class="content-nav-links" aria-label="Site">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          style={`--pill:${link.route}`}
+          aria-current={link.id === current ? 'page' : undefined}
+          aria-keyshortcuts={'key' in link ? link.key : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
     <div class="content-nav-tools">
-      <nav class="content-nav-links" aria-label="Site">
-        {links.map((link) => (
-          <a
-            href={link.href}
-            aria-current={link.id === section ? 'page' : undefined}
-            aria-keyshortcuts={link.key}
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
       <button type="button" class="search-launch" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">
-        Search <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
+        <Icon name="search" /> <span>Search</span> <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
       </button>
+      <button type="button" class="index-launch" data-fb-index-open aria-haspopup="dialog" aria-controls="fb-index">Index <Icon name="index" /></button>
       <button type="button" class="console-launch" data-console-open aria-keyshortcuts="`" title="Console (`)">
-        Console
+        <span class="visually-hidden">Console</span><Icon name="console" />
       </button>
     </div>
   </div>
