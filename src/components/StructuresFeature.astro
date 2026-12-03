@@ -1,0 +1,17 @@
+---
+import HouseSection from './HouseSection.astro';
+const { showSeriesLink = false } = Astro.props;
+---
+<section class="structures-feature" aria-labelledby="structures-title">
+  <div class="structures-intro">
+    <p class="technical-kicker">Illustrated series / Chapter 01</p>
+    <h2 id="structures-title">How a house<br />is designed.</h2>
+    <p>Start with the roof and follow the loads down. A cutaway of a two-storey house shows what supports what, and where a change to the plan can change the structure.</p>
+    <a class="technical-link" href="/writing/how-a-house-is-designed/">Read chapter 01 <span aria-hidden="true">↗</span></a>
+    {showSeriesLink && <a class="technical-link series-link" href="/writing/making-structures/">Making Structures <span aria-hidden="true">→</span></a>}
+  </div>
+  <div class="structures-preview">
+    <p class="technical-kicker"><span>Plate 01</span><span>Section A—A</span></p>
+    <HouseSection thumbnail />
+  </div>
+</section>

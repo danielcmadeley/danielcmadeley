@@ -5,6 +5,7 @@
 import FieldBookLayout from '../layouts/FieldBookLayout.astro';
 import Bench from '../components/Bench.astro';
 import Lineage from '../components/Lineage.astro';
+import JobAct from '../components/JobAct.astro';
 import FieldIndex from '../components/FieldIndex.astro';
 import Icon from '../components/Icon.astro';
 import pieces from '../lib/field-pieces.json';
@@ -65,11 +66,16 @@ const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 2
     <header class="fb-mast" data-fb-mast>
       <div class="fb-mast-identity">
         <a class="fb-mast-brand" href="#start" aria-label="Field Book — back to the start">
-          <img src="/field-book/masthead-book.svg" alt="" width="96" height="56" />
+          <img src="/field-book/masthead-book.webp" alt="" width="225" height="240" />
           <span>Field Book</span>
         </a>
         <p class="fb-crumb" data-fb-crumb aria-hidden="true"><span data-fb-crumb-n></span><span data-fb-crumb-t></span></p>
       </div>
+      <nav class="fb-mast-links" aria-label="Featured sections">
+        <a href="/work/">Work</a>
+        <a href="/writing/">Writing</a>
+        <a href="/writing/making-structures/">Making Structures</a>
+      </nav>
       <div class="fb-mast-actions">
         <button type="button" class="fb-pill fb-pill--ghost fb-watch" data-fb-watch aria-pressed="false" hidden>
           <span class="fb-watch-i" aria-hidden="true"></span><span data-fb-watch-t>Watch</span>
@@ -100,6 +106,12 @@ const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 2
         </p>
         <a class="fb-hero-detour" href="/village/">Take the village detour <Icon name="arrow-up-right" /></a>
       </div>
+      <!-- Wide screens: the whole set, with the engineer and his robot. Narrow screens keep the framed paper bridge. -->
+      <picture class="fb-hero-bleed" data-fb-hero-bleed>
+        <source media="(min-width: 900px) and (max-width: 1500px)" srcset="/field-book/hero-duo-1600.webp" />
+        <source media="(min-width: 1501px)" srcset="/field-book/hero-duo-2400.webp" />
+        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="2400" height="1350" alt="A young engineer in a lilac work suit leans on a plinth holding a timber gridshell model, in front of a flat orange wall; his small cream robot holds up a spirit level." />
+      </picture>
       <figure class="fb-hero-plate">
         <div class="fb-hero-frame">
           <picture class="fb-hero-art" data-fb-hero-art>
@@ -133,10 +145,12 @@ const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 2
   </section>
 
   <div class="fb-rooms">
+    <JobAct />
     {rooms.map((c, i) => (<>
       <section class:list={['fb-room', `fb-room--${c.key}`]} id={c.id} data-fb-chapter={c.key} data-fb-room data-tone={c.tone}
         data-crumb={`${c.n} / ${c.crumb}`} style={`--room:${c.room};--z:${i + 2}`} aria-labelledby={`fb-${c.id}-title`}>
         <div class="fb-stick">
+          <div class="fb-floor" aria-hidden="true"></div>
           <div class="fb-room-in" data-fb-room-in>
             <span class="fb-num" aria-hidden="true" data-fb-num>{c.n}</span>
             {c.key === 'writing' && (
@@ -199,6 +213,7 @@ const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 2
             {c.key === 'work' && <div class="fb-stamps" aria-hidden="true" data-fb-stamps></div>}
           </div>
           <div class="fb-room-dim" aria-hidden="true" data-fb-dim></div>
+          <i class="fb-seam" aria-hidden="true" data-fb-seam></i>
         </div>
       </section>
       {c.key === 'studio' && <Lineage />}

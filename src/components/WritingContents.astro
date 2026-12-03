@@ -1,0 +1,36 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Entry { href: string; label: string }
+interface Props {
+  groups: { label: string; href: string; entries: Entry[] }[];
+  current: string;
+  headings: MarkdownHeading[];
+  figure: boolean;
+}
+const { groups, current, headings, figure } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+<nav class="writing-contents" aria-label="Chapter directory">
+  <a class="writing-directory-home" href="/writing/">Writing index <span aria-hidden="true">↗</span></a>
+  {groups.filter(({ entries }) => entries.length).map(({ label, href, entries }, group) => (
+    <details open={entries.some((entry) => entry.href === current)}>
+      <summary><span aria-hidden="true">{String(group + 1).padStart(2, '0')}</span>{label}</summary>
+      <ul role="list">
+        {entries.map((entry) => (
+          <li>
+            <a class="directory-entry" href={entry.href} aria-current={entry.href === current ? 'page' : undefined}>{entry.label}</a>
+            {entry.href === current && (figure || sections.length > 0) && (
+              <ol class="writing-sections" aria-label="On this page" role="list">
+                {figure && <li><a href="#opening-figure"><span aria-hidden="true">↳</span>Opening figure</a></li>}
+                {sections.map(({ slug, text }, index) => (
+                  <li><a href={`#${slug}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{text}</a></li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+        {href !== '/writing/' && <li><a class="directory-overview" href={href}>Series overview ↗</a></li>}
+      </ul>
+    </details>
+  ))}
+</nav>

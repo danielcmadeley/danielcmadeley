@@ -1,4 +1,5 @@
 import { setupIndex } from './field-index';
+import { setupActToys } from './fb/act';
 
 // Field Book homepage entry. Every link and all copy work without this file.
 // With reduced motion the page stays static and GSAP/Lenis are never downloaded;
@@ -13,6 +14,9 @@ export function setupFieldBook() {
     location.replace(`/village/?${forward.toString().replace(/%3A/gi, ':')}`); // the village reads time=HH:MM literally
     return;
   }
+
+  // The act's toys are controls, not motion: they work on every tier.
+  setupActToys();
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Re-enter through the static or animated path if the visitor changes their preference.
@@ -89,23 +93,31 @@ export function currentPlace() {
   const probe = film ? 40 : 74;
   const scenes = document.querySelectorAll<HTMLElement>('.fb-hero, .fb-manifesto, [data-fb-room], .fb-marquee, .fb-foot');
   let scene: HTMLElement | undefined = scenes[0];
-  for (const s of scenes) if (s.getBoundingClientRect().top <= probe) scene = s;
+  // In the film a room is held still while it pans in, so its top is still low when it fills the screen.
+  // Hand over halfway through the pan instead of when the section reaches the top.
+  // The first room has no pan (it rises behind the dive), so it keeps the usual probe.
+  const half = innerHeight * 0.5;
+  const firstRoom = document.querySelector('[data-fb-room]');
+  for (const s of scenes) {
+    const room = film && s.hasAttribute('data-fb-room') && s !== firstRoom;
+    if (s.getBoundingClientRect().top <= (room ? half : probe)) scene = s;
+  }
 
   let tone: 'light' | 'dark' = scene?.dataset.tone === 'light' ? 'light' : 'dark';
   let route = (scene && getComputedStyle(scene).getPropertyValue('--room').trim()) || '#f5efde';
   let label = scene?.dataset.crumb ?? '';
   let chapter = scene?.dataset.fbChapter ?? 'start';
 
-  // The dive turns the screen Studio-sage before the Studio room arrives. Flip with the colour, not at a fixed 90%.
+  // The dive turns the screen the first act scene's mustard before that scene arrives. Flip with the colour, not at a fixed 90%.
   if (scene?.classList.contains('fb-manifesto') && film) {
     const r = scene.getBoundingClientRect();
     const p = -r.top / Math.max(1, r.height - innerHeight);
     const m = diveCover();
     if (m && diveScaleAt(p) >= Math.min(m.scale * 0.98, m.coverMast)) {
       tone = 'light';
-      route = '#b4d9b1';
-      label = '02 / Studio';
-      chapter = 'studio';
+      route = '#f4c542';
+      label = '01 / Parametric';
+      chapter = 'start';
     }
   }
   if (scene?.classList.contains('fb-marquee') || scene?.classList.contains('fb-foot')) {

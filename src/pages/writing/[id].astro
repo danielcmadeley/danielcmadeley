@@ -3,42 +3,63 @@ import Icon from '../../components/Icon.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import ArticleContents from '../../components/ArticleContents.astro';
-import PageArt from '../../components/PageArt.astro';
+import WritingContents from '../../components/WritingContents.astro';
+import WritingToolbar from '../../components/WritingToolbar.astro';
+import MobileSiteLinks from '../../components/MobileSiteLinks.astro';
 import PortalWindFigure from '../../components/PortalWindFigure.astro';
+import FieldPlate from '../../components/FieldPlate.astro';
+import HouseLoadFigure from '../../components/HouseLoadFigure.astro';
 import { profile } from '../../lib/profile';
 import { blogNode, breadcrumbs, ids, webPage } from '../../lib/seo';
+import { readingStats } from '../../lib/markdown';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('writing'))
     .filter((post) => post.data.status === 'published')
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return posts.map((post, index) => ({
-    params: { id: post.id },
-    props: { post, newer: posts[index - 1], older: posts[index + 1] },
-  }));
+  const entry = (post: CollectionEntry<'writing'>) => ({ href: `/writing/${post.id}/`, label: post.data.title });
+  const groups = [
+    { label: 'Making Structures', href: '/writing/making-structures/', entries: posts.filter(({ data }) => data.series).reverse().map(entry) },
+    { label: 'Field notes', href: '/writing/', entries: posts.filter(({ data }) => !data.series).map(entry) },
+  ];
+  return posts.map((post) => {
+    const peers = posts.filter((entry) => entry.data.series === post.data.series);
+    const index = peers.indexOf(post);
+    return {
+      params: { id: post.id },
+      props: {
+        post,
+        newer: peers[index - 1],
+        older: peers[index + 1],
+        chapterNumber: post.data.series ? peers.length - index : undefined,
+        groups,
+      },
+    };
+  });
 }
 
 interface Props {
   post: CollectionEntry<'writing'>;
   newer?: CollectionEntry<'writing'>;
   older?: CollectionEntry<'writing'>;
+  chapterNumber?: number;
+  groups: { label: string; href: string; entries: { href: string; label: string }[] }[];
 }
-const { post, newer, older } = Astro.props;
+const { post, newer, older, chapterNumber, groups } = Astro.props;
+const isChapter = post.data.series === 'making-structures';
 const { Content, headings } = await render(post);
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const readingMinutes = Math.max(
-  1,
-  Math.round((post.body ?? '').split(/\s+/).filter(Boolean).length / 220),
-);
+const { words, minutes: readingMinutes } = readingStats(post.body);
 const canonicalPath = `/writing/${post.id}/`;
+const collection = isChapter ? groups[0] : groups[1];
+const neighbour = (entry?: CollectionEntry<'writing'>) => entry && ({ href: `/writing/${entry.id}/`, label: entry.data.title });
+const directory = { groups, headings, current: canonicalPath, figure: Boolean(post.data.figure) };
 const url = `${profile.site}${canonicalPath}`;
 // Each published note has its own social card (npm run og); fall back to the site card.
 const cards = import.meta.glob('/public/og/*.png', { eager: true, query: '?url', import: 'default' });
 const card = `/public/og/${post.id}.png` in cards ? `/og/${post.id}.png` : '/og/default.png';
 const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const published = post.data.date.toISOString();
 const modified = (post.data.updated ?? post.data.date).toISOString();
 const description = post.data.description ?? post.data.summary;
@@ -74,7 +95,7 @@ const schema = [
     encodingFormat: 'text/html',
     associatedMedia: { '@type': 'MediaObject', contentUrl: `${profile.site}/writing/${post.id}.md`, encodingFormat: 'text/markdown' },
   },
-  breadcrumbs(canonicalPath, [['Writing', '/writing/'], [post.data.title, canonicalPath]]),
+  breadcrumbs(canonicalPath, [['Writing', '/writing/'], ...(isChapter ? [['Making Structures', '/writing/making-structures/'] as [string, string]] : []), [post.data.title, canonicalPath]]),
 ];
 ---
 <Layout
@@ -90,45 +111,72 @@ const schema = [
   markdown={`/writing/${post.id}.md`}
   schema={schema}
 >
-  <article class="page column" data-reading-page>
-    <header class="page-head">
-      <a class="back-link" href="/writing/"><Icon name="arrow-left" /> Writing</a>
-      <p class="eyebrow">04 / Writing — Field note</p>
-      <PageArt kind={post.id === 'a-wind-engine-you-can-check' ? 'work' : 'writing'} />
-      <h1>{post.data.title}</h1>
-      <p class="page-lede">{post.data.summary}</p>
-    </header>
-    <dl class="editorial-meta">
-      <dt>Date:</dt><dd><time datetime={published}>{formatDate(post.data.date)}</time></dd>
-      {post.data.updated && <><dt>Updated:</dt><dd><time datetime={modified}>{formatDate(post.data.updated)}</time></dd></>}
-      <dt>Reading:</dt><dd>{readingMinutes} min read</dd>
-      {post.data.tags.length > 0 && (
-        <>
-          <dt>Topics:</dt>
-          <dd>{post.data.tags.map((tag, index) => <>{index > 0 && ', '}<a href={`/writing/?topic=${encodeURIComponent(tag)}`}>{tag}</a></>)}</dd>
-        </>
-      )}
-    </dl>
-    <ArticleContents headings={headings} />
-    <div class="prose">
-      {post.id === 'a-wind-engine-you-can-check' && <PortalWindFigure />}
-      <Content />
-    </div>
-    <aside class="author-note" aria-label="About the author">
-      <p>
-        <strong>{profile.name}</strong> is a computational engineer building software for structural engineering and
-        construction. <a href="/studio/">More about me</a>, or <a href="/contact/">get in touch</a>.
-      </p>
+  <WritingToolbar
+    slot="masthead"
+    collection={collection}
+    title={post.data.title}
+    previous={neighbour(isChapter ? older : newer)}
+    next={neighbour(isChapter ? newer : older)}
+  />
+  <article class="page column" data-reading-page data-technical-reader data-writing-reader>
+    <aside class="writing-rail" aria-label="Writing contents">
+      <WritingContents {...directory} />
     </aside>
-    {(newer || older) && (
-      <nav class="reading-trail" aria-label="More writing">
-        {older ? <a href={`/writing/${older.id}/`}><span>Earlier</span>{older.data.title}</a> : <span></span>}
-        {newer && <a href={`/writing/${newer.id}/`}><span>Later</span>{newer.data.title}</a>}
-      </nav>
-    )}
-    <footer class="article-end">
-      <a href="/writing/"><Icon name="arrow-left" /> All writing</a>
-      <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn <Icon name="arrow-up-right" /></a>
-    </footer>
+    <dialog class="writing-drawer" id="writing-drawer" aria-labelledby="writing-drawer-heading">
+      <div class="writing-drawer-panel">
+        <div class="writing-drawer-head">
+          <h2 id="writing-drawer-heading">Contents</h2>
+          <form method="dialog"><button class="writing-tool" aria-label="Close contents" autofocus><Icon name="close" /></button></form>
+        </div>
+        <WritingContents {...directory} />
+        <details class="reader-site-links">
+          <summary>Site navigation</summary>
+          <MobileSiteLinks search={false} />
+        </details>
+      </div>
+    </dialog>
+    <div class="writing-sheet">
+      <header class="page-head">
+        <p class="eyebrow">{isChapter ? `Making Structures / Chapter ${String(chapterNumber).padStart(2, '0')}` : 'Writing / Field note'}</p>
+        <h1>{post.data.title}</h1>
+        <p class="page-lede">{post.data.summary}</p>
+      </header>
+      <dl class="editorial-meta">
+        <dt>Date:</dt><dd><time datetime={published}>{formatDate(post.data.date)}</time></dd>
+        {post.data.updated && <><dt>Updated:</dt><dd><time datetime={modified}>{formatDate(post.data.updated)}</time></dd></>}
+        <dt>Reading:</dt><dd>{readingMinutes} min read</dd>
+        {post.data.tags.length > 0 && (
+          <>
+            <dt>Topics:</dt>
+            <dd>{isChapter ? post.data.tags.join(', ') : post.data.tags.map((tag, index) => <>{index > 0 && ', '}<a href={`/writing/?topic=${encodeURIComponent(tag)}#writing-index-title`}>{tag}</a></>)}</dd>
+          </>
+        )}
+      </dl>
+      <div class="prose">
+        {post.data.figure === 'house' ? <HouseLoadFigure /> : post.data.figure === 'wind' ? <PortalWindFigure /> : post.data.figure && <FieldPlate kind={post.data.figure} id="opening-figure" />}
+        <Content />
+        <p class="chapter-end">End of {isChapter ? 'chapter' : 'note'}</p>
+      </div>
+      <aside class="author-note" aria-label="About the author">
+        <p>
+          <strong>{profile.name}</strong> is a computational engineer building software for structural engineering and
+          construction. <a href="/studio/">More about me</a>, or <a href="/contact/">get in touch</a>.
+        </p>
+      </aside>
+      {(newer || older) && (
+        <nav class="reading-trail" aria-label="More writing">
+          {older ? <a href={`/writing/${older.id}/`}><span>Earlier</span>{older.data.title}</a> : <span></span>}
+          {newer && <a href={`/writing/${newer.id}/`}><span>Later</span>{newer.data.title}</a>}
+        </nav>
+      )}
+      <footer class="article-end">
+        <a href={isChapter ? '/writing/making-structures/' : '/writing/'}><Icon name="arrow-left" /> {isChapter ? 'All chapters' : 'All writing'}</a>
+        <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn <Icon name="arrow-up-right" /></a>
+      </footer>
+    </div>
   </article>
+  <script>
+    import { setupWritingReader } from '../../scripts/writing-reader';
+    setupWritingReader();
+  </script>
 </Layout>

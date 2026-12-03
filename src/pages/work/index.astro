@@ -3,12 +3,14 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
 import Bench from '../../components/Bench.astro';
+import FieldPlate from '../../components/FieldPlate.astro';
 import PageArt from '../../components/PageArt.astro';
 import { benchSchema } from '../../lib/bench';
 import { profile } from '../../lib/profile';
 import { breadcrumbs, ids, webPage } from '../../lib/seo';
 
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const featuredProject = projects.find(({ id }) => id === 'stage-2-carbon-tool');
 
 const description =
   'Structural engineering software by Daniel Madeley: the Abacus toolkit, a checkable wind load engine and Struxure, plus draft case studies from practice.';
@@ -28,7 +30,7 @@ const schema = [
   description={description}
   schema={schema}
 >
-  <div class="page column">
+  <div class="page column" data-technical-index>
     <header class="page-head">
       <p class="eyebrow">03 / Work — The workshop</p>
       <PageArt kind="work" />
@@ -37,34 +39,39 @@ const schema = [
         Design problems from structural practice: comparing carbon while a grid can still move,
         tracing a survey assessment back to its evidence, and making an analysis model inspectable.
       </p>
+      <nav class="technical-jumps" aria-label="Work sections">
+        <a href="#work-index-title">Case studies ↓</a>{featuredProject && <a href="#drawing-title">Featured drawing ↓</a>}<a href="#bench-title">Live tools ↓</a>
+      </nav>
     </header>
 
-    <section aria-labelledby="bench-title">
-      <h2 id="bench-title" class="section-title" data-kicker="On the bench / 3 tools">What’s live</h2>
-      <Bench />
-    </section>
-
-    {projects.some((project) => project.data.status === 'draft') && (
-      <p class="editorial-note">
-        Draft case studies are awaiting publication approval. No client endorsement or verified outcome is implied.
-      </p>
-    )}
-    <section class="project-list home-section" aria-labelledby="work-index-title">
-      <h2 id="work-index-title" class="section-title" data-kicker="Case studies / draft">Case studies in draft <span class="count">{projects.length}</span></h2>
-      <ul class="rows work-index" role="list">
-        {projects.map((project) => (
+    <section class="project-list" aria-labelledby="work-index-title">
+      <h2 id="work-index-title" class="section-title" data-kicker="Project index">Case studies <span class="count">{projects.length}</span></h2>
+      {projects.some((project) => project.data.status === 'draft') && (
+        <p class="editorial-note">Draft case studies are awaiting publication approval. No client endorsement or verified outcome is implied.</p>
+      )}
+      <ul class="project-sheets" role="list">
+        {projects.map((project, index) => (
           <li>
-            <a class="entry entry-work" href={`/work/${project.id}/`}>
-              <span class="entry-sketch" aria-hidden="true"><ProjectArt kind={project.data.visual} /></span>
-              <span class="entry-title">{project.data.title}</span>
-              <span class:list={['entry-meta', { 'entry-status': project.data.status === 'draft' }]}>
-                {project.data.status === 'draft' ? 'Draft' : 'Approved'}
-              </span>
-              <span class="entry-text">{project.data.category} · {project.data.summary}</span>
+            <a href={`/work/${project.id}/`}>
+              <span class="technical-kicker"><span>Study {String(index + 1).padStart(2, '0')}</span><span>{project.data.status}</span></span>
+              <span class="project-sketch" aria-hidden="true"><ProjectArt kind={project.data.visual} idPrefix={project.id} /></span>
+              <span class="project-category">{project.data.category}</span>
+              <span class="project-title">{project.data.title} <span aria-hidden="true">↗</span></span>
+              <span class="project-summary">{project.data.summary}</span>
             </a>
           </li>
         ))}
       </ul>
+    </section>
+    {featuredProject && (
+      <section class="featured-drawing" aria-labelledby="drawing-title">
+        <h2 id="drawing-title" class="section-title" data-kicker="From the drawing board">Featured drawing</h2>
+        <FieldPlate kind={featuredProject.data.visual} href={`/work/${featuredProject.id}/`} />
+      </section>
+    )}
+    <section aria-labelledby="bench-title">
+      <h2 id="bench-title" class="section-title" data-kicker="On the bench / 3 tools">What’s live</h2>
+      <Bench />
     </section>
   </div>
 </Layout>

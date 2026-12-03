@@ -3,8 +3,9 @@
 // still read at 92px wide in a work row: a survey grid, a frame in the wind, a register of references.
 import { iso, portalFrames, type P3 } from '../lib/iso';
 
-interface Props { kind: 'network' | 'frame' | 'grid' }
-const { kind } = Astro.props;
+interface Props { kind: 'network' | 'frame' | 'grid'; idPrefix?: string }
+const { kind, idPrefix = 'bench' } = Astro.props;
+const dotId = `${idPrefix}-dots-${kind}`;
 const ORANGE = 'var(--fb-orange, #ff572c)', GROUND = '#6f95cf', PAPER = 'var(--art-bg, #fff9ea)';
 
 // Grid: a 3 × 3 survey grid on the National Grid, one observation pinned.
@@ -27,8 +28,8 @@ const nodes = [
 const hub = { x: 160, y: 90 };
 ---
 <svg class={`project-art art-${kind}`} viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <defs><pattern id={`dots-${kind}`} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" stroke="none" opacity=".16" /></pattern></defs>
-  <rect width="320" height="180" fill={`url(#dots-${kind})`} stroke="none" />
+  <defs><pattern id={dotId} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" stroke="none" opacity=".16" /></pattern></defs>
+  <rect width="320" height="180" fill={`url(#${dotId})`} stroke="none" />
   {kind === 'grid' && (
     <g>
       <path d={plate} fill={GROUND} stroke="none" opacity=".9" />

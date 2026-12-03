@@ -2,13 +2,16 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
+import StructuresFeature from '../../components/StructuresFeature.astro';
 import { profile } from '../../lib/profile';
 import { blogNode, breadcrumbs, ids, webPage } from '../../lib/seo';
+import { readingStats } from '../../lib/markdown';
 
-const posts = (await getCollection('writing'))
+const publishedPosts = (await getCollection('writing'))
   .filter((post) => post.data.status === 'published')
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
+const posts = publishedPosts.filter((post) => !post.data.series);
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 
 const formatDate = (date: Date) =>
@@ -19,7 +22,7 @@ const description =
 const schema = [
   {
     ...blogNode,
-    blogPost: posts.map((post) => ({ '@id': `${profile.site}/writing/${post.id}/#article` })),
+    blogPost: publishedPosts.map((post) => ({ '@id': `${profile.site}/writing/${post.id}/#article` })),
   },
   webPage('/writing/', 'CollectionPage', 'Writing', description, {
     mainEntity: { '@id': ids.blog },
@@ -52,42 +55,59 @@ const schema = [
   description={description}
   schema={schema}
 >
-  <div class="page column" data-blog>
+  <div class="page column" data-blog data-technical-index>
     <header class="page-head">
       <p class="eyebrow">04 / Writing — The library</p>
       <PageArt kind="writing" />
       <h1>Writing.</h1>
-      <p class="page-lede">Field notes on engineering software: how I model a building, test a calculation and design the screen that explains it.</p>
+      <p class="page-lede">Illustrated chapters on how buildings work, and field notes on the software I build to model and check them.</p>
+      <nav class="technical-jumps" aria-label="Writing sections">
+        <a href="/writing/making-structures/">Making Structures</a><a href="#writing-index-title">Browse field notes ↓</a>
+      </nav>
     </header>
 
-    <section aria-labelledby="writing-index-title">
-      <h2 id="writing-index-title" class="section-title" data-kicker="Published notes">From the reading room <span class="count">{posts.length}</span></h2>
-      <label class="topic-picker">Filter by topic
-        <select data-topic-picker>
-          <option value="all">All notes ({posts.length})</option>
-          {tags.map(tag => <option value={tag}>{tag} ({posts.filter(post => post.data.tags.includes(tag)).length})</option>)}
-        </select>
-      </label>
-      <div class="blog-side" role="group" aria-label="Filter by topic">
-        <button type="button" data-filter="all" aria-pressed="true">All <span>{posts.length}</span></button>
-        {tags.map((tag) => (
-          <button type="button" data-filter={tag} aria-pressed="false">
-            {tag} <span>{posts.filter((post) => post.data.tags.includes(tag)).length}</span>
-          </button>
-        ))}
+    <StructuresFeature showSeriesLink />
+
+    <section class="note-catalog" aria-labelledby="writing-index-title">
+      <h2 id="writing-index-title" class="section-title" data-kicker="Written in practice">Field notes</h2>
+      <div class="catalog-layout">
+        <div class="catalog-controls">
+          <p class="technical-kicker catalog-topic">Browse by topic</p>
+          <label class="topic-picker">Filter by topic
+            <select data-topic-picker aria-controls="writing-notes">
+              <option value="all">All notes ({posts.length})</option>
+              {tags.map(tag => <option value={tag}>{tag} ({posts.filter(post => post.data.tags.includes(tag)).length})</option>)}
+            </select>
+          </label>
+          <div class="blog-side" role="group" aria-label="Filter by topic">
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="writing-notes">All notes <span>{posts.length}</span></button>
+            {tags.map((tag) => (
+              <button type="button" data-filter={tag} aria-pressed="false" aria-controls="writing-notes">
+                {tag} <span>{posts.filter((post) => post.data.tags.includes(tag)).length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p class="catalog-status technical-kicker" role="status" data-blog-status>{posts.length} notes <span aria-hidden="true">/</span> Newest first</p>
+          <ul class="rows writing-index" id="writing-notes" role="list">
+            {posts.map((post) => (
+              <li data-tags={post.data.tags.join('|')}>
+                <a class="entry" href={`/writing/${post.id}/`}>
+                  <span class="entry-meta">
+                    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                    <span>{readingStats(post.body).minutes} min read</span>
+                    {post.data.figure && <span class="catalog-figure">{post.data.figure === 'wind' ? 'Interactive' : 'Illustrated'}</span>}
+                  </span>
+                  <span class="entry-title">{post.data.title}</span>
+                  <span class="entry-text">{post.data.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="empty-note" data-blog-empty hidden={posts.length > 0}>Nothing filed under that topic yet.</p>
+        </div>
       </div>
-      <ul class="rows writing-index" role="list">
-      {posts.map((post) => (
-        <li data-tags={post.data.tags.join('|')}>
-          <a class="entry" href={`/writing/${post.id}/`}>
-            <span class="entry-title">{post.data.title}</span>
-            <time class="entry-meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-            <span class="entry-text">{post.data.summary}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-      <p class="empty-note" data-blog-empty hidden={posts.length > 0}>Nothing filed under that topic yet.</p>
     </section>
   </div>
   <script is:inline src="/writing-filter.js" defer></script>

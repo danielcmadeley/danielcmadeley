@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import { getCollection } from 'astro:content';
+import '../styles/site-console.css';
+const { routeShortcuts = true } = Astro.props;
 
 const posts = (await getCollection('writing'))
   .filter((post) => post.data.status === 'published')
@@ -8,7 +10,6 @@ const posts = (await getCollection('writing'))
   .map((post) => ({
     title: post.data.title,
     href: `/writing/${post.id}/`,
-    summary: post.data.summary,
     date: post.data.date.toISOString(),
     tags: post.data.tags,
   }));
@@ -18,33 +19,33 @@ const projects = (await getCollection('work'))
   .map((project) => ({
     title: project.data.title,
     href: `/work/${project.id}/`,
-    summary: project.data.summary,
     category: project.data.category,
+    status: project.data.status,
   }));
 
 const catalog = { posts, projects };
 ---
-<div class="console-layer" id="site-console" hidden>
-  <div
-    class="console-window"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="console-title"
-  >
-    <div class="console-bar" data-console-drag>
-      <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span id="console-title">Console</span>
+<dialog class="console-layer" id="site-console" aria-labelledby="console-title" data-route-shortcuts={routeShortcuts ? '' : undefined} data-catalog={JSON.stringify(catalog)} data-lenis-prevent>
+  <div class="console-window">
+    <div class="console-bar">
+      <Icon name="console" />
+      <h2 id="console-title">Field Book Console</h2>
       <button type="button" class="console-close" data-console-close aria-label="Close console"><Icon name="close" /></button>
     </div>
-    <div class="console-screen" id="console-log"></div>
+    <div class="console-quick" aria-label="Suggested commands">
+      {['help', 'posts', 'projects', 'clear'].map(command => <button type="button" data-console-command={command}>{command}</button>)}
+    </div>
+    <div class="console-screen" id="console-log" role="log" aria-label="Command output" tabindex="0">
+      <p class="console-line-banner">Run a command or choose one above. Use <code>open &lt;title&gt;</code> to jump to a note or project.</p>
+    </div>
     <form class="console-form" id="console-form">
       <label class="visually-hidden" for="console-input">Command</label>
       <span aria-hidden="true">$</span>
-      <input id="console-input" name="command" autocomplete="off" spellcheck="false" autocapitalize="off" />
+      <input id="console-input" name="command" placeholder="Enter a command" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
+      <button type="submit">Run <Icon name="arrow-right" /></button>
     </form>
   </div>
-</div>
-<script type="application/json" id="site-catalog" set:html={JSON.stringify(catalog).replace(/</g, '\\u003c')} />
+</dialog>
 <script>
   import { mountSiteChrome } from '../scripts/site-chrome';
   mountSiteChrome();

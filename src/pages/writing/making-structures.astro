@@ -1,0 +1,42 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import StructuresFeature from '../../components/StructuresFeature.astro';
+import { getCollection, render } from 'astro:content';
+import { breadcrumbs, webPage } from '../../lib/seo';
+const path = '/writing/making-structures/';
+const description = 'An illustrated guide to how buildings stand up, starting with the structural design of a two-storey house.';
+const chapters = (await getCollection('writing', ({ data }) =>
+  data.status === 'published' && data.series === 'making-structures'
+)).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+const contents = await Promise.all(chapters.map(async (chapter) => ({
+  chapter,
+  sections: (await render(chapter)).headings.filter(({ depth }) => depth === 2),
+})));
+---
+<Layout
+  section="writing"
+  mastheadContext="Making Structures"
+  title="Making Structures"
+  description={description}
+  schema={[webPage(path, 'CollectionPage', 'Making Structures', description), breadcrumbs(path, [['Writing', '/writing/'], ['Making Structures', path]])]}
+>
+  <div class="page column" data-technical-index>
+    <header class="page-head">
+      <a class="back-link" href="/writing/">← Writing</a>
+      <p class="eyebrow">04 / Writing — Illustrated series</p>
+      <h1>Making Structures.</h1>
+      <p class="page-lede">An illustrated guide to how buildings stand up, from the first sketch to the details that make the structure work.</p>
+    </header>
+    <StructuresFeature />
+    {contents.map(({ chapter, sections }, index) => (
+      <section class="series-outline" aria-labelledby={`outline-${chapter.id}`}>
+        <h2 class="section-title" id={`outline-${chapter.id}`} data-kicker={`Chapter ${String(index + 1).padStart(2, '0')} / contents`}>
+          <a href={`/writing/${chapter.id}/`}>{chapter.data.title}</a>
+        </h2>
+        <ol>
+          {sections.map(({ slug, text }) => <li><a href={`/writing/${chapter.id}/#${slug}`}>{text}</a></li>)}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Layout>

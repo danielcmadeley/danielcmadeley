@@ -3,6 +3,7 @@ if (root) {
   const buttons = [...root.querySelectorAll("[data-filter]")];
   const rows = [...root.querySelectorAll("[data-tags]")];
   const empty = root.querySelector("[data-blog-empty]");
+  const status = root.querySelector("[data-blog-status]");
   const picker = root.querySelector("[data-topic-picker]");
   const apply = (button, updateUrl) => {
     const filter = button.getAttribute("data-filter") || "all";
@@ -22,6 +23,10 @@ if (root) {
       if (match) shown += 1;
     }
     empty?.toggleAttribute("hidden", shown !== 0);
+    if (status) {
+      const count = `${shown} ${shown === 1 ? "note" : "notes"}`;
+      status.textContent = `${count} / ${filter === "all" ? "Newest first" : filter}`;
+    }
   };
   for (const button of buttons) button.addEventListener("click", () => apply(button, true));
   root.setAttribute("data-filter-ready", "");

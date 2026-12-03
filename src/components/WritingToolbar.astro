@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+interface Page { href: string; label: string }
+interface Props { collection: Page; title: string; previous?: Page; next?: Page }
+const { collection, title, previous, next } = Astro.props;
+const neighbours = [
+  { entry: previous, icon: 'arrow-left', label: 'Previous' },
+  { entry: next, icon: 'arrow-right', label: 'Next' },
+] as const;
+---
+<header class="writing-toolbar" data-writing-toolbar>
+  <div class="writing-toolbar-inner">
+    <a class="writing-toolbar-brand" href="/" aria-label="Field Book home">
+      <img src="/field-book/masthead-book.webp" alt="" width="225" height="240" />
+    </a>
+    <button type="button" class="writing-contents-trigger" data-writing-contents-open aria-haspopup="dialog" aria-controls="writing-drawer" aria-expanded="false" hidden>
+      <Icon name="index" /> Contents
+    </button>
+    <nav class="writing-toolbar-path" aria-label="Breadcrumb">
+      <a href={collection.href}>{collection.label}</a>
+      <span class="writing-toolbar-title" aria-current="page">{title}</span>
+    </nav>
+    <nav class="writing-toolbar-actions" aria-label="Reading controls">
+      {(previous || next) && neighbours.map(({ entry, icon, label }) => entry ? (
+        <a class="writing-tool" href={entry.href} aria-label={`${label}: ${entry.label}`} title={`${label}: ${entry.label}`}><Icon name={icon} /></a>
+      ) : (
+        <span class="writing-tool" aria-hidden="true"><Icon name={icon} /></span>
+      ))}
+      <button class="writing-tool writing-search" type="button" data-search-open aria-label="Search the site" title="Search the site"><Icon name="search" /></button>
+    </nav>
+  </div>
+</header>

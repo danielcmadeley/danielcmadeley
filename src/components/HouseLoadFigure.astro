@@ -1,0 +1,43 @@
+---
+import HouseSection from './HouseSection.astro';
+const steps = [
+  { id: 'roof', label: '01 Roof', text: 'The trusses take roof loads to the two bearing walls.' },
+  { id: 'floor', label: '02 Floor', text: 'The joists span across the house and deliver the floor load to the walls at their ends.' },
+  { id: 'footing', label: '03 Ground', text: 'Footings spread the loads from the walls over a wider area of ground.' },
+];
+---
+<figure class="house-load" id="opening-figure">
+  <fieldset>
+    <legend>Trace the load path</legend>
+    {steps.map(({ id, label }, index) => <>
+      <input id={`house-${id}`} type="radio" name="house-load" checked={index === 0} aria-controls="house-load-result" />
+      <label for={`house-${id}`}>{label}</label>
+    </>)}
+    <div class="house-drawing"><HouseSection /></div>
+    <div id="house-load-result" aria-live="polite" aria-atomic="true">
+      {steps.map(({ id, text }) => <p data-step={id}>{text}</p>)}
+    </div>
+  </fieldset>
+  <figcaption>A simplified section through a two-storey house. The arrows show one gravity load path at a time. The drawing is schematic and isn’t a construction detail.</figcaption>
+</figure>
+
+<style>
+  fieldset { min-inline-size: 0; margin: 0; padding: clamp(.65rem, 2vw, 1rem); border: 1px solid var(--line); background: var(--surface); }
+  legend { padding: 0 .5em; font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  label { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .65em; border: 1px solid transparent; cursor: pointer; font: 500 .75rem var(--mono); }
+  input:checked + label { border-color: var(--ink); background: var(--route); box-shadow: inset 0 -2px var(--ink); }
+  input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .house-drawing { margin-block: .75rem; background: radial-gradient(var(--line) .8px, transparent 1px) 0 0 / 12px 12px; }
+  [data-step] { display: none; margin: 0; font: 400 .875rem/1.55 var(--sans); }
+  #house-roof:checked ~ * [data-step="roof"],
+  #house-floor:checked ~ * [data-step="floor"],
+  #house-footing:checked ~ * [data-step="footing"] { display: block; }
+  #house-roof:checked ~ .house-drawing :global(.roof-force),
+  #house-floor:checked ~ .house-drawing :global(.floor-force),
+  #house-footing:checked ~ .house-drawing :global(.footing-force) { display: inline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .house-drawing :global(.force path[pathLength]) { stroke-dasharray: 100; animation: trace .75s ease-out both; }
+    @keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  }
+</style>

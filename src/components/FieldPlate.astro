@@ -1,0 +1,128 @@
+---
+interface Props {
+  kind: 'frame' | 'grid' | 'network' | 'extract';
+  href?: string;
+  id?: string;
+}
+const { kind, href, id } = Astro.props;
+const plates = {
+  frame: {
+    subject: 'Grid study', question: 'What changes when the bays get wider?',
+    labels: ['Four short bays', 'Two long bays'],
+    caption: 'The footprint stays fixed. With wider bays there are fewer frames, but each interior frame carries load from a wider strip of roof, assuming regular spacing and simple load sharing.',
+  },
+  grid: {
+    subject: 'Survey record', question: 'Where did this assessment start?',
+    labels: ['Locate the item', 'Keep the evidence'],
+    caption: 'The pin identifies one item. Its observation and assessment are separate records linked to that item, so a reviewer can distinguish what was seen from what was inferred. Illustrative records only.',
+  },
+  network: {
+    subject: 'Reference study', question: 'Which edition supports the answer?',
+    labels: ['Find a reference', 'Check its edition'],
+    caption: 'A topic can lead to more than one edition. Follow the selected reference to its clause, then check whether it applies. This is a proposed retrieval workflow.',
+  },
+  extract: {
+    subject: 'Model study', question: 'What travels with a frame line?',
+    labels: ['Select in plan', 'Extract in elevation'],
+    caption: 'One line in the scheme becomes a separate Frame 2D model. It keeps its source grid line; later edits to the scheme do not move the copied frame.',
+  },
+};
+const plate = plates[kind];
+---
+<figure class="field-plate" id={id}>
+  <div class="plate-sheet">
+    <div class="plate-register"><span>Field drawing</span><span>{plate.subject}</span></div>
+    <strong class="plate-question">{plate.question}</strong>
+    {kind === 'frame' && (
+      <label class="plate-toggle">
+        <input type="checkbox" checked />
+        <span class="plate-key" aria-hidden="true"></span>
+        Shade roof area carried by one frame
+      </label>
+    )}
+    <div class="plate-pair">
+      {plate.labels.map((label, i) => (
+        <div>
+          <svg viewBox="0 0 210 135" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            {(kind === 'frame' || (kind === 'extract' && i === 0)) && <>
+              <path d="M24 32h160v64H24z" />
+              {kind === 'frame' && <>
+                <path class="tributary" d={i === 0 ? 'M44 32h40v64H44z' : 'M64 32h80v64H64z'} />
+                <path d="M24 64h160" stroke-dasharray="3 4" opacity=".55" />
+                {(i === 0 ? [24, 64, 104, 144, 184] : [24, 104, 184]).map((x, index) => <>
+                  <circle class="grid-head" cx={x} cy="17" r="8" />
+                  <text class="grid-number" x={x} y="21" text-anchor="middle">{index + 1}</text>
+                  <path d={`M${x} 25v7m0 64v5`} stroke-width="1" />
+                  <circle cx={x} cy="32" r="2" fill="currentColor" />
+                  <circle cx={x} cy="96" r="2" fill="currentColor" />
+                </>)}
+              </>}
+              {(kind === 'frame' && i === 0 ? [64, 104, 144] : [104]).map(x =>
+                <path d={`M${x} 32v64`} class:list={[kind === 'extract' && 'accent']} />)}
+              {kind === 'frame' ? <g class="accent">
+                <path d={`M24 104v12m0-6h${i ? 80 : 40}m0-6v12`} />
+                <text x={i ? 64 : 44} y="131" text-anchor="middle">1 bay</text>
+              </g> : <text x="104" y="120" text-anchor="middle">grid B</text>}
+            </>}
+            {kind === 'extract' && i === 1 && <>
+              <path d="M28 98h154" stroke-dasharray="3 5" />
+              <path class="accent" d="M40 98V54l65-29 65 29v44" />
+              <text x="105" y="120" text-anchor="middle">frame B</text>
+            </>}
+            {kind === 'grid' && (i === 0 ? <>
+              <path d="M25 30h155v74H25zM77 30v74m52-74v74M25 67h155" />
+              <circle class="accent" cx="77" cy="67" r="6" />
+              <path d="m82 63 19-16h15" /><text x="119" y="50">A1</text>
+            </> : <>
+              <path d="M31 67h23m0-24v49m0-49h22M54 92h22" />
+              <circle class="accent" cx="26" cy="67" r="5" />
+              <text x="81" y="48">Observation</text><text x="81" y="97">Assessment</text>
+            </>)}
+            {kind === 'network' && (i === 0 ? <>
+              <path d="M45 66 99 31h40m-94 35 54 35h40" />
+              <path class="accent" d="M45 66h94" />
+              {[31, 66, 101].map(y => <path d={`M139 ${y-12}h21l6 6v19h-27z`} />)}
+              <circle cx="38" cy="66" r="7" />
+            </> : <>
+              <path d="M43 18h100l20 20v76H43zM143 18v20h20" />
+              <text x="53" y="55">Edition</text>
+              <path d="M54 65h82m-82 30h67" stroke-dasharray="3 4" />
+              <path class="accent" d="M53 80h80" /><path d="M133 80h44v31" /><text x="148" y="129">clause</text>
+            </>)}
+          </svg>
+          <div class="plate-label"><b>{i ? 'B' : 'A'}</b>{label}</div>
+          {kind === 'frame' && <p class="plate-detail">{i ? '3 frames · half the roof area per interior frame' : '5 frames · a quarter of the roof area per interior frame'}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+  <figcaption>{plate.caption} {href && <a href={href}>Read the {kind === 'frame' ? 'case study' : 'field note'} →</a>}</figcaption>
+</figure>
+
+<style>
+  .field-plate { margin: 2rem 0; }
+  .plate-sheet { padding: clamp(.85rem, 3vw, 1.6rem); border: 1px solid var(--line); background: var(--surface); }
+  .plate-register, .plate-label { font: 500 .75rem/1.5 var(--mono); }
+  .plate-register { display: flex; justify-content: space-between; gap: 1em; border-bottom: 1px solid var(--line); padding-bottom: .6rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .plate-question { display: block; margin: 1rem 0; font: 500 clamp(1.2rem, 3vw, 1.7rem)/1.2 var(--display); }
+  .plate-toggle { display: inline-flex; align-items: center; gap: .6em; min-height: 44px; margin: -.35rem 0 .5rem; font: 500 .75rem/1.5 var(--mono); cursor: pointer; }
+  .plate-toggle input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); }
+  .plate-key { flex: none; width: 1em; height: 1em; border: 1px dashed var(--draft); background: color-mix(in srgb, var(--draft-rule) 22%, var(--surface)); }
+  .plate-sheet:has(.plate-toggle input:not(:checked)) .tributary { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tributary { transition: opacity .18s ease; }
+  }
+  .plate-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  svg { display: block; width: 100%; max-height: 190px; background: radial-gradient(var(--line) .8px, transparent 1px) 0 0 / 12px 12px; }
+  svg text { stroke: none; fill: var(--ink); font: 14px var(--mono); }
+  svg .grid-number { font-size: 10px; }
+  .grid-head { fill: var(--surface); stroke-width: 1; }
+  .tributary { fill: color-mix(in srgb, var(--draft-rule) 22%, var(--surface)); stroke: var(--draft); stroke-width: .9; stroke-dasharray: 3 3; }
+  .accent { stroke: var(--draft-rule); stroke-width: 3; }
+  .plate-label { display: flex; gap: .6em; align-items: baseline; padding-top: .5em; }
+  .plate-label b { border-bottom: 2px solid var(--draft-rule); }
+  .plate-detail { margin: .3rem 0 0; color: var(--muted); font: 400 .75rem/1.5 var(--sans); }
+  figcaption { margin-top: .75rem; font: .875rem/1.6 var(--mono); color: var(--muted); }
+  figcaption a { color: var(--ink); }
+  @media (max-width: 440px) { .plate-pair { grid-template-columns: 1fr; } }
+</style>

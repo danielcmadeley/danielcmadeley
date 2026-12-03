@@ -3,35 +3,37 @@
 interface Props {
   section?: 'home' | 'studio' | 'work' | 'writing' | 'village' | 'contact';
   title?: string;
+  context?: string;
   /** The console button (the village has no console). */
   console?: boolean;
 }
-const { section, title, console = true } = Astro.props;
+const { section, title, context, console = true } = Astro.props;
 const current = section === 'home' ? 'studio' : section;
 
 // Single-key shortcuts stay available (aria-keyshortcuts); the keys themselves are not shown.
 const links = [
-  { id: 'studio', label: 'Studio', href: '/studio/', route: '#b4d9b1' },
-  { id: 'work', key: 'W', label: 'Work', href: '/work/', route: '#b8d5f5' },
-  { id: 'writing', key: 'R', label: 'Writing', href: '/writing/', route: '#dced94' },
-  { id: 'village', key: 'V', label: 'Village', href: '/village/', route: '#d6bdf8' },
-  { id: 'contact', key: 'C', label: 'Contact', href: '/contact/', route: '#f0aaa6' },
+  { id: 'studio', label: 'Studio', href: '/studio/', route: '#b4d9b1', folio: '02' },
+  { id: 'work', key: 'W', label: 'Work', href: '/work/', route: '#b8d5f5', folio: '03' },
+  { id: 'writing', key: 'R', label: 'Writing', href: '/writing/', route: '#dced94', folio: '04' },
+  { id: 'village', key: 'V', label: 'Village', href: '/village/', route: '#d6bdf8', folio: '05' },
+  { id: 'contact', key: 'C', label: 'Contact', href: '/contact/', route: '#f0aaa6', folio: '06' },
 ] as const;
-const location = links.find(link => link.id === current)?.label ?? title ?? 'Portfolio';
+const active = links.find(link => link.id === current);
+const location = context ?? active?.label ?? title ?? 'Portfolio';
 import Icon from './Icon.astro';
 ---
 <header class="content-nav">
   <div class="content-nav-inner">
     <a class="content-brand" href="/" aria-label="Field Book home">
-      <img src="/field-book/masthead-book.svg" alt="" width="96" height="56" />
-      <span class="content-nav-context"><b>Field Book</b><small>{location}</small></span>
+      <img src="/field-book/masthead-book.webp" alt="" width="225" height="240" />
+      <span class="content-nav-context"><b>Field Book</b><small>{active && <span aria-hidden="true">{active.folio} / </span>}{location}</small></span>
     </a>
     <nav class="content-nav-links" aria-label="Site">
       {links.map((link) => (
         <a
           href={link.href}
           style={`--pill:${link.route}`}
-          aria-current={link.id === current ? 'page' : undefined}
+          aria-current={link.id === current ? (Astro.url.pathname === link.href ? 'page' : 'location') : undefined}
           aria-keyshortcuts={'key' in link ? link.key : undefined}
         >
           {link.label}
@@ -42,7 +44,7 @@ import Icon from './Icon.astro';
       <button type="button" class="search-launch" data-search-open aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)" aria-keyshortcuts="Control+K">
         <Icon name="search" /> <span>Search</span> <kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button type="button" class="index-launch" data-fb-index-open aria-haspopup="dialog" aria-controls="fb-index">Index <Icon name="index" /></button>
+      <button type="button" class="index-launch" data-fb-index-open aria-haspopup="dialog" aria-controls="fb-index" aria-expanded="false">Index <Icon name="index" /></button>
       {console && (
         <button type="button" class="console-launch" data-console-open aria-keyshortcuts="`" title="Console (`)">
           <span class="visually-hidden">Console</span><Icon name="console" />

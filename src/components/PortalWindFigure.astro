@@ -5,7 +5,7 @@ const spans = [
   'M357 100 404 64 451 100 576 48 529 12 482 48Z',
 ];
 ---
-<figure class="wind-figure">
+<figure class="wind-figure" id="opening-figure">
   <fieldset>
     <legend>Which span meets the wind first?</legend>
     <input id="wind-from-left" type="radio" name="wind-direction" checked />
@@ -18,8 +18,8 @@ const spans = [
       </g>
       <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M108 100 167 52 227 100 292 61 357 100 404 64 451 100M108 100v65m119-65v65m130-65v65m94-65v65m0 0 125-52V48M108 165h343M167 52 292 0m0 61L417 9m-13 55 125-52" />
-        <path class="wind-from-left" d="M77 186h75m-10-8 10 8-10 8" />
-        <path class="wind-from-right" d="M488 186h75m-65-8-10 8 10 8" />
+        <path class="wind-from-left" pathLength="100" d="M77 186h75m-10-8 10 8-10 8" />
+        <path class="wind-from-right" pathLength="100" d="M563 186h-75m10-8-10 8 10 8" />
       </g>
       <g class="wind-span-labels" text-anchor="middle">
         <text x="167" y="138">01</text>
@@ -75,4 +75,8 @@ const spans = [
   #wind-from-right:checked ~ .wind-from-left,
   #wind-from-right:checked ~ svg .wind-from-left { display: none; }
   .wind-figure p { margin: 0; color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    svg path[pathLength] { stroke-dasharray: 100; animation: wind-trace .5s ease-out both; }
+    @keyframes wind-trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  }
 </style>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" fill="none">
+  <defs>
+    <pattern id="masonry" width="28" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 0h28M0 10h28M14 0v10M0 10v10" stroke="#859080" stroke-width=".7"/>
+    </pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0v6" stroke="#859080" stroke-width=".8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="m0 0 6 3-6 3" stroke="#ae4024" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <path d="M0 0h640v290H0z" fill="#fff9ea"/>
+  <g stroke="#12291f" stroke-width="1.5">
+    <path d="M40 74h218v128H40zM382 74h218v128h-43V121H425v81h-43z" fill="url(#masonry)"/>
+    <path d="M374 202h59v17h-59zM549 202h59v17h-59zM32 202h234v17H32z" fill="url(#hatch)"/>
+    <path d="M412 108h158v13H412z" fill="#fff9ea"/>
+    <path d="M420 115h142" stroke-dasharray="3 4"/>
+  </g>
+  <g stroke="#ae4024" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M65 48v145"/><path d="M107 48v145"/><path d="M149 48v145"/><path d="M191 48v145"/><path d="M233 48v145"/>
+    <path d="M449 51v52"/><path d="M491 51v52"/><path d="M533 51v52"/>
+    <path d="M490 115h-86v78"/><path d="M492 115h86v78"/>
+  </g>
+  <g stroke="#12291f" stroke-width="1">
+    <path d="M320 24v245" stroke-dasharray="3 6" opacity=".35"/>
+    <path d="M425 239v12m132-12v12m-132-6h132"/>
+    <path d="M464 150h14l13-29"/>
+  </g>
+  <g fill="#12291f" font-family="monospace" font-size="15">
+    <text x="40" y="32">A / CONTINUOUS WALL</text>
+    <text x="382" y="32">B / OPENING</text>
+    <text x="149" y="246" text-anchor="middle">LOAD SPREAD ALONG WALL</text>
+    <text x="491" y="273" text-anchor="middle">CLEAR OPENING</text>
+    <text x="464" y="168">Lintel</text>
+  </g>
+</svg>

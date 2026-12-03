@@ -3,6 +3,7 @@ title: "Abacus: a week of frames, grids and honest labels"
 summary: Six days on my structural engineering toolkit, from editing frames on a phone to tracing a steel section back to the Blue Book and checking grid conversions against PROJ.
 description: "Six days on my structural engineering toolkit: editing frames on a phone, tracing a steel section to the Blue Book and checking grid conversions against PROJ."
 date: 2026-11-05
+figure: extract
 tags: [Structural engineering, Eurocodes, GIS, Abacus]
 status: published
 ---

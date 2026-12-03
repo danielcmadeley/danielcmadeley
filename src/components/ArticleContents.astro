@@ -1,21 +1,32 @@
 ---
 import type { MarkdownHeading } from 'astro';
 
-interface Props { headings: Pick<MarkdownHeading, 'depth' | 'slug' | 'text'>[] }
-const sections = Astro.props.headings.filter(({ depth }) => depth === 2);
+interface Props {
+  headings: Pick<MarkdownHeading, 'depth' | 'slug' | 'text'>[];
+  figure?: boolean;
+}
+const { headings, figure = false } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2);
 ---
-{sections.length > 1 && (
-  <details class="article-contents">
+{(sections.length > 1 || figure) && (
+  <details class="article-contents" data-article-contents open>
     <summary>On this page <span>{sections.length} sections</span></summary>
-    <ol role="list">
-      {sections.map(({ slug, text }, index) => (
-        <li>
-          <a href={`#${slug}`}>
-            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            {text}
-          </a>
-        </li>
-      ))}
-    </ol>
+    <nav aria-label="Article contents">
+      <ol role="list">
+        {figure && <li><a href="#opening-figure"><span aria-hidden="true">↳</span>Opening figure</a></li>}
+        {sections.map(({ slug, text }, index) => (
+          <li>
+            <a href={`#${slug}`}>
+              <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              {text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   </details>
 )}
+<script>
+  import { setupArticleContents } from '../scripts/article-contents';
+  setupArticleContents();
+</script>

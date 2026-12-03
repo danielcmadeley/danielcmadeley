@@ -79,6 +79,8 @@ export function startFilm() {
   const sayWords = splitWords($('.fb-say')!);
   const roomWords = new Map($$('[data-fb-room]').map((room) => [room, splitWords($('h2', room)!)]));
 
+  // Each scene on the bench slides over the one before it, so later scenes stack higher.
+  $$('[data-fb-room]').forEach((room, i) => room.style.setProperty('--z', String(i + 2)));
   setupHud(lenis);
   setupMarquee(lenis);
   setupWind(lenis);
@@ -101,6 +103,7 @@ export function startFilm() {
 
     return () => {
       undo.forEach((f) => f());
+      $$('[data-fb-room] > .fb-stick').forEach((s) => { s.style.visibility = ''; });
       watch();
       root.classList.remove('fb-film', 'fb-lite');
     };
@@ -116,19 +119,35 @@ export function startFilm() {
 }
 
 // ================================================================== Opener
-/** Scroll the opener: push into the paper span, then open the cutting mat out of it. */
+/** Where the robot's round screen face sits in the cover art, as fractions of the 2400 × 1350 image. */
+const ROBOT_FACE = { x: 0.765, y: 0.577 };
+
+/** The face's position in the opener's frame, in %, allowing for object-fit: cover at object-position 60% 50%. */
+function robotFace() {
+  const stick = $('.fb-hero > .fb-stick')!;
+  const W = stick.clientWidth, H = stick.clientHeight;
+  const s = Math.max(W / 2400, H / 1350);
+  const w = 2400 * s, h = 1350 * s;
+  const x = (W - w) * 0.6 + ROBOT_FACE.x * w;
+  const y = (H - h) * 0.5 + ROBOT_FACE.y * h;
+  return `${((x / W) * 100).toFixed(2)}% ${((y / H) * 100).toFixed(2)}%`;
+}
+
+/** Scroll the opener: the camera pushes in on the robot, and its screen face opens onto the manifesto's cutting mat. */
 function heroFilm() {
+  const art = '[data-fb-hero-bleed] img';
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: '.fb-hero', start: 'top top', end: 'bottom bottom', scrub: true,
-      onToggle: (st) => $('[data-fb-hero-art] img')?.classList.toggle('is-live', st.isActive),
+      trigger: '.fb-hero', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+      onToggle: (st) => $(art)?.classList.toggle('is-live', st.isActive),
     },
   });
-  tl.to('[data-fb-hero-art] img', { scale: 2, ease: 'power1.inOut', duration: 0.78 }, 0.05)
-    .to('[data-fb-hero-copy]', { y: -22, opacity: 0, duration: 0.38 }, 0.19)
-    .to('.fb-hint, .fb-hero-plate-label', { opacity: 0, duration: 0.2 }, 0.12)
-    .fromTo('[data-fb-portal]', { clipPath: 'circle(0% at 77% 52%)' }, { clipPath: 'circle(150% at 77% 52%)', ease: 'power1.inOut', duration: 0.55 }, 0.45);
+  tl.fromTo(art, { scale: 1, transformOrigin: robotFace }, { scale: 3.4, transformOrigin: robotFace, ease: 'power2.in', duration: 0.82 }, 0.04)
+    .to('[data-fb-hero-copy]', { y: -22, opacity: 0, duration: 0.3 }, 0.08)
+    .to('.fb-hint', { opacity: 0, duration: 0.2 }, 0.08)
+    .fromTo('[data-fb-portal]', { clipPath: () => `circle(0% at ${robotFace()})` },
+      { clipPath: () => `circle(150% at ${robotFace()})`, ease: 'power1.inOut', duration: 0.5 }, 0.5);
 }
 
 // ================================================================== Manifesto
@@ -186,7 +205,10 @@ function piecesIn(room: HTMLElement): gsap.core.Timeline {
   const key = room.dataset.fbChapter;
   const img = (name: string) => $(`[data-piece="${name}"] .fb-piece-img`, room);
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out', duration: 1.1 } });
-  if (key === 'studio') {
+  if (room.dataset.fbAct) {
+    // The engineer and the robot step onto the bench from the right and land with a little bounce.
+    tl.from($('[data-fb-duo]', room), { xPercent: 26, yPercent: 6, rotate: 3, autoAlpha: 0, ease: 'back.out(1.6)', duration: 1.1 });
+  } else if (key === 'studio') {
     tl.from(img('sheet'), { xPercent: 70, rotate: 14, autoAlpha: 0, duration: 1.4 });
   } else if (key === 'work') {
     tl.from(img('tag'), { yPercent: -60, rotate: -38, transformOrigin: '12% 8%', autoAlpha: 0, ease: 'elastic.out(1, 0.45)', duration: 1.8 }, 0)
@@ -219,49 +241,89 @@ function bindPieces(room: HTMLElement, start: string) {
   });
 }
 
-/** A room scrolls up over the last one, settles, then recedes like a sheet as the next room covers it. */
+/** The camera's move from one room to the next: slow out of one wall, slow into the next. */
+const PAN = 'power2.inOut';
+
+/**
+ * One stop along the bench. Timeline units are vh of scroll: 0–100 is the room's section rising into view,
+ * which the stick cancels out (it holds still) while the wipe pans the camera onto this wall. The room then
+ * reads, and in its last 100 the next room pans in over it while this one drifts left. The first room has
+ * no pan: the manifesto's dive has already painted the screen its colour.
+ */
 function roomFilm(room: HTMLElement, words: HTMLElement[]) {
-  const last = room === $$('[data-fb-room]').at(-1);
-  const H = last ? 210 : 270; // matches the CSS heights, in vh
+  const rooms = $$('[data-fb-room]');
+  const first = room === rooms[0];
+  const last = room === rooms.at(-1);
+  const H = last ? 240 : 300; // matches the CSS heights, in vh
+  const stick = $('.fb-stick', room)!;
+  const inner = $('[data-fb-room-in]', room)!;
+  // Before its section arrives, the held frame is parked 100vh up, over the previous scene. Keep it hidden until then.
+  const shown = (st: ScrollTrigger) => { stick.style.visibility = st.isActive || st.progress > 0 ? '' : 'hidden'; };
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: room, start: 'top bottom', end: 'bottom bottom', scrub: true,
-      onToggle: (st) => $('[data-fb-room-in]', room)?.classList.toggle('is-live', st.isActive),
+      trigger: room, start: 'top bottom', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+      onToggle: (st) => { inner.classList.toggle('is-live', st.isActive); shown(st); },
+      onRefresh: (st) => shown(st),
     },
   });
   tl.set({}, {}, H);
-  staggerIn(tl, words, { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 26, stagger: 4, ease: 'power3.out' }, 34);
+  // Hold the frame still while the section rises. Linear on purpose: it has to cancel the scroll exactly,
+  // or the room would creep up during the move.
+  tl.fromTo(stick, { y: () => -innerHeight }, { y: 0, duration: 100 }, 0);
+  if (first) {
+    // The dive has already filled the screen with this wall. The camera tilts down and the bench rises into frame.
+    tl.fromTo($('.fb-floor', room), { yPercent: 100 }, { yPercent: 0, duration: 60, ease: 'power2.out' }, 14);
+    // The dive's O is flat colour; bring the wall's light up after the hand-over so there is no jump.
+    tl.fromTo(stick, { '--light': 0 }, { '--light': 1, duration: 50 }, 10);
+  } else {
+    const seam = $('[data-fb-seam]', room);
+    tl.fromTo(stick, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 84, ease: PAN }, 8)
+      .fromTo(inner, { x: () => innerWidth * 0.34 }, { x: 0, duration: 92, ease: 'power3.out' }, 8);
+    if (seam) {
+      tl.fromTo(seam, { x: () => innerWidth, opacity: 1 }, { x: 0, duration: 84, ease: PAN }, 8)
+        .to(seam, { opacity: 0, duration: 14 }, 86);
+    }
+  }
+  // The heading rises as the camera comes to rest; the rest follows once it has.
+  const rise = first ? 44 : 70;
+  staggerIn(tl, words, { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 26, stagger: 4, ease: 'power3.out' }, rise);
   // opacity, not autoAlpha: links must stay focusable so Tab can reach (and settle) a room before it is revealed.
-  staggerIn(tl, $$('.fb-eyebrow, [data-fb-fade]', room), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 22, stagger: 6, ease: 'power2.out' }, 52);
+  staggerIn(tl, $$('.fb-eyebrow, [data-fb-fade]', room), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 22, stagger: 6, ease: 'power2.out' }, rise + 18);
   const number = $('[data-fb-num]', room);
   if (number) tl.fromTo(number, { xPercent: 22 }, { xPercent: -8, duration: H }, 0);
-  $$('.fb-piece-drift', room).forEach((d, k) => tl.fromTo(d, { y: `${10 + k * 4}vh` }, { y: `${-6 - k * 3}vh`, duration: H }, 0));
+  $$('.fb-piece-drift', room).forEach((d, k) => tl.fromTo(d, { y: `${8 + k * 3}vh` }, { y: `${-4 - k * 2}vh`, duration: H }, 0));
 
+  const beat = rise + 56; // the room is settled and readable from here
   const checks = $$('[data-fb-checks] li', room);
   checks.forEach((li, i) => {
-    tl.fromTo($('path', li)!, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 12, ease: 'power2.inOut' }, 96 + i * 16)
-      .fromTo(li, { opacity: 0.4 }, { opacity: 1, duration: 8 }, 96 + i * 16);
+    tl.fromTo($('path', li)!, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 12, ease: 'power2.inOut' }, beat + i * 16)
+      .fromTo(li, { opacity: 0.4 }, { opacity: 1, duration: 8 }, beat + i * 16);
   });
   if (!last) {
-    tl.to($('[data-fb-room-in]', room), { scale: 0.88, yPercent: -3, rotate: -1.2, duration: 100, ease: 'power1.in' }, H - 100)
-      .to($('[data-fb-dim]', room), { opacity: 0.55, duration: 100, ease: 'power1.in' }, H - 100);
+    // The next wall wipes in from the right; this room's things slide off to the left, a little behind it.
+    tl.to(inner, { x: () => -innerWidth * 0.4, duration: 92, ease: PAN }, H - 92)
+      .to($('[data-fb-dim]', room), { opacity: 0.28, duration: 92, ease: PAN }, H - 92);
+  } else {
+    // The marquee and footer rise over the last room (CSS overlaps them by 100vh); it sinks back a little.
+    tl.to(inner, { yPercent: 8, scale: 0.96, duration: 100, ease: 'power1.in' }, H - 100)
+      .to($('[data-fb-dim]', room), { opacity: 0.45, duration: 100, ease: 'power1.in' }, H - 100);
   }
-  // Work's cards get their own beat: dealt one by one as the room settles, finished by the time its top hits the viewport.
+  // Work's cards get their own beat: dealt one by one onto the bench once the heading is up.
   if (room.dataset.fbChapter === 'work') {
     const cards = $$('.fb-btag', room);
     gsap.set(cards, { y: 36, opacity: 0 });
-    cards.forEach((card, i) => tl.to(card, { y: 0, opacity: 1, duration: 22, ease: 'power2.out' }, 46 + i * 16));
+    cards.forEach((card, i) => tl.to(card, { y: 0, opacity: 1, duration: 22, ease: 'power2.out' }, rise + 14 + i * 14));
     const note = $('.fb-footnote', room);
-    if (note) { gsap.set(note, { opacity: 0 }); tl.to(note, { opacity: 1, duration: 16 }, 92); }
+    if (note) { gsap.set(note, { opacity: 0 }); tl.to(note, { opacity: 1, duration: 16 }, rise + 60); }
   }
   if (room.id === 'lineage') {
     staggerIn(tl, $$('.lineage-specimens li', room), { x: 18, opacity: 0.28 },
-      { x: 0, opacity: 1, duration: 12, stagger: 18, ease: 'power2.out' }, 72);
+      { x: 0, opacity: 1, duration: 12, stagger: 18, ease: 'power2.out' }, beat - 12);
     const notes = $$('.plate-notes span', room);
     gsap.set(notes, { opacity: (i: number) => i === 0 ? 1 : 0 });
     $$('[data-truss-layer]', room).forEach((layer, i) => {
-      const beat = 90 + 18 * i;
+      const beat = 130 + 18 * i;
       tl.fromTo(layer, { opacity: 0 }, { opacity: 1, duration: 9 }, beat)
         .set(notes[i], { opacity: 0 }, beat)
         .set(notes[i + 1], { opacity: 1 }, beat);
@@ -396,6 +458,7 @@ function setupHud(lenis: Lenis) {
   const crumbN = $('[data-fb-crumb-n]', crumb)!;
   const crumbT = $('[data-fb-crumb-t]', crumb)!;
   const progress = $('[data-fb-progress]')!;
+  const rooms = $('.fb-rooms');
   let shown = '';
   let swap = 0;
 
@@ -429,6 +492,8 @@ function setupHud(lenis: Lenis) {
         paint(place.label);
       }
     }
+    // The bench mat's grid moves with scroll, so every room's floor lines up across the wipe.
+    rooms?.style.setProperty('--pan', `${(-scrollY * 0.45).toFixed(1)}px`);
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.setProperty('--progress', String(Math.min(1, Math.max(0, scrollY / Math.max(1, max)))));
   };
@@ -451,7 +516,8 @@ function setupWatch(lenis: Lenis) {
   const rooms = $$('[data-fb-room]');
   const man = $('.fb-manifesto')!;
   const marquee = $('.fb-marquee')!;
-  const end = () => marquee.offsetTop - innerHeight * 0.5;
+  // The marquee overlaps the last room by 100vh; stop once it and the footer have covered it.
+  const end = () => marquee.offsetTop;
   const set = (on: boolean) => { playing = on; btn.setAttribute('aria-pressed', String(on)); label.textContent = on ? 'Stop' : 'Watch'; };
   // Manual steps, not one scrollTo: Lenis easing can't slow for one scene and pause at another.
   const stop = () => { if (!playing) return; set(false); speed = 0; gsap.ticker.remove(tick); };
@@ -551,8 +617,8 @@ function setupFocusSettling(go: (t: HTMLElement, d?: number) => void) {
     if (!room || (e.target as Element).closest('[data-fb-index]')) return;
     const top = room.getBoundingClientRect().top;
     const entering = top > 2;
-    // Once the next room has slid over this one (its last 100vh of scroll), its links are hidden underneath.
-    const covered = top < -(room.offsetHeight - 2 * innerHeight) - 2 && room.nextElementSibling !== null;
+    // In a room's last 100vh the next room (or, after the last one, the marquee) covers it and hides its links.
+    const covered = top < -(room.offsetHeight - 2 * innerHeight) - 2;
     if (entering || covered) go(room, 0.8);
   };
   document.addEventListener('focusin', onFocus);

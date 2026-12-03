@@ -1,0 +1,85 @@
+---
+interface Props { thumbnail?: boolean }
+const { thumbnail = false } = Astro.props;
+// A teaching section: the roof and upper floor span between the two outside walls.
+const studs = [168, 180, 500, 512];
+const joists = [199, 230, 261, 292, 323, 354, 385, 416, 447, 478];
+---
+<svg class:list={['house-section', { thumbnail }]} viewBox={thumbnail ? '108 27 460 363' : '0 0 680 418'} fill="none" aria-hidden="true">
+  <g class="ground">
+    <path d="M73 337h534v55H73z" />
+    <path class="thin" d="M73 352h534m-534 17h534m-534 17h534" />
+    {Array.from({ length: 25 }, (_, i) => <path class="thin" d={`M${80 + i * 21} 337l-7 12m12 10 8-10m4 34 9-12`} />)}
+  </g>
+  <g class="support">
+    <path d="M139 361h73v23h-73zM468 361h73v23h-73z" />
+    <path d="M157 300h37v61h-37zM486 300h37v61h-37z" />
+    <path class="thin" d="M157 311h37m-37 12h37m-37 12h37m-37 12h37m292-36h37m-37 12h37m-37 12h37m-37 12h37M174 335v12m4-36v12m321 12v12m8-36v12" />
+    <path d="M194 314h292v13H194z" />
+    <path class="thin" d="M194 332h292" stroke-dasharray="3 4" />
+  </g>
+  <g class="walls">
+    <path d="M157 133h37v167h-37zM486 133h37v167h-37z" />
+    <path class="thin" d="M162 133v167m356-167v167" />
+    {studs.map(x => <path class="thin" d={`M${x} 141v150`} />)}
+    <path class="thin" d="M157 154h37m-37 54h37m-37 36h37m-37 46h37m292-136h37m-37 54h37m-37 36h37m-37 46h37" />
+    <path d="M194 222h292v17H194z" />
+    <path class="thin" d="M194 226h292" />
+    {joists.map(x => <path class="thin" d={`M${x} 226v13h9v-13`} />)}
+  </g>
+  <g class="roof">
+    <path d="m132 143 208-99 208 99-5 10-203-96-203 96z" />
+    <path d="m148 154 192-91 192 91M179 139h322M179 139l80-38 81 38 81-38 80 38M340 63v76" />
+    <path class="thin" d="m158 131 5 10m22-23 5 10m22-23 5 10m22-23 5 10m22-23 5 10m22-23 5 10m22-23 5 10m25-10-5 10m32 3-5 10m32 3-5 10m32 3-5 10m32 3-5 10m32 3-5 10m32 3-5 10" />
+    <path class="thin" d="M127 142h-9v8l5 6h15m415-14h9v8l-5 6h-15" />
+  </g>
+  {!thumbnail && <>
+    <g class="leaders">
+      <path d="M95 70h93l29 35M459 110h100l16-16M100 208h83l25 18M515 272l27-17h38M153 375h-38l-15-11M505 405H175m330-5v10m-330-10v10" />
+      <circle cx="217" cy="105" r="3" /><circle cx="459" cy="110" r="3" />
+      <circle cx="208" cy="226" r="3" /><circle cx="515" cy="272" r="3" />
+      <circle cx="153" cy="375" r="3" />
+    </g>
+    <g class="notes">
+      <text x="51" y="66">01 / ROOF</text>
+      <text x="575" y="90">TRUSS</text>
+      <text x="31" y="204">02 / FLOOR</text>
+      <text x="580" y="251">WALL</text>
+      <text x="13" y="360">03 / FOOTING</text>
+      <text x="340" y="400" text-anchor="middle">SECTION A—A</text>
+    </g>
+  </>}
+  <g class="force roof-force">
+    <path pathLength="100" d="M251 52v28m-4-5 4 5 4-5m85-54v22m-4-5 4 5 4-5m85 14v28m-4-5 4 5 4-5M329 61 180 132v26m171-97 149 71v26" />
+    <path d="m174 151 6 7 6-7m308 0 6 7 6-7" />
+  </g>
+  {!thumbnail && <>
+    <g class="force floor-force">
+      <path pathLength="100" d="M249 190v30m91-30v30m91-30v30M327 231H175v57m178-57h152v57" />
+      <path d="m169 281 6 7 6-7m318 0 6 7 6-7" />
+    </g>
+    <g class="force footing-force">
+      <path pathLength="100" d="M175 301v71m330-71v71M158 378l-19 14m53-14 18 14m278-14-19 14m53-14 19 14" />
+      <path d="m169 365 6 7 6-7m318 0 6 7 6-7" />
+    </g>
+  </>}
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: auto; overflow: visible; color: var(--ink); }
+  g { stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  .ground { fill: color-mix(in srgb, var(--route) 28%, var(--surface)); }
+  .support { fill: var(--surface); }
+  .walls, .roof { fill: color-mix(in srgb, var(--route) 55%, var(--surface)); }
+  .thin { stroke-width: .8; }
+  .leaders { stroke-width: .9; }
+  .leaders circle { fill: var(--surface); }
+  .notes { stroke: none; fill: currentColor; font: 500 14px var(--mono); }
+  .force { display: none; stroke: var(--draft); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .thumbnail .roof-force { display: inline; }
+  @media (max-width: 540px) {
+    svg:not(.thumbnail) .notes { font-size: 18px; }
+    svg:not(.thumbnail) .notes text:nth-child(n + 4):not(:last-child),
+    svg:not(.thumbnail) .notes text:nth-child(2) { display: none; }
+  }
+</style>

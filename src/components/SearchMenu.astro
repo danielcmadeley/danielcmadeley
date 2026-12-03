@@ -1,23 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import type { SearchEntry } from './CommandMenu';
 import landmarks from '../village/landmarks.json';
+import '../styles/site-search.css';
 
 const pages: SearchEntry[] = [
   { title: 'Home', description: 'The field book: work, writing and how I check things', href: '/', group: 'Destinations', icon: 'home', keywords: ['home', 'start', 'field book', 'landing'] },
-  { title: 'Explore the world', description: 'The places I have lived, in pixels', href: '/village/', group: 'Destinations', icon: 'world', keywords: ['village', 'game', 'map'] },
-  { title: 'Workshop', description: 'Selected work & engineering projects', href: '/work/', group: 'Destinations', icon: 'work', keywords: ['work', 'projects', 'portfolio'] },
-  { title: 'Library', description: 'Notes on building things', href: '/writing/', group: 'Destinations', icon: 'book', keywords: ['writing', 'articles', 'blog'] },
-  { title: 'Post office', description: 'Get in touch', href: '/contact/', group: 'Destinations', icon: 'mail', keywords: ['contact', 'email'] },
+  { title: 'Village', description: 'Explore the places I have lived, in pixels', href: '/village/', group: 'Destinations', icon: 'world', keywords: ['game', 'map'] },
+  { title: 'Work', description: 'Selected work, case studies and engineering tools', href: '/work/', group: 'Destinations', icon: 'work', keywords: ['workshop', 'projects', 'portfolio'] },
+  { title: 'Writing', description: 'Field notes and illustrated chapters on how buildings work', href: '/writing/', group: 'Destinations', icon: 'book', keywords: ['library', 'articles', 'blog'] },
+  { title: 'Making Structures', description: 'An illustrated guide to how buildings stand up', href: '/writing/making-structures/', group: 'Writing', icon: 'book', keywords: ['chapters', 'house', 'design', 'structures'] },
+  { title: 'Contact', description: 'Get in touch or discuss a project', href: '/contact/', group: 'Destinations', icon: 'mail', keywords: ['post office', 'email'] },
   { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'studio', keywords: ['about', 'daniel', 'design engineering', 'profile'] },
   { title: 'Colophon', description: 'How this site is made, and the work it borrows from', href: '/colophon/', group: 'Destinations', icon: 'book', keywords: ['design', 'inspiration', 'type', 'stack'] },
 ];
 const projects: SearchEntry[] = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).map(project => ({
   title: project.data.title, description: project.data.summary, href: `/work/${project.id}/`, group: 'Case studies', icon: 'work', keywords: [project.data.category, ...project.data.tags], badge: project.data.status === 'draft' ? 'Draft' : undefined,
 }));
-const posts: SearchEntry[] = (await getCollection('writing')).filter(post => post.data.status === 'published').map(post => ({
-  title: post.data.title, description: post.data.summary, href: `/writing/${post.id}/`, group: 'Writing', icon: 'book', keywords: post.data.tags,
-}));
+const posts: SearchEntry[] = await Promise.all((await getCollection('writing'))
+  .filter(post => post.data.status === 'published')
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map(async post => ({
+    title: post.data.title, description: post.data.summary, href: `/writing/${post.id}/`, group: 'Writing', icon: 'book',
+    keywords: [...post.data.tags, ...(await render(post)).headings.map(({ text }) => text)],
+    badge: post.data.series ? 'Chapter' : undefined,
+  })));
 const places: SearchEntry[] = landmarks.map(place => ({
   title: place.city, description: place.description, href: `/village/?place=${place.id}`, place: place.id, group: 'Places in my world', icon: 'pin', keywords: [place.name, place.story, 'travel', 'city'],
 }));
@@ -29,13 +36,58 @@ const places: SearchEntry[] = landmarks.map(place => ({
   <script is:inline type="module" set:html={`import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => (type) => type; window.__vite_plugin_react_preamble_installed__ = true;`} />
 )}
 <script>
-  import { createElement } from 'react';
-  import { createRoot } from 'react-dom/client';
-  import CommandMenu from './CommandMenu';
+  import { isSearchShortcut, searchShortcut } from '../lib/search-shortcut';
 
-  // A bundled, same-origin module also works under the production script policy.
   const host = document.querySelector<HTMLElement>('[data-command-root]');
-  if (host?.dataset.entries) {
-    createRoot(host).render(createElement(CommandMenu, { entries: JSON.parse(host.dataset.entries) }));
+  const entries = host?.dataset.entries;
+  if (host && entries) {
+    const shortcut = searchShortcut(navigator.platform);
+    document.querySelectorAll<HTMLButtonElement>('button[data-search-open]').forEach(button => {
+      button.setAttribute('aria-keyshortcuts', shortcut.aria);
+      button.setAttribute('aria-label', `Search the site (${shortcut.spoken})`);
+      button.title = `Search (${shortcut.spoken})`;
+      button.setAttribute('aria-haspopup', 'dialog');
+      const hint = button.querySelector('[data-search-shortcut]');
+      if (hint) hint.textContent = shortcut.label;
+    });
+
+    let changeOpen: ((open: boolean, trigger?: HTMLElement) => void) | undefined;
+    let loading = false;
+    const openSearch = async (trigger?: HTMLElement) => {
+      if (loading) return;
+      if (!changeOpen) {
+        loading = true;
+        try {
+          const { mountCommandMenu } = await import('./CommandMenu');
+          changeOpen = await mountCommandMenu(host, JSON.parse(entries));
+        } catch (error) {
+          console.error('Could not load site search', error);
+          return;
+        } finally {
+          loading = false;
+        }
+      }
+      document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+      changeOpen(true, trigger);
+    };
+
+    document.addEventListener('keydown', event => {
+      if (!isSearchShortcut(event, navigator.platform)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat) return;
+      if (document.documentElement.hasAttribute('data-search-open')) {
+        changeOpen?.(false);
+      } else {
+        const focused = document.activeElement;
+        const trigger = focused instanceof HTMLElement && !focused.closest('dialog[open]') ? focused : undefined;
+        void openSearch(trigger);
+      }
+    }, true);
+
+    document.addEventListener('click', event => {
+      const trigger = event.target instanceof Element && event.target.closest<HTMLButtonElement>('button[data-search-open]');
+      if (trigger) void openSearch(trigger);
+    });
   }
 </script>

@@ -1,0 +1,120 @@
+---
+// "The job, now": four scenes between the manifesto and the rooms. Parametric design, computation, software in
+// AEC and AI, each with one toy. Every scene is a full room on the long bench (film.ts treats it like the others).
+// The first state of each toy is drawn here, so the page reads the same without JavaScript; src/scripts/fb/act.ts
+// unhides the controls and redraws on input. All numbers are illustrative, and the page says so.
+import { ASKS, BEAM, beamCheck, bowstring, supports, toSvg, trussOptions } from '../lib/act-toys';
+
+const VB = { width: 600, height: 250, scale: 15, ground: 206 };
+const roof = bowstring(20, 20);
+const roofSvg = { chord: toSvg(roof.chord, 20, VB), members: toSvg(roof.members, 20, VB), pins: supports(20, VB) };
+const options = trussOptions(7);
+const lightest = options.reduce((best, o, i) => (o.mass < options[best].mass ? i : best), 0);
+const avg = options.reduce((s, o) => s + o.mass, 0) / options.length;
+const beam = beamCheck(6, 6);
+const f1 = (n: number) => n.toFixed(1);
+const f2 = (n: number) => n.toFixed(2);
+// A thumbnail truss in a 24 × 6 m box, drawn into 96 × 40.
+const thumb = (lines: number[][]) => lines.map(([x1, y1, x2, y2]) => `M${x1 * 3.8 + 2.4} ${36 - y1 * 5.4}L${x2 * 3.8 + 2.4} ${36 - y2 * 5.4}`).join('');
+
+const scenes = [
+  { id: 'parametric', room: '#f4c542', crumb: 'Parametric', eyebrow: 'The job, now · 1 / Parametric design',
+    title: 'Draw the rule, not the roof.',
+    lede: 'A parametric model is a drawing that remembers why. Change the span and the whole roof follows: every member, every joint, every number.',
+    art: { src: '/field-book/act/parametric.webp', w: 1300, h: 744, alt: 'The engineer pushes a brass handle along a giant wooden slider while the robot rides the far end with its arms up.' } },
+  { id: 'computation', room: '#86d3c3', crumb: 'Computation', eyebrow: 'The job, now · 2 / Computational design',
+    title: 'Ask for a thousand roofs.',
+    lede: 'A script will draw every option before lunch. The fun part is choosing the question, then knowing which answer to keep.',
+    art: { src: '/field-book/act/computation.webp', w: 1300, h: 657, alt: 'The engineer crouches to inspect one small timber truss through a magnifying glass while the robot presents a long row of them.' } },
+  { id: 'software', room: '#9db4f7', crumb: 'Software', eyebrow: 'The job, now · 3 / Software in AEC',
+    title: 'Software is a site tool now.',
+    lede: 'The best tools in construction are small, sharp and easy to check. I build those: calculators, checkers and models that show their sums.',
+    art: { src: '/field-book/act/software.webp', w: 1298, h: 1475, alt: 'The engineer, in a hard hat, strides along with an open laptop showing a glowing house frame; the robot marches beside him with a rolled drawing.' } },
+  { id: 'ai', room: '#f7a6cf', crumb: 'AI', eyebrow: 'The job, now · 4 / AI',
+    title: 'The robot drafts. We go further.',
+    lede: 'AI reads the code, drafts the calc and sketches ten options while I sharpen a pencil. That frees us to try braver ideas, and I still sign the drawing.',
+    art: { src: '/field-book/act/ai.webp', w: 1300, h: 1251, alt: 'The robot throws drawings into the air from a drafting table; the engineer calmly reads one, pencil raised to sign it.' } },
+];
+---
+{scenes.map((s) => (
+  <section class:list={['fb-room', 'fb-act', `fb-act--${s.id}`]} id={s.id} data-fb-room data-fb-act={s.id} data-fb-chapter="start"
+    data-tone="light" data-crumb={`01 / ${s.crumb}`} style={`--room:${s.room}`} aria-labelledby={`fb-${s.id}-title`}>
+    <div class="fb-stick">
+      <div class="fb-floor" aria-hidden="true"></div>
+      <div class="fb-room-in" data-fb-room-in>
+        <div class="fb-room-copy">
+          <p class="fb-eyebrow fb-eyebrow--room">{s.eyebrow}</p>
+          <h2 id={`fb-${s.id}-title`} tabindex="-1">{s.title}</h2>
+          <p class="fb-lede" data-fb-fade>{s.lede}</p>
+        </div>
+
+        {s.id === 'parametric' && (
+          <figure class="fb-toy fb-toy--roof" data-fb-fade data-toy="roof">
+            <figcaption><span>Fig. A1</span> Bowstring roof, drawn from two rules</figcaption>
+            <svg viewBox={`0 0 ${VB.width} ${VB.height}`} role="img" aria-label="Elevation of a bowstring truss roof. Its members are redrawn when the span or rise changes." data-roof>
+              <line class="ground" x1="0" y1={VB.ground + 14} x2={VB.width} y2={VB.ground + 14} />
+              <g class="members" data-roof-members>{roofSvg.members.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
+              <g class="chord" data-roof-chord>{roofSvg.chord.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
+              <path class="supports" d={roofSvg.pins} data-roof-supports />
+            </svg>
+            <div class="fb-toy-ctl" data-toy-controls hidden>
+              <label>Span <output data-out="span">20 m</output><input type="range" min="12" max="36" step="1" value="20" data-in="span" /></label>
+              <label>Rise <output data-out="rise">20%</output><input type="range" min="8" max="34" step="1" value="20" data-in="rise" /></label>
+            </div>
+            <p class="fb-toy-read" aria-live="polite" data-out="roof">{roof.bays} bays · {roof.count} members · rise {f1(roof.rise)} m</p>
+          </figure>
+        )}
+
+        {s.id === 'computation' && (
+          <figure class="fb-toy fb-toy--options" data-fb-fade data-toy="options">
+            <figcaption><span>Fig. A2</span> One 24 m roof, {options.length} ways</figcaption>
+            <ol class="fb-options" data-options aria-label={`${options.length} truss options, the lightest marked`}>
+              {options.map((o, i) => (
+                <li class:list={{ 'is-best': i === lightest }}>
+                  <svg viewBox="0 0 96 40" aria-hidden="true"><path d={thumb(o.lines)} /></svg>
+                  <span class="sr">{o.kind} truss, {o.panels} panels, {o.depth} m deep, about {Math.round(o.mass / 100) / 10} t</span>
+                </li>
+              ))}
+            </ol>
+            <p class="fb-toy-read" aria-live="polite" data-out="options">Lightest: {options[lightest].kind}, {options[lightest].panels} panels, {options[lightest].depth} m deep · {Math.round((options[lightest].mass / avg) * 100)}% of the average</p>
+            <p class="fb-toy-ctl" data-toy-controls hidden><button type="button" class="fb-btn fb-btn--quiet" data-run>Run it again</button></p>
+            <p class="fb-toy-note">A rough steel-weight proxy, good for ranking a toy, not for design.</p>
+          </figure>
+        )}
+
+        {s.id === 'software' && (
+          <figure class="fb-toy fb-toy--beam" data-fb-fade data-toy="beam">
+            <figcaption><span>Fig. A3</span> Beam check that shows its sums</figcaption>
+            <div class="fb-toy-ctl" data-toy-controls hidden>
+              <label>Span <output data-out="L">6.0 m</output><input type="range" min="3" max="10" step="0.5" value="6" data-in="L" /></label>
+              <label>Load <output data-out="w">6.0 kN/m</output><input type="range" min="2" max="16" step="0.5" value="6" data-in="w" /></label>
+            </div>
+            <dl class="fb-sums">
+              <dt>Bending</dt><dd data-out="M">M = wL²/8 = {f1(6)} × {f1(6)}² / 8 = <b>{f1(beam.M)} kNm</b></dd>
+              <dt>Resistance</dt><dd>M<sub>c,Rd</sub> = W<sub>pl</sub> f<sub>y</sub> / γ<sub>M0</sub> = {BEAM.wpl} cm³ × {BEAM.fy} / 1.0 = <b>{f1(beam.Mrd)} kNm</b></dd>
+              <dt>Utilisation</dt><dd data-out="util"><b>{f2(beam.util)}</b> {beam.util <= 1 ? 'passes' : 'fails'}</dd>
+            </dl>
+            <div class="fb-util" aria-hidden="true"><i data-util style={`--u:${Math.min(1.2, beam.util)}`}></i><span>1.0</span></div>
+            <p class="fb-toy-note">{BEAM.name}, S355, restrained, bending only. Illustrative.</p>
+          </figure>
+        )}
+
+        {s.id === 'ai' && (
+          <figure class="fb-toy fb-toy--chat" data-fb-fade data-toy="chat">
+            <figcaption><span>Fig. A4</span> Ask the robot</figcaption>
+            <p class="fb-chat-ask" data-toy-controls hidden>
+              {ASKS.map((a, i) => <button type="button" class="fb-chip" data-ask={i} aria-pressed={i === 0 ? 'true' : 'false'}>{a.ask}</button>)}
+            </p>
+            <p class="fb-chat-answer" aria-live="polite" data-out="answer">{ASKS[0].answer}</p>
+            <p class="fb-chat-sign"><button type="button" class="fb-btn fb-btn--hot" data-sign data-toy-controls hidden>Check it and sign</button><span class="fb-chat-stamp" data-stamp hidden>Checked ✓</span></p>
+            <p class="fb-toy-note">A toy: the answers are written in advance and nothing is sent anywhere.</p>
+          </figure>
+        )}
+
+        <img class="fb-duo" src={s.art.src} width={s.art.w} height={s.art.h} alt={s.art.alt} loading="lazy" decoding="async" draggable="false" data-fb-duo />
+      </div>
+      <div class="fb-room-dim" aria-hidden="true" data-fb-dim></div>
+      <i class="fb-seam" aria-hidden="true" data-fb-seam></i>
+    </div>
+  </section>
+))}

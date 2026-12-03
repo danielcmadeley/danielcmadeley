@@ -4,20 +4,25 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ArticleContents from '../../components/ArticleContents.astro';
-import ProjectArt from '../../components/ProjectArt.astro';
+import FieldPlate from '../../components/FieldPlate.astro';
 import PageArt from '../../components/PageArt.astro';
 import { profile } from '../../lib/profile';
 import { breadcrumbs, ids, webPage } from '../../lib/seo';
 
 export async function getStaticPaths() {
-  return (await getCollection('work')).map((project) => ({
+  const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, index) => ({
     params: { id: project.id },
-    props: { project },
+    props: { project, previous: projects[index - 1], next: projects[index + 1] },
   }));
 }
 
-interface Props { project: CollectionEntry<'work'> }
-const { project } = Astro.props;
+interface Props {
+  project: CollectionEntry<'work'>;
+  previous?: CollectionEntry<'work'>;
+  next?: CollectionEntry<'work'>;
+}
+const { project, previous, next } = Astro.props;
 const { Content, headings } = await render(project);
 const isDraft = project.data.status !== 'approved';
 const path = `/work/${project.id}/`;
@@ -49,7 +54,7 @@ const schema = [
   noindex={isDraft}
   schema={schema}
 >
-  <article class="page column" data-reading-page>
+  <article class="page column" data-reading-page data-technical-reader>
     <header class="page-head">
       <a class="back-link" href="/work/"><Icon name="arrow-left" /> Work</a>
       <p class="eyebrow">03 / Work — Case study</p>
@@ -67,14 +72,19 @@ const schema = [
         Draft case study. Project details, individual contributions and results are awaiting review.
       </aside>
     )}
-    <ArticleContents headings={headings} />
-    <div class="prose">
-      <figure class="article-art">
-        <ProjectArt kind={project.data.visual} />
-        <figcaption>{project.data.visualCaption ?? 'Concept illustration for this portfolio.'}</figcaption>
-      </figure>
-      <Content />
+    <div class="technical-layout">
+      <ArticleContents headings={headings} figure />
+      <div class="prose">
+        <FieldPlate kind={project.data.visual} id="opening-figure" />
+        <Content />
+      </div>
     </div>
+    {(previous || next) && (
+      <nav class="reading-trail" aria-label="More case studies">
+        {previous ? <a href={`/work/${previous.id}/`}><span>Previous case study</span>{previous.data.title}</a> : <span></span>}
+        {next && <a href={`/work/${next.id}/`}><span>Next case study</span>{next.data.title}</a>}
+      </nav>
+    )}
     <footer class="article-end">
       <a href="/work/"><Icon name="arrow-left" /> All work</a>
       <a href="/contact/">Work with me <Icon name="arrow-right" /></a>

@@ -3,6 +3,7 @@ title: "What beta means in Abacus"
 summary: "Preparing a talk about my structural engineering toolkit forced me to separate the workflows I wanted engineers to try from the prototypes they were there to help shape."
 description: "Preparing a talk on my structural engineering toolkit made me separate the workflows I wanted engineers to try from the prototypes they were there to shape."
 date: 2026-11-30
+figure: frame
 tags: [Structural engineering, Abacus, Product design]
 status: published
 ---

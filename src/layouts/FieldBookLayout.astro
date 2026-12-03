@@ -4,7 +4,10 @@ import FieldFooter from '../components/FieldFooter.astro';
 import '../styles/global.css';
 import '../styles/field-parts.css';
 import '../styles/field-book.css';
+import '../styles/field-act.css';
+import '../styles/mobile-site.css';
 import SearchMenu from '../components/SearchMenu.astro';
+import SiteConsole from '../components/SiteConsole.astro';
 import SeoHead, { type Props as SeoProps } from '../components/SeoHead.astro';
 
 type Props = SeoProps;
@@ -22,7 +25,9 @@ const seo = Astro.props;
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/field-book/paper-bridge-1600.webp" as="image" media="(width > 720px)" />
+    <link rel="preload" href="/field-book/paper-bridge-1600.webp" as="image" media="(720px < width < 900px)" />
+    <link rel="preload" href="/field-book/hero-duo-1600.webp" as="image" media="(900px <= width <= 1500px)" />
+    <link rel="preload" href="/field-book/hero-duo-2400.webp" as="image" media="(width > 1500px)" />
     <link rel="preload" href="/fonts/fonts.css" as="style" />
     <link id="font-css" rel="stylesheet" href="/fonts/fonts.css" media="print" />
     <script is:inline src="/fonts/activate.js" defer></script>
@@ -31,6 +36,7 @@ const seo = Astro.props;
   <body class="fb">
     <a class="skip-link" href="#main">Skip to content</a>
     <SearchMenu />
+    <SiteConsole routeShortcuts={false} />
     <slot name="chrome" />
     <main id="main" tabindex="-1"><slot /></main>
     <FieldFooter home />

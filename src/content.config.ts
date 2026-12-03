@@ -24,6 +24,8 @@ const writing = defineCollection({
     title: z.string(),
     summary: z.string(),
     date: z.coerce.date(),
+    figure: z.enum(["wind", "extract", "frame", "house"]).optional(),
+    series: z.literal("making-structures").optional(),
     /** When the note last changed in substance (not typo fixes). Shown on the page and sent to search engines. */
     updated: z.coerce.date().optional(),
     /** Search-result description, when the summary runs past about 160 characters. */

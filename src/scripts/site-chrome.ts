@@ -1,7 +1,6 @@
 type Post = {
   title: string;
   href: string;
-  summary: string;
   date: string;
   tags: string[];
 };
@@ -9,8 +8,8 @@ type Post = {
 type Project = {
   title: string;
   href: string;
-  summary: string;
   category: string;
+  status: string;
 };
 
 type Catalog = { posts: Post[]; projects: Project[] };
@@ -22,18 +21,7 @@ const routes: Record<string, string> = {
   c: "/contact/",
 };
 
-const banner = [
-  "        .-'\"'-.",
-  "     .-'  _|_  '-.",
-  "   .'   .'   '.   '.",
-  "  /____/_______\\____\\",
-  "  |  __   ___   __  |",
-  "  | |  | |   | |  | |   daniel madeley",
-  "  | |__| |___| |__| |   studio console",
-  "  |_________________|",
-  "",
-  "Type 'help' to see available commands.",
-];
+import { commandRank } from "../lib/command-search";
 
 function typingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
@@ -45,11 +33,10 @@ function typingTarget(target: EventTarget | null) {
   );
 }
 
-function readCatalog(): Catalog {
-  const node = document.getElementById("site-catalog");
-  if (!node?.textContent) return { posts: [], projects: [] };
+function readCatalog(data?: string): Catalog {
+  if (!data) return { posts: [], projects: [] };
   try {
-    return JSON.parse(node.textContent) as Catalog;
+    return JSON.parse(data) as Catalog;
   } catch {
     return { posts: [], projects: [] };
   }
@@ -60,14 +47,12 @@ export function mountSiteChrome() {
   const log = document.getElementById("console-log");
   const form = document.getElementById("console-form");
   const input = document.getElementById("console-input");
-  const windowEl = layer?.querySelector<HTMLElement>(".console-window");
-  if (!layer || !log || !form || !(input instanceof HTMLInputElement) || !windowEl) return;
+  if (!(layer instanceof HTMLDialogElement) || !log || !form || !(input instanceof HTMLInputElement)) return;
 
-  const catalog = readCatalog();
+  let catalog: Catalog | undefined;
+  const getCatalog = () => catalog ??= readCatalog(layer.dataset.catalog);
   const history: string[] = [];
   let historyIndex = 0;
-  let lastFocus: HTMLElement | null = null;
-  let booted = false;
 
   const write = (text: string, kind = "out") => {
     const line = document.createElement("p");
@@ -77,22 +62,16 @@ export function mountSiteChrome() {
     log.scrollTop = log.scrollHeight;
   };
 
-  const boot = () => {
-    if (booted) return;
-    booted = true;
-    for (const line of banner) write(line, "banner");
-  };
-
-  const open = () => {
-    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    layer.hidden = false;
-    boot();
-    input.focus();
-  };
-
-  const close = () => {
-    layer.hidden = true;
-    lastFocus?.focus();
+  const writeLink = (title: string, href: string, meta: string) => {
+    const line = document.createElement("p");
+    line.className = "console-result";
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = title;
+    const label = document.createElement("small");
+    label.textContent = meta;
+    line.append(link, label);
+    log.append(line);
   };
 
   const go = (href: string) => {
@@ -102,21 +81,19 @@ export function mountSiteChrome() {
   const findEntry = (query: string) => {
     const needle = query.trim().toLowerCase();
     if (!needle) return null;
+    const catalog = getCatalog();
     const entries = [
-      ...catalog.posts.map((post) => ({ title: post.title, href: post.href })),
-      ...catalog.projects.map((project) => ({ title: project.title, href: project.href })),
+      ...catalog.posts.map((post) => ({ title: post.title, href: post.href, keywords: post.tags })),
+      ...catalog.projects.map((project) => ({ title: project.title, href: project.href, keywords: [project.category] })),
     ];
-    return (
-      entries.find((entry) => entry.title.toLowerCase() === needle) ??
-      entries.find((entry) => entry.title.toLowerCase().includes(needle)) ??
-      null
-    );
+    return entries.map(entry => ({ ...entry, rank: commandRank(entry.title, needle, entry.keywords) }))
+      .filter(entry => entry.rank > 0).sort((a, b) => b.rank - a.rank);
   };
 
   const run = (raw: string) => {
     const line = raw.trim();
-    write(`$ ${line}`, "cmd");
     if (!line) return;
+    write(`$ ${line}`, "cmd");
     history.push(line);
     historyIndex = history.length;
     const [command, ...rest] = line.split(/\s+/);
@@ -128,12 +105,12 @@ export function mountSiteChrome() {
       write("home                 the field book");
       write("village              the pixel village         [V]");
       write("studio               madeleydesignstudio.com");
-      write("notes                notes home");
+      write("notes                studio notes home");
       write("work                 workshop index            [W]");
       write("writing              library index             [R]");
       write("contact              post office               [C]");
       write("posts                list published notes");
-      write("projects             list workshop drafts");
+      write("projects             list case studies");
       write("open <name>          open a note or project");
       write("email                show the studio address");
       write("time                 local time");
@@ -180,19 +157,20 @@ export function mountSiteChrome() {
       return;
     }
     if (name === "posts" || name === "ls" || name === "notes") {
-      if (catalog.posts.length === 0) {
+      const { posts } = getCatalog();
+      if (posts.length === 0) {
         write("The shelf is empty.");
         return;
       }
-      for (const post of catalog.posts) {
+      for (const post of posts) {
         const date = post.date.slice(0, 10);
-        write(`${date}  ${post.title}`);
+        writeLink(post.title, post.href, date);
       }
       return;
     }
     if (name === "projects" || name === "worklist") {
-      for (const project of catalog.projects) {
-        write(`${project.title}  —  ${project.category} (draft)`);
+      for (const project of getCatalog().projects) {
+        writeLink(project.title, project.href, `${project.category} / ${project.status}`);
       }
       return;
     }
@@ -206,9 +184,15 @@ export function mountSiteChrome() {
       return;
     }
     if (name === "open" || name === "goto") {
-      const entry = findEntry(arg);
-      if (!entry) {
+      const matches = findEntry(arg);
+      if (!matches || matches.length === 0) {
         write(arg ? `No note or project matches “${arg}”.` : "Usage: open <name>");
+        return;
+      }
+      const [entry, second] = matches;
+      if (second && entry.rank === second.rank) {
+        write("More than one match. Choose a result:");
+        for (const match of matches) writeLink(match.title, match.href, "Match");
         return;
       }
       write(`Opening ${entry.title}…`);
@@ -218,12 +202,32 @@ export function mountSiteChrome() {
     write(`Unknown command: ${name}. Type 'help'.`, "err");
   };
 
-  document.querySelectorAll<HTMLButtonElement>("[data-console-open]").forEach((button) => {
-    button.addEventListener("click", open);
+  const viewport = window.visualViewport;
+  const syncViewport = () => {
+    if (!viewport || !layer.open) return;
+    layer.style.setProperty("--console-height", `${viewport.height}px`);
+    layer.style.setProperty("--console-top", `${viewport.offsetTop}px`);
+  };
+  const open = () => {
+    if (layer.open || document.querySelector("dialog[open]")) return;
+    layer.showModal();
+    document.body.classList.add("console-open");
+    syncViewport();
+    // Touch readers can use command buttons without immediately opening the keyboard.
+    if (matchMedia("(pointer: fine)").matches) input.focus();
+  };
+  viewport?.addEventListener("resize", syncViewport);
+  viewport?.addEventListener("scroll", syncViewport);
+  layer.addEventListener("close", () => document.body.classList.remove("console-open"));
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("[data-console-open]")) open();
   });
-  layer.querySelector("[data-console-close]")?.addEventListener("click", close);
+  layer.querySelector("[data-console-close]")?.addEventListener("click", () => layer.close());
+  layer.querySelectorAll<HTMLButtonElement>("[data-console-command]").forEach((button) => {
+    button.addEventListener("click", () => run(button.dataset.consoleCommand ?? ""));
+  });
   layer.addEventListener("click", (event) => {
-    if (event.target === layer) close();
+    if (event.target === layer) layer.close();
   });
 
   form.addEventListener("submit", (event) => {
@@ -247,44 +251,17 @@ export function mountSiteChrome() {
     }
   });
 
-  const bar = layer.querySelector<HTMLElement>("[data-console-drag]");
-  if (bar) {
-    let drag: { x: number; y: number; left: number; top: number } | null = null;
-    bar.addEventListener("pointerdown", (event) => {
-      if (!(event.target instanceof Element) || event.target.closest("button")) return;
-      const rect = windowEl.getBoundingClientRect();
-      drag = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
-      windowEl.style.position = "fixed";
-      windowEl.style.margin = "0";
-      windowEl.style.left = `${rect.left}px`;
-      windowEl.style.top = `${rect.top}px`;
-      bar.setPointerCapture(event.pointerId);
-    });
-    bar.addEventListener("pointermove", (event) => {
-      if (!drag) return;
-      windowEl.style.left = `${drag.left + event.clientX - drag.x}px`;
-      windowEl.style.top = `${drag.top + event.clientY - drag.y}px`;
-    });
-    bar.addEventListener("pointerup", () => {
-      drag = null;
-    });
-  }
-
   document.addEventListener("keydown", (event) => {
     if (document.documentElement.hasAttribute("data-search-open")) return;
-    if (event.key === "Escape" && !layer.hidden) {
-      event.preventDefault();
-      close();
-      return;
-    }
+    if (!layer.open && document.querySelector("dialog[open]")) return;
     if (event.key === "`" && !typingTarget(event.target) && !event.repeat) {
       event.preventDefault();
-      if (layer.hidden) open();
-      else close();
+      if (!layer.open) open();
+      else layer.close();
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
-    if (typingTarget(event.target) || !layer.hidden) return;
+    if (typingTarget(event.target) || layer.open || !layer.hasAttribute("data-route-shortcuts")) return;
     const href = routes[event.key.toLowerCase()];
     if (!href) return;
     event.preventDefault();

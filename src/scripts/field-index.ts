@@ -43,8 +43,13 @@ export function setupIndex(hooks: IndexHooks | (() => string) = {}) {
     document.body.classList.add('fb-index-open');
     opener.setAttribute('aria-expanded', 'true');
     onOpen?.();
-    const current = dialog.querySelector<HTMLElement>('.fb-tag[data-current] a');
-    (current ?? dialog.querySelector<HTMLElement>('.fb-tag a'))?.focus();
+    const mobile = dialog.querySelector<HTMLElement>('.mobile-site-links');
+    if (mobile?.getClientRects().length) {
+      dialog.querySelector<HTMLElement>('[data-fb-index-close]')?.focus({ preventScroll: true });
+    } else {
+      const current = dialog.querySelector<HTMLElement>('.fb-tag[data-current] a');
+      (current ?? dialog.querySelector<HTMLElement>('.fb-tag a'))?.focus();
+    }
   };
 
   const close = () => {
@@ -69,11 +74,14 @@ export function setupIndex(hooks: IndexHooks | (() => string) = {}) {
     document.body.classList.remove('fb-index-open');
     opener.setAttribute('aria-expanded', 'false');
     onClose?.();
-    if (!jumped) opener.focus();
+    if (!jumped && !document.querySelector('dialog[open]') && !document.documentElement.hasAttribute('data-search-open')) opener.focus();
     jumped = false;
   });
   // A click on the dimmed page (the dialog's own box, outside the content) closes it.
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+    if (event.target instanceof Element && event.target.closest('.mobile-site-utilities button')) dialog.close();
+  });
 
   // Same-page jumps: the chosen tag lifts off, the others drop, then the page travels.
   dialog.querySelectorAll<HTMLAnchorElement>('.fb-tag a[href^="#"]').forEach((a) => {
@@ -106,12 +114,12 @@ function lean(dialog: HTMLElement) {
   const apply = () => {
     frame = 0;
     if (reduce() || dialog.classList.contains('is-closing') || dialog.classList.contains('is-departing')) return;
-    for (const tag of tags) {
+    const angles = tags.map((tag) => {
       const r = tag.getBoundingClientRect();
       const dx = (x - (r.left + r.width / 2)) / Math.max(1, r.width);
-      const deg = Math.max(-4.5, Math.min(4.5, dx * 5));
-      tag.style.setProperty('--lean', `${deg.toFixed(2)}deg`);
-    }
+      return Math.max(-4.5, Math.min(4.5, dx * 5));
+    });
+    tags.forEach((tag, index) => tag.style.setProperty('--lean', `${angles[index].toFixed(2)}deg`));
   };
   dialog.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;

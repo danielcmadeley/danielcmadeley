@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { createRoot } from 'react-dom/client';
 import { Command } from 'cmdk';
 import * as Dialog from '@radix-ui/react-dialog';
 import { commandRank } from '../lib/command-search';
-import { isSearchShortcut, searchShortcut } from '../lib/search-shortcut';
 
 export type SearchEntry = {
   title: string;
@@ -36,6 +36,13 @@ const lines: Record<keyof typeof icons, string> = {
   pin: 'M10 17.5s-5.5-5-5.5-9a5.5 5.5 0 0 1 11 0c0 4-5.5 9-5.5 9ZM10 6.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
   studio: 'M4 3.5v12.5h12.5ZM7 10v3h3ZM4 7h1.5M4 10.5h1.5',
 };
+const filters = [
+  ['All', 'All'], ['Destinations', 'Pages'], ['Writing', 'Writing'],
+  ['Case studies', 'Work'], ['Places in my world', 'Places'],
+] as const;
+const shortcuts = ['Abacus', 'Load paths', 'Wind', 'Carbon'];
+const suggestedPaths = ['/work/', '/writing/', '/writing/making-structures/', '/village/'];
+const recentsKey = 'field-book:search-recent';
 function PixelIcon({ name }: { name: keyof typeof icons }) {
   return <>
     <svg className="icon-pixel" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges"><path d={icons[name]} fill="currentColor" fillRule="evenodd" /></svg>
@@ -43,52 +50,69 @@ function PixelIcon({ name }: { name: keyof typeof icons }) {
   </>;
 }
 
-export default function CommandMenu({ entries }: { entries: SearchEntry[] }) {
+function Highlight({ text, query }: { text: string; query: string }) {
+  const terms = query.split(/\s+/).filter(term => term.length > 1);
+  if (!terms.length) return text;
+  const pattern = terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  return text.split(new RegExp(`(${pattern})`, 'gi')).map((part, index) =>
+    index % 2 ? <mark key={index}>{part}</mark> : part);
+}
+
+type ChangeOpen = (open: boolean, trigger?: HTMLElement) => void;
+
+export function mountCommandMenu(host: HTMLElement, entries: SearchEntry[]) {
+  return new Promise<ChangeOpen>(resolve => {
+    createRoot(host).render(<CommandMenu entries={entries} ref={changeOpen => {
+      if (changeOpen) resolve(changeOpen);
+    }} />);
+  });
+}
+
+function CommandMenu({ entries, ref }: { entries: SearchEntry[]; ref: Ref<ChangeOpen> }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [selection, setSelection] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const groups = [...new Set(entries.map(entry => entry.group))];
+  const query = search.trim();
+  const browsing = query === '' && filter === 'All';
+  const results = useMemo(() => {
+    if (browsing) {
+      const paths = [...new Set([...recent, ...suggestedPaths])].slice(0, 6);
+      return paths.flatMap(href => entries.find(entry => entry.href === href) ?? []);
+    }
+    return entries.filter(entry => filter === 'All' || entry.group === filter)
+      .map(entry => ({ entry, rank: commandRank(entry.title, query, [entry.description, ...entry.keywords]) }))
+      .filter(({ rank }) => rank > 0)
+      .sort((a, b) => b.rank - a.rank)
+      .map(({ entry }) => entry);
+  }, [entries, browsing, recent, filter, query]);
 
   function changeOpen(next: boolean, trigger?: HTMLElement) {
     if (next) {
       returnFocus.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       setSearch('');
+      setFilter('All');
+      setSelection('');
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem(recentsKey) ?? '[]');
+        setRecent(Array.isArray(saved) ? saved.filter(href => typeof href === 'string').slice(0, 4) : []);
+      } catch {
+        setRecent([]);
+      }
     }
     document.documentElement.toggleAttribute('data-search-open', next);
     if (next) window.dispatchEvent(new Event('search:open'));
     setOpen(next);
   }
 
-  useEffect(() => {
-    const shortcut = searchShortcut(navigator.platform);
-    document.querySelectorAll<HTMLButtonElement>('button[data-search-open]').forEach(button => {
-      button.setAttribute('aria-keyshortcuts', shortcut.aria);
-      button.setAttribute('aria-label', `Search the site (${shortcut.spoken})`);
-      button.title = `Search (${shortcut.spoken})`;
-      const hint = button.querySelector('[data-search-shortcut]');
-      if (hint) hint.textContent = shortcut.label;
-    });
-    const keydown = (event: KeyboardEvent) => {
-      if (!isSearchShortcut(event, navigator.platform)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.repeat) return;
-      changeOpen(!document.documentElement.hasAttribute('data-search-open'));
-    };
-    const click = (event: MouseEvent) => {
-      const trigger = event.target instanceof Element && event.target.closest<HTMLButtonElement>('button[data-search-open]');
-      if (trigger) changeOpen(true, trigger);
-    };
-    document.addEventListener('keydown', keydown, true);
-    document.addEventListener('click', click);
-    return () => {
-      document.removeEventListener('keydown', keydown, true);
-      document.removeEventListener('click', click);
-      document.documentElement.removeAttribute('data-search-open');
-    };
-  }, []);
+  useImperativeHandle(ref, () => changeOpen, []);
 
   function select(entry: SearchEntry) {
+    try {
+      localStorage.setItem(recentsKey, JSON.stringify([entry.href, ...recent.filter(href => href !== entry.href)].slice(0, 4)));
+    } catch { /* Searching also works when storage is unavailable. */ }
     changeOpen(false);
     if (entry.place && document.querySelector('#village-overlay[data-ready]')) {
       window.dispatchEvent(new CustomEvent('village:visit', { detail: entry.place }));
@@ -98,43 +122,96 @@ export default function CommandMenu({ entries }: { entries: SearchEntry[] }) {
   }
 
   const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setSelection(current => results.some(entry => entry.href === current) ? current : results[0]?.href ?? '');
+  }, [results]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return;
+    const resize = () => {
+      panel.current?.style.setProperty('--search-height', `${viewport.height}px`);
+      panel.current?.style.setProperty('--search-top', `${viewport.offsetTop}px`);
+    };
+    resize();
+    viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', resize);
+    return () => {
+      viewport.removeEventListener('resize', resize);
+      viewport.removeEventListener('scroll', resize);
+    };
+  }, [open]);
+  const updateSearch = (value: string) => {
+    setSearch(value);
+    setSelection('');
+  };
+  const reset = () => {
+    updateSearch('');
+    setFilter('All');
+    input.current?.focus();
+  };
+  const closeIcon = <svg className="command-close-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" /></svg>;
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <Dialog.Portal>
       <Dialog.Overlay className="command-overlay" />
-      <Dialog.Content className="command-dialog" onOpenAutoFocus={event => {
+      <Dialog.Content className="command-dialog search-panel" data-lenis-prevent="" ref={panel} onOpenAutoFocus={event => {
         event.preventDefault();
-        input.current?.focus();
+        if (matchMedia('(pointer: coarse)').matches) panel.current?.focus({ preventScroll: true });
+        else input.current?.focus();
       }} onCloseAutoFocus={event => {
         event.preventDefault();
         const target = returnFocus.current;
-        if (target?.isConnected && !target.closest('[inert]')) target.focus({ preventScroll: true });
-        else document.querySelector<HTMLElement>('#village-overlay[data-ready]')?.focus({ preventScroll: true });
+        if (target?.isConnected && target.getClientRects().length && !target.closest('[inert]')) target.focus({ preventScroll: true });
+        else {
+          const fallback = [...document.querySelectorAll<HTMLElement>('[data-fb-index-open], [data-writing-contents-open], #village-overlay[data-ready]')]
+            .find(element => element.getClientRects().length);
+          fallback?.focus({ preventScroll: true });
+        }
       }}>
         <div className="command-bar">
-          <span className="command-mark" aria-hidden="true">DM</span>
-          <Dialog.Title>Find your way</Dialog.Title>
-          <Dialog.Close className="command-close" aria-label="Close search"><svg className="command-close-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" /></svg><kbd>Esc</kbd></Dialog.Close>
+          <span className="search-folio" aria-hidden="true">Field Book / Index</span>
+          <Dialog.Title>Search the site</Dialog.Title>
+          <Dialog.Close className="command-close" aria-label="Close search">{closeIcon}<kbd>Esc</kbd></Dialog.Close>
         </div>
         <Dialog.Description className="sr-only">Search pages, projects, writing and places. Use the arrow keys to choose a result and Enter to open it.</Dialog.Description>
-        <Command label="Search the world and site" filter={commandRank} loop>
+        <Command label="Search the site" shouldFilter={false} value={selection} onValueChange={setSelection}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) {
+              event.preventDefault();
+              event.target.click();
+            }
+          }}>
           <div className="command-input-row">
             <svg className="icon-pixel" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges"><path d="M3 1h6v2h2v6H9v2H3V9H1V3h2zm0 2v6h6V3zm8 8h2v2h2v2h-2v-2h-2z" fill="currentColor" /></svg>
             <svg className="icon-line" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8.75 3.5a5.25 5.25 0 1 0 0 10.5 5.25 5.25 0 0 0 0-10.5ZM12.6 12.6 16.5 16.5" /></svg>
-            <Command.Input ref={input} value={search} onValueChange={setSearch} placeholder="Search work, writing or places…" />
+            <Command.Input ref={input} value={search} onValueChange={updateSearch} placeholder="Search topics, pages or places…" inputMode="search" enterKeyHint="go" spellCheck={false} maxLength={120} />
+            {search && <button className="search-clear" type="button" aria-label="Clear query" onClick={() => { updateSearch(''); input.current?.focus(); }}>{closeIcon}</button>}
           </div>
-          <Command.List>
-            <Command.Empty><PixelIcon name="pin" /><strong>No paths found</strong><span>Try a place, project or topic.</span></Command.Empty>
-            {groups.map(group => <Command.Group key={group} heading={group}>
-              {entries.filter(entry => entry.group === group).map(entry => <Command.Item key={entry.href} value={entry.title} keywords={[entry.description, ...entry.keywords]} onSelect={() => select(entry)}>
+          <div className="search-filters" role="group" aria-label="Limit search to">
+            {filters.map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key} onClick={() => { setFilter(key); setSelection(''); }}>{label}</button>)}
+          </div>
+          {browsing && <div className="search-topics"><span>Try a topic</span>{shortcuts.map(topic => <button type="button" key={topic} onClick={() => { updateSearch(topic); input.current?.focus(); }}>{topic}</button>)}</div>}
+          <div className="search-results-heading" role="status">
+            {browsing ? (recent.length ? 'Recent & suggested' : 'Start here') : `${results.length} ${results.length === 1 ? 'result' : 'results'}`}
+          </div>
+          <Command.List label="Search results">
+            {results.length === 0 ? <div className="search-empty">
+              <PixelIcon name="pin" /><strong>No results</strong>
+              <span>{query ? <>Nothing matches “{query}”{filter !== 'All' && ' in this category'}.</> : 'Nothing in this category yet.'}</span>
+              {filter !== 'All' && <button type="button" onClick={() => { setFilter('All'); setSelection(''); input.current?.focus(); }}>Search all categories</button>}
+              <button type="button" onClick={reset}>Reset search</button>
+            </div> : results.map(entry => <Command.Item key={entry.href} value={entry.href} onSelect={() => select(entry)}>
                 <span className="command-icon"><PixelIcon name={entry.icon} /></span>
-                <span className="command-copy"><span className="command-item-title">{entry.title}</span><span className="command-item-description">{entry.description}</span></span>
-                {entry.badge && <span className="command-badge">{entry.badge}</span>}
-                <span className="command-go" aria-hidden="true">↵</span>
+                <span className="command-copy">
+                  <span className="search-result-type">{filters.find(([key]) => key === entry.group)?.[1]}{entry.badge && ` / ${entry.badge}`}</span>
+                  <span className="command-item-title"><Highlight text={entry.title} query={query} /></span>
+                  <span className="command-item-description"><Highlight text={entry.description} query={query} /></span>
+                </span>
+                <span className="command-go" aria-hidden="true">↗</span>
               </Command.Item>)}
-            </Command.Group>)}
           </Command.List>
         </Command>
-        <div className="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> to explore</span><span><kbd>↵</kbd> to travel</span><span className="command-footer-note">A world of places</span></div>
+        <div className="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> Select</span><span><kbd>↵</kbd> Open</span><span className="command-footer-note">Search across the Field Book</span></div>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>;

@@ -1,0 +1,177 @@
+/*
+ * Field Book homepage, part two: the wide-screen front cover (the engineer and his robot), the act "The job, now"
+ * and its toys, and the film tier's own layout for every room. Loaded after field-book.css.
+ */
+
+/* ---------------------------------------------------------------- Front cover, wide screens: the whole set */
+.fb-hero-bleed { display: none; }
+@media (min-width: 900px) {
+  .fb-hero { --room: #ff572c; }
+  .fb-hero > .fb-stick { display: block; padding: 0; background: #ff572c; }
+  .fb-hero-bleed { display: block; position: absolute; inset: 0; overflow: hidden; }
+  .fb-hero-bleed img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .fb-hero-plate { display: none; }
+  .fb-hero-copy {
+    position: absolute; z-index: 2; left: var(--pad); top: clamp(92px, 14vh, 150px);
+    width: min(40vw, 34rem); gap: clamp(10px, 1.9vh, 20px);
+  }
+  .fb-hero h1 { font-size: clamp(52px, 6.2vw, 108px); color: var(--fb-ink); }
+  .fb-hero h1 em { color: var(--fb-paper); }
+  .fb-hero .fb-eyebrow { color: var(--fb-ink); }
+  .fb-hero .fb-eyebrow span { color: var(--fb-paper); }
+  .fb-hero-lede { font-size: clamp(16px, 1.3vw, 20px); color: var(--fb-ink); }
+  .fb-hero .fb-btn--hot { background: var(--fb-ink); color: var(--fb-paper); border-color: var(--fb-ink); }
+  .fb-hero .fb-btn--quiet { background: var(--fb-paper); }
+  .fb-hero-detour { color: var(--fb-ink); }
+  .fb-hero-copy:has(:focus-visible) { background: transparent; }
+}
+
+/* ---------------------------------------------------------------- The act: shared parts, every tier */
+.fb-act .fb-room-copy { align-content: start; }
+.fb-duo { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 22px 18px rgb(18 41 31 / .28)); }
+.fb-toy {
+  position: relative; z-index: 3; margin: 0; display: grid; gap: 12px; align-content: start;
+  padding: 14px 16px 16px; border: 1.5px solid var(--fb-ink); border-radius: 6px;
+  background: var(--fb-card); color: var(--fb-ink); box-shadow: 5px 6px 0 var(--fb-ink);
+}
+.fb-toy figcaption { display: flex; gap: 10px; align-items: baseline; font: 500 11px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.fb-toy figcaption span { padding: 2px 6px; background: var(--fb-ink); color: var(--fb-paper); }
+.fb-toy-read { font: 600 15px/1.35 var(--mono); }
+.fb-toy-note { font: 500 11px/1.4 var(--mono); color: var(--fb-muted); }
+.fb-toy-ctl { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.fb-toy-ctl label { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 4px 12px; flex: 1 1 12rem; font: 600 13px/1.2 var(--sans); }
+.fb-toy-ctl output { font: 500 13px/1.2 var(--mono); }
+.fb-toy-ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--fb-orange); min-height: 28px; }
+.fb-toy .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A1: the roof */
+.fb-toy--roof svg { display: block; width: 100%; height: auto; background: linear-gradient(#12291f0c 1px, transparent 1px) 0 0 / 15px 15px, linear-gradient(90deg, #12291f0c 1px, transparent 1px) 0 0 / 15px 15px; }
+.fb-toy--roof line { stroke-linecap: round; }
+.fb-toy--roof .members line { stroke: var(--fb-ink); stroke-width: 1.6; }
+.fb-toy--roof .chord line { stroke: var(--fb-orange); stroke-width: 4; }
+.fb-toy--roof .ground { stroke: var(--fb-ink); stroke-width: 1; stroke-dasharray: 4 5; }
+.fb-toy--roof .supports { fill: var(--fb-paper); stroke: var(--fb-ink); stroke-width: 1.5; }
+
+/* A2: the options */
+.fb-options { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fb-options li { position: relative; border: 1px solid rgb(18 41 31 / .18); border-radius: 3px; background: var(--fb-paper); }
+.fb-options svg { display: block; width: 100%; height: auto; }
+.fb-options path { fill: none; stroke: var(--fb-ink); stroke-width: 1.1; stroke-linecap: round; }
+.fb-options li.is-best { border: 2px solid var(--fb-orange); background: #ffe3d8; z-index: 1; scale: 1.12; box-shadow: 2px 3px 0 var(--fb-ink); }
+.fb-options li.is-best path { stroke: #b23a12; stroke-width: 1.6; }
+.fb-options li.is-new { animation: fb-opt-in .5s var(--expo) both; animation-delay: calc(var(--i) * 18ms); }
+@keyframes fb-opt-in { from { opacity: 0; translate: 0 8px; } }
+
+/* A3: the beam check */
+.fb-sums { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font: 500 13px/1.4 var(--mono); }
+.fb-sums dt { font: 600 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.fb-sums dd { margin: 0; }
+.fb-util { position: relative; height: 16px; border: 1.5px solid var(--fb-ink); border-radius: 999px; overflow: hidden; background: var(--fb-paper); }
+.fb-util i { position: absolute; inset: 0 auto 0 0; width: calc(var(--u) / 1.2 * 100%); background: #7bbf7e; transition: width .35s var(--expo), background-color .3s; }
+.fb-util span { position: absolute; left: calc(100% / 1.2); top: -1px; bottom: -1px; border-left: 2px dashed var(--fb-ink); padding-left: 4px; font: 600 10px/16px var(--mono); }
+.fb-toy--beam.is-fail .fb-util i { background: var(--fb-orange); }
+.fb-toy--beam.is-fail [data-out="util"] { color: #b23a12; }
+
+/* A4: ask the robot */
+.fb-chat-ask { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-chip { min-height: 36px; padding: 0 14px; border: 1.5px solid var(--fb-ink); border-radius: 999px; background: var(--fb-paper); color: var(--fb-ink); font: 600 13px/1 var(--sans); cursor: pointer; }
+.fb-chip[aria-pressed="true"] { background: var(--fb-ink); color: var(--fb-paper); }
+.fb-chat-answer {
+  position: relative; min-height: 6.2em; padding: 12px 14px; border-radius: 4px 14px 14px 14px;
+  background: var(--fb-green); color: var(--fb-paper); font: 500 14px/1.5 var(--mono);
+}
+.fb-toy--chat.is-typing .fb-chat-answer::after { content: "▍"; animation: fb-caret .7s steps(2) infinite; }
+@keyframes fb-caret { 50% { opacity: 0; } }
+.fb-chat-sign { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+.fb-chat-stamp {
+  padding: .2em .6em; border: .14em solid var(--fb-orange); border-radius: .2em; color: var(--fb-orange);
+  font: 700 22px/1 var(--mono); letter-spacing: .06em; rotate: -6deg; filter: url(#fb-ink);
+  animation: fb-stamp-in .35s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes fb-stamp-in { from { scale: 1.8; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-options li.is-new, .fb-chat-stamp, .fb-toy--chat.is-typing .fb-chat-answer::after { animation: none; }
+  .fb-util i { transition: none; }
+}
+
+/* Static and lite: the act stacks like the rooms, copy then toy then the duo. */
+.fb-act .fb-room-in { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); }
+.fb-act .fb-duo { grid-column: 1 / -1; justify-self: center; width: min(100%, 760px); }
+@media (max-width: 899px) {
+  .fb-act .fb-room-in { grid-template-columns: minmax(0, 1fr); }
+  .fb-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fb-options li:nth-child(n + 17) { display: none; }
+}
+
+/* ---------------------------------------------------------------- Film tier: a layout per scene */
+/* Figures stand on the bench: their feet sink a little way into the mat. */
+.fb-film .fb-act .fb-room-in {
+  display: grid; gap: 2vh clamp(24px, 3vw, 56px);
+  padding: max(96px, 13vh) var(--pad) 0; align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.fb-film .fb-act h2 { font-size: clamp(44px, 5vw, 84px); }
+.fb-film .fb-act .fb-duo { width: auto; max-width: 100%; align-self: end; margin-bottom: calc(var(--floor) * -.62); }
+.fb-film .fb-toy { align-self: start; }
+
+/* A1 Parametric: copy top left, the drawing board on the right, the duo pushing the slider beneath the copy. */
+.fb-film .fb-act--parametric .fb-room-in { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-areas: "copy toy" "duo toy"; }
+.fb-act--parametric .fb-room-copy { grid-area: copy; }
+.fb-act--parametric .fb-toy { grid-area: toy; }
+.fb-film .fb-act--parametric .fb-toy { width: 100%; max-width: 660px; justify-self: end; margin-top: 2vh; }
+.fb-film .fb-act--parametric .fb-duo { grid-area: duo; max-height: 44vh; justify-self: start; }
+
+/* A2 Computation: mirrored. The options fill the left; copy reads from the right; the row of trusses runs along the bench. */
+.fb-film .fb-act--computation .fb-room-in { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); grid-template-areas: "toy copy" "toy duo"; }
+.fb-act--computation .fb-room-copy { grid-area: copy; }
+.fb-act--computation .fb-toy { grid-area: toy; }
+.fb-film .fb-act--computation .fb-room-copy { justify-items: end; text-align: right; }
+.fb-film .fb-act--computation .fb-toy { width: 100%; max-width: 720px; }
+.fb-film .fb-act--computation .fb-duo { grid-area: duo; max-height: 34vh; justify-self: end; }
+
+/* A3 Software: the duo is the hero, striding across the left half with the laptop; copy and the calc stack on the right. */
+.fb-film .fb-act--software .fb-room-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "duo copy" "duo toy"; }
+.fb-act--software .fb-room-copy { grid-area: copy; }
+.fb-act--software .fb-toy { grid-area: toy; }
+.fb-film .fb-act--software .fb-toy { width: 100%; max-width: 520px; }
+.fb-film .fb-act--software .fb-duo { grid-area: duo; max-height: 70vh; justify-self: center; }
+
+/* A4 AI: one wide headline across the wall, the conversation on the left, the high five on the right. */
+.fb-film .fb-act--ai .fb-room-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "copy copy" "toy duo"; }
+.fb-act--ai .fb-room-copy { grid-area: copy; }
+.fb-act--ai .fb-toy { grid-area: toy; }
+.fb-film .fb-act--ai .fb-room-copy { grid-template-columns: minmax(0, auto) minmax(0, 30rem); align-items: end; column-gap: 40px; }
+.fb-film .fb-act--ai .fb-room-copy .fb-eyebrow { grid-column: 1 / -1; }
+.fb-film .fb-act--ai h2 { font-size: clamp(48px, 6vw, 104px); }
+.fb-film .fb-act--ai .fb-toy { width: 100%; max-width: 560px; }
+.fb-film .fb-act--ai .fb-duo { grid-area: duo; max-height: 52vh; justify-self: center; }
+
+@media (max-height: 820px) {
+  .fb-film .fb-act h2 { font-size: clamp(38px, 4.2vw, 64px); }
+  .fb-film .fb-act .fb-lede { font-size: 16px; }
+  .fb-film .fb-toy { gap: 8px; padding: 10px 12px 12px; }
+  .fb-film .fb-act--ai h2 { font-size: clamp(40px, 5vw, 76px); }
+}
+
+/* ---------------------------------------------------------------- Film tier: the rooms, each composed differently */
+/* Writing: mirrored. The model and the wind come from the left; the copy answers on the right. */
+.fb-film .fb-room--writing .fb-room-in { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); }
+.fb-film .fb-room--writing .fb-room-copy { grid-column: 2; grid-row: 1; }
+.fb-film .fb-room--writing .fb-stage { right: auto; left: -27vw; }
+.fb-film .fb-room--writing .fb-num { left: auto; right: calc(var(--pad) * -.4); }
+
+/* Village: a title card. Centred copy at the top, the cottage centre stage under the stars. */
+.fb-film .fb-room--village .fb-room-in { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: max(96px, 12vh); }
+.fb-film .fb-room--village .fb-room-copy { justify-items: center; text-align: center; justify-self: center; max-width: 44rem; }
+.fb-film .fb-room--village .fb-lede { max-width: 46ch; }
+.fb-film .fb-room--village .fb-stage { top: auto; bottom: calc(var(--floor) * -.5); right: auto; left: 50%; width: min(44vw, 72vh); translate: -68% 0; }
+.fb-film .fb-room--village .fb-num { left: 50%; translate: -50% 0; bottom: auto; top: 6vh; opacity: .7; }
+
+/* Contact: the letterhead. One huge line across the wall, the email set large, the envelope low on the right. */
+.fb-film .fb-room--contact .fb-room-in { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: max(100px, 14vh); }
+.fb-film .fb-room--contact .fb-room-copy { max-width: 70rem; }
+.fb-film .fb-room--contact h2 { font-size: clamp(60px, 8.4vw, 150px); line-height: .9; }
+.fb-film .fb-room--contact .fb-mail a { font-size: clamp(22px, 2.3vw, 36px); }
+.fb-film .fb-room--contact .fb-stage { top: auto; bottom: calc(var(--floor) * -.4); right: -6vw; width: min(52vw, 90vh); translate: 0 0; }
+.fb-film .fb-room--contact .fb-num { display: none; }

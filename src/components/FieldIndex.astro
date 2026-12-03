@@ -5,8 +5,10 @@ interface Props {
   current?: 'start' | 'studio' | 'work' | 'writing' | 'village' | 'contact' | 'none';
   /** On the homepage the chapter links stay in-page. */
   home?: boolean;
+  console?: boolean;
 }
-const { current = 'start', home = false } = Astro.props;
+const { current = 'start', home = false, console = true } = Astro.props;
+import MobileSiteLinks from './MobileSiteLinks.astro';
 const at = (hash: string, page: string) => (home ? hash : page);
 const tags = [
   { n: '01', name: 'Start', sub: 'Landing / introduction', href: at('#start', '/'), key: 'start', img: '/field-book/paper-bridge-800.webp' },
@@ -24,9 +26,9 @@ import Icon from './Icon.astro';
       {home ? (
         <p class="fb-mark">DM / Field Book</p>
       ) : (
-        <img class="fb-index-book" src="/field-book/masthead-book.svg" alt="" width="96" height="56" />
+        <img class="fb-index-book" src="/field-book/masthead-book.webp" alt="" width="225" height="240" />
       )}
-      {!home && <p class="fb-index-mobile-title">Site Index</p>}
+      <p class="fb-index-mobile-title">Site index</p>
       <button type="button" class="fb-pill" data-fb-index-close>Close <Icon name="close" /></button>
     </div>
     <p class="fb-eyebrow">Contents / six routes through the site</p>
@@ -47,5 +49,6 @@ import Icon from './Icon.astro';
       ))}
     </ol>
     <p class="fb-index-hint" aria-hidden="true">Tab to move / Enter to open / Esc to return</p>
+    <MobileSiteLinks console={console} />
   </div>
 </dialog>

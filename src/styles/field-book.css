@@ -4,7 +4,7 @@
  * Three tiers, chosen in src/scripts/field-book.ts:
  *   (none)        static page: no JS, or prefers-reduced-motion. Everything is visible and in reading order.
  *   html.fb-lite  narrow or short screens: Lenis smoothing and one-shot reveals, no pinned scenes.
- *   html.fb-film  wide screens: sticky scenes, scrubbed timelines, the dive, the rooms that stack like paper.
+ *   html.fb-film  wide screens: sticky scenes, scrubbed timelines, the dive, then one long bench the camera pans along.
  */
 .fb {
   --pad: clamp(20px, 3.4vw, 52px);
@@ -39,7 +39,16 @@ html[data-tone="light"] .fb-mast { color: var(--fb-ink); }
   display: inline-flex; align-items: center; gap: 8px; flex: none; width: fit-content; min-height: 44px;
   color: inherit; font: 600 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase;
 }
-.fb-mast-brand img { width: 58px; height: auto; }
+.fb-mast-brand img { width: auto; height: 40px; }
+.fb-mast-links { display: none; }
+@media (min-width: 1160px) {
+  .fb-mast-links { display: flex; align-items: center; gap: clamp(.65rem, 1.8vw, 1.5rem); }
+  .fb-mast-links a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: inherit; white-space: nowrap; font: 500 .75rem/1.3 var(--mono);
+  }
+  .fb-mast-links a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .28em; }
+}
 .fb-crumb {
   display: inline-flex; gap: 8px; align-items: center; height: 32px;
   max-width: 0; padding: 0; opacity: 0; overflow: hidden; white-space: nowrap;
@@ -255,15 +264,62 @@ body.fb-index-open .fb-grain { animation-play-state: paused; }
 }
 .fb-gl { display: inline-block; }
 .fb-o { position: relative; width: .72em; height: .72em; margin: 0 .03em; border: .15em solid currentColor; border-radius: 50%; box-sizing: border-box; translate: 0 .02em; }
-.fb-o i { position: absolute; inset: 0; border-radius: 50%; background: #b4d9b1; }
+.fb-o i { position: absolute; inset: 0; border-radius: 50%; background: #f4c542; } /* the first act scene's wall */
 
-.fb-film .fb-rooms { position: relative; }
-.fb-film .fb-room { height: 270vh; z-index: var(--z); }
+/*
+ * The rooms are one set: a long workbench the camera walks along. Each room holds still while the next is
+ * revealed by a wipe from the right (film.ts pins it with a counter-translate), so walls change colour but
+ * nothing slides up like a card. The cutting mat along the bottom is the same in every room, and its grid
+ * moves with --pan (set from scroll), so it reads as one continuous surface across the wipe.
+ */
+.fb-film .fb-rooms { position: relative; --floor: 15vh; }
+/* Only the held frame paints: the section itself is just scroll length, so its rising top must stay invisible. */
+.fb-film .fb-room { height: 300vh; z-index: var(--z); background: none; }
 .fb-film .fb-room + .fb-room { margin-top: -100vh; }
-.fb-film .fb-room:last-child { height: 210vh; }
-.fb-film .fb-room > .fb-stick { background: var(--room); }
-.fb-film .fb-room-in { position: absolute; inset: 0; min-height: 0; padding: 0 var(--pad); align-content: center; transform-origin: 50% 30%; }
-.fb-film .fb-stage { position: absolute; right: -4vw; top: 50%; width: min(66vw, 118vh); translate: 0 -46%; }
+.fb-film .fb-room:last-child { height: 240vh; }
+.fb-film .fb-room > .fb-stick {
+  background: var(--room);
+  /* A little light falls on the wall from above; the bench casts a soft shadow up it. */
+  background-image: radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / calc(var(--light, 1) * .22)), transparent 60%);
+}
+.fb-film .fb-room-in { position: absolute; inset: 0 0 var(--floor); min-height: 0; padding: 0 var(--pad); align-content: center; }
+.fb-film .fb-stage { position: absolute; right: -4vw; top: 50%; width: min(64vw, 112vh); translate: 0 -40%; }
+
+.fb-floor, .fb-seam { display: none; }
+.fb-film .fb-floor {
+  display: block; position: absolute; inset: auto 0 0; height: var(--floor); z-index: 0; overflow: hidden;
+  background: linear-gradient(#24503f, #183b2e 70%);
+  box-shadow: 0 -18px 40px -22px rgb(18 41 31 / .55);
+  pointer-events: none;
+}
+/* The mat seen at an angle: a tilted grid plane, minor lines every 32px and a lighter line every 160px. */
+.fb-film .fb-floor::before {
+  content: ""; position: absolute; inset: 0 -60% -140%;
+  transform-origin: 50% 0; transform: perspective(420px) rotateX(64deg);
+  background-image:
+    linear-gradient(90deg, rgb(245 239 222 / .26) 1.5px, transparent 1.5px),
+    linear-gradient(rgb(245 239 222 / .26) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgb(245 239 222 / .09) 1px, transparent 1px),
+    linear-gradient(rgb(245 239 222 / .09) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: var(--pan, 0px) 0;
+}
+/* The bench's front edge. */
+.fb-film .fb-floor::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+  background: linear-gradient(rgb(245 239 222 / .32), rgb(245 239 222 / 0));
+}
+/* The corner where one wall meets the next: it rides the wipe's edge, then fades as the room settles. */
+.fb-film .fb-seam {
+  display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 90px; z-index: 7; opacity: 0;
+  background: linear-gradient(90deg, rgb(18 41 31 / .2), rgb(18 41 31 / 0));
+  box-shadow: inset 1.5px 0 0 rgb(18 41 31 / .22);
+  pointer-events: none;
+}
+.fb-film .fb-num { bottom: -.06em; }
+/* The end: Contact holds still and the marquee and footer rise over it like a cloth over the bench. */
+.fb-film .fb-marquee { margin-top: -100vh; z-index: 20; box-shadow: 0 -24px 60px rgb(12 31 25 / .35); }
+.fb-film .fb-foot { position: relative; z-index: 20; }
 .fb-film .fb-room-dim { display: block; position: absolute; inset: 0; z-index: 6; background: #0c1f19; opacity: 0; pointer-events: none; }
 .fb-film .fb-piece-drag { cursor: grab; touch-action: none; }
 .fb-film .fb-piece-drag:active { cursor: grabbing; }
@@ -291,7 +347,7 @@ body.fb-index-open .fb-grain { animation-play-state: paused; }
   .fb-mast { padding: 6px 16px; gap: 8px; }
   .fb-mast-identity { display: block; }
   .fb-mast-brand { font-size: 13px; gap: 5px; }
-  .fb-mast-brand img { width: 42px; }
+  .fb-mast-brand img { height: 32px; }
   .fb-crumb, .fb-crumb.is-on {
     display: flex; height: 16px; max-width: 100%; gap: 5px; padding: 0; border: 0;
     font-size: 11px; letter-spacing: .04em;
@@ -306,7 +362,10 @@ body.fb-index-open .fb-grain { animation-play-state: paused; }
   .fb-room--work .fb-bench { padding-inline: 20px; }
 }
 @media (max-width: 700px) {
-  .fb-hero > .fb-stick { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding-block: clamp(92px, 11vh, 110px) 32px; }
+  .fb-mast { padding-block: 3px; }
+  .fb-mast-brand img { height: 28px; }
+  .fb-mast .fb-crumb { display: none; }
+  .fb-hero > .fb-stick { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding-block: clamp(66px, 8vh, 88px) 32px; }
   .fb-hero h1 { font-size: clamp(48px, 12vw, 78px); }
   .fb-hero .fb-actions { gap: 8px; }
   .fb-hero .fb-btn { padding-inline: 12px; }
@@ -333,7 +392,8 @@ body.fb-index-open .fb-grain { animation-play-state: paused; }
 .fb-html.fb-film { scroll-padding-top: 0; }
 
 /* Phones and short screens: content scrolls under the masthead, so it carries the current room's colour. */
-html:is(.fb-lite, .fb-film)[data-tone="light"] .fb-mast { background: color-mix(in srgb, var(--route) 94%, transparent); }
+html.fb-lite[data-tone="light"] .fb-mast { background: color-mix(in srgb, var(--route) 94%, transparent); }
+/* Wide screens: every scene is pinned, so nothing scrolls under the masthead. It floats on the set, without a band. */
 html.fb-lite[data-tone="dark"] .fb-mast { background: rgb(16 41 33 / .94); }
 html.fb-lite[data-tone="light"] .fb-mast { box-shadow: 0 1px 0 rgb(18 41 31 / .12); }
 

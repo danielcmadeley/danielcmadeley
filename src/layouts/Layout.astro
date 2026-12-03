@@ -3,6 +3,9 @@ import '../styles/global.css';
 import '../styles/content.css';
 import '../styles/field-parts.css';
 import '../styles/field-theme.css';
+import '../styles/technical-editorial.css';
+import '../styles/writing-reader.css';
+import '../styles/mobile-site.css';
 import ContentNav from '../components/ContentNav.astro';
 import SiteConsole from '../components/SiteConsole.astro';
 import SearchMenu from '../components/SearchMenu.astro';
@@ -15,13 +18,15 @@ interface Props extends SeoProps {
   village?: boolean;
   /** Active content section for the site nav. */
   section?: 'home' | 'studio' | 'work' | 'writing' | 'village' | 'contact';
+  mastheadContext?: string;
 }
 
-const { village = false, section, ...seo } = Astro.props;
+const { village = false, section, mastheadContext, ...seo } = Astro.props;
 
 const routes = { home: '#b4d9b1', studio: '#b4d9b1', work: '#b8d5f5', writing: '#dced94', village: '#d6bdf8', contact: '#f0aaa6' } as const;
 const route = section ? routes[section] : '#f2d9ae';
 const indexCurrent = section === 'home' ? 'studio' : section ?? 'none';
+const hasMasthead = Astro.slots.has('masthead');
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -42,14 +47,14 @@ const indexCurrent = section === 'home' ? 'studio' : section ?? 'none';
     <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
     {village && <script is:inline src="/village/early-boot.js" defer></script>}
   </head>
-  <body class:list={['content-body', { 'village-body': village }]} style={`--route:${route}`}>
+  <body id="site-top" class:list={['content-body', { 'village-body': village }]} style={`--route:${route}`}>
     <slot name="overlay" />
     <SearchMenu />
     <a class="skip-link" href="#main">{village ? 'Skip to destinations' : 'Skip to content'}</a>
-    <ContentNav section={section} title={seo.title} console={!village} />
+    <slot name="masthead"><ContentNav section={section} title={seo.title} context={mastheadContext} console={!village} /></slot>
     {/* The console's single-key shortcuts (W, R, C…) would fight the game's WASD, so the village has none. */}
     {!village && <SiteConsole />}
-    <FieldIndex current={indexCurrent} />
+    {!hasMasthead && <FieldIndex current={indexCurrent} console={!village} />}
     <main id="main" tabindex="-1"><slot /></main>
     <FieldFooter />
     <script>

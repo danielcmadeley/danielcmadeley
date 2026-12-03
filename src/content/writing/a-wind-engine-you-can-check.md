@@ -5,6 +5,7 @@ description: "A multispan portal frame in Tekla sent me looking for a better way
 date: 2026-11-30
 tags: [Structural engineering, Eurocodes, Python, Wind]
 status: published
+figure: wind
 ---
 
 I was assessing wind loads on a multispan portal frame in Tekla Structural Designer when I found myself asking two different questions. How do I apply the Eurocode rules to this roof? And what is the air actually doing as it passes over successive spans?

@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+const { console = true, search = true } = Astro.props;
+const links = [
+  ['01', 'Home', '/', 'Field Book'],
+  ['02', 'Studio', '/studio/', 'Practice & methods'],
+  ['03', 'Work', '/work/', 'Projects & tools'],
+  ['04', 'Writing', '/writing/', 'Notes & chapters'],
+  ['05', 'Village', '/village/', 'A playable map'],
+  ['06', 'Contact', '/contact/', 'Project enquiries'],
+];
+const path = Astro.url.pathname;
+---
+<nav class="mobile-site-links" aria-label="Site destinations">
+  <ul role="list">
+    {links.map(([number, label, href, detail]) => (
+      <li><a href={href} aria-current={path === href ? 'page' : href !== '/' && path.startsWith(href) ? 'location' : undefined}>
+        <small aria-hidden="true">{number}</small><span>{label}<small>{detail}</small></span><Icon name="arrow-right" />
+      </a></li>
+    ))}
+  </ul>
+  <div class="mobile-site-utilities">
+    <a href="/writing/making-structures/"><Icon name="index" /> Making Structures</a>
+    {search && <button type="button" data-search-open><Icon name="search" /> Search</button>}
+    {console && <button type="button" data-console-open aria-haspopup="dialog" aria-controls="site-console"><Icon name="console" /> Console</button>}
+  </div>
+</nav>

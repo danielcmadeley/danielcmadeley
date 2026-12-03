@@ -7,6 +7,11 @@ import { profile } from "./profile";
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 
+export function readingStats(body = "") {
+  const words = body.split(/\s+/).filter(Boolean).length;
+  return { words, minutes: Math.max(1, Math.round(words / 220)) };
+}
+
 /** Site-relative links and images become absolute, so the text still works out of context. */
 export const absoluteLinks = (text: string) =>
   text
