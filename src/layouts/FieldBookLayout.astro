@@ -25,7 +25,7 @@ const seo = Astro.props;
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/field-book/paper-bridge-1600.webp" as="image" media="(720px < width < 900px)" />
+    <link rel="preload" as="image" imagesrcset="/field-book/hero-duo-tall-800.webp 800w, /field-book/hero-duo-tall-1220.webp 1220w" imagesizes="(min-width: 640px) 50vw, 100vw" media="(width < 900px)" />
     <link rel="preload" href="/field-book/hero-duo-1600.webp" as="image" media="(900px <= width <= 1500px)" />
     <link rel="preload" href="/field-book/hero-duo-2400.webp" as="image" media="(width > 1500px)" />
     <link rel="preload" href="/fonts/fonts.css" as="style" />

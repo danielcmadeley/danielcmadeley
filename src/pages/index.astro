@@ -106,22 +106,13 @@ const stars = [[8, 18], [14, 62], [22, 34], [31, 80], [38, 12], [46, 54], [57, 2
         </p>
         <a class="fb-hero-detour" href="/village/">Take the village detour <Icon name="arrow-up-right" /></a>
       </div>
-      <!-- Wide screens: the whole set, with the engineer and his robot. Narrow screens keep the framed paper bridge. -->
+      <!-- The engineer and his robot: the whole set on wide screens, a tall crop of the same painting on narrow ones. -->
       <picture class="fb-hero-bleed" data-fb-hero-bleed>
+        <source media="(max-width: 899px)" srcset="/field-book/hero-duo-tall-800.webp 800w, /field-book/hero-duo-tall-1220.webp 1220w" sizes="(min-width: 640px) 50vw, 100vw" width="1220" height="1350" />
         <source media="(min-width: 900px) and (max-width: 1500px)" srcset="/field-book/hero-duo-1600.webp" />
         <source media="(min-width: 1501px)" srcset="/field-book/hero-duo-2400.webp" />
-        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="2400" height="1350" alt="A young engineer in a lilac work suit leans on a plinth holding a timber gridshell model, in front of a flat orange wall; his small cream robot holds up a spirit level." />
+        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="2400" height="1350" fetchpriority="high" alt="A young engineer in a lilac work suit leans on a plinth holding a timber gridshell model, in front of a flat orange wall; his small cream robot holds up a spirit level." />
       </picture>
-      <figure class="fb-hero-plate">
-        <div class="fb-hero-frame">
-          <picture class="fb-hero-art" data-fb-hero-art>
-            <source media="(max-width: 720px)" srcset="/field-book/paper-bridge-800.webp" />
-            <img src="/field-book/paper-bridge-1600.webp" width="1600" height="1200" alt="A folded-paper bridge spans two terracotta blocks on a green cutting mat." fetchpriority="high" />
-          </picture>
-          <span class="fb-hero-plate-label" aria-hidden="true">01 <span>Paper span</span></span>
-        </div>
-        <figcaption class="fb-hero-fig"><strong>Fig. 01</strong><span>Bridge in folded card</span><span>Illustrative model</span></figcaption>
-      </figure>
       <p class="fb-hint" aria-hidden="true"><i></i>Scroll to turn the page</p>
       <div class="fb-portal" aria-hidden="true" data-fb-portal></div>
     </div>

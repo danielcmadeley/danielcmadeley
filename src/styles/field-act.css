@@ -3,8 +3,31 @@
  * and its toys, and the film tier's own layout for every room. Loaded after field-book.css.
  */
 
+/* ---------------------------------------------------------------- Front cover, narrow screens: copy on the wall, the duo below */
+/* The tall crop's top edge is #e55105; the image fades into the wall so there is no seam under the buttons. */
+@media (max-width: 899px) {
+  .fb-hero { --room: #e55105; }
+  .fb-hero > .fb-stick { min-height: 0; padding-bottom: 0; background: var(--room); }
+  .fb-hero-plate { display: none; }
+  .fb-hero-bleed {
+    display: block; margin: 4px calc(var(--pad, 20px) * -1) 0;
+    -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%);
+  }
+  .fb-hero-bleed img { display: block; width: 100%; height: auto; aspect-ratio: 1220 / 1350; }
+  .fb-hero .fb-eyebrow, .fb-hero-lede, .fb-hero-detour { color: var(--fb-ink); }
+  .fb-hero .fb-eyebrow span, .fb-hero h1 em { color: var(--fb-paper); }
+  .fb-hero .fb-btn--hot { background: var(--fb-ink); color: var(--fb-paper); border-color: var(--fb-ink); }
+  .fb-hero .fb-btn--quiet { background: var(--fb-paper); }
+  .fb-hero-copy:has(:focus-visible) { background: transparent; }
+}
+/* Tablets: the copy and the picture sit side by side, the duo standing on the bottom edge. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .fb-hero > .fb-stick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: 0; padding-top: 96px; }
+  .fb-hero-copy { align-self: center; padding-bottom: 48px; }
+  .fb-hero-bleed { margin: 0 calc(var(--pad, 20px) * -1) 0 0; }
+}
+
 /* ---------------------------------------------------------------- Front cover, wide screens: the whole set */
-.fb-hero-bleed { display: none; }
 @media (min-width: 900px) {
   .fb-hero { --room: #ff572c; }
   .fb-hero > .fb-stick { display: block; padding: 0; background: #ff572c; }
@@ -95,13 +118,46 @@
   .fb-util i { transition: none; }
 }
 
-/* Static and lite: the act stacks like the rooms, copy then toy then the duo. */
+/* Static, wide: copy beside the toy, the duo across the bench below. */
 .fb-act .fb-room-in { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); }
-.fb-act .fb-duo { grid-column: 1 / -1; justify-self: center; width: min(100%, 760px); }
+.fb-act .fb-duo { grid-column: 1 / -1; justify-self: center; width: auto; max-width: min(100%, 760px); max-height: 78vh; }
+
+/* Narrow screens. Each scene reads copy, then the duo standing on a strip of the green mat, then the toy.
+   The mat is the image's own background: it shows through the cut-out round the figures' feet. */
 @media (max-width: 899px) {
-  .fb-act .fb-room-in { grid-template-columns: minmax(0, 1fr); }
+  .fb-act .fb-room-in { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-bottom: 48px; }
+  .fb-act .fb-room-copy { order: 0; }
+  .fb-act .fb-duo {
+    order: 1; justify-self: stretch; width: calc(100% + 40px); max-width: none; margin: 0 -20px;
+    height: auto; max-height: 54svh; object-fit: contain; object-position: 50% 100%;
+    padding-top: 8px; filter: none;
+    background:
+      linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / 0) 3px) 0 100% / 100% 13% no-repeat,
+      linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px) 0 100% / 22px 13% repeat-x,
+      linear-gradient(var(--fb-green), var(--fb-green)) 0 100% / 100% 13% no-repeat;
+  }
+  .fb-act .fb-toy { order: 2; }
   .fb-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .fb-options li:nth-child(n + 17) { display: none; }
+  .fb-options li.is-best { scale: 1.06; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .fb-act .fb-duo { transition: none; }
+}
+/* Tablets. The two wide paintings (the slider, the row of trusses) run full width under the copy; the two tall ones
+   stand beside it: Software with the copy on the left, AI mirrored. The toy runs full width beneath. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .fb-act .fb-room-copy { max-width: 36rem; }
+  .fb-act .fb-toy { justify-self: center; width: min(100%, 640px); }
+  .fb-act--software .fb-room-in, .fb-act--ai .fb-room-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: end; }
+  .fb-act--software .fb-room-copy, .fb-act--ai .fb-room-copy { align-self: center; }
+  .fb-act--software .fb-duo, .fb-act--ai .fb-duo { grid-column: auto; max-height: 50svh; }
+  .fb-act--software .fb-duo { width: calc(100% + 20px); margin: 0 -20px 0 0; }
+  .fb-act--ai .fb-room-copy { order: 1; }
+  .fb-act--ai .fb-duo { order: 0; width: calc(100% + 20px); margin: 0 0 0 -20px; }
+  .fb-act .fb-toy { grid-column: 1 / -1; }
+  .fb-options { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .fb-options li:nth-child(n + 17) { display: block; }
 }
 
 /* ---------------------------------------------------------------- Film tier: a layout per scene */
@@ -117,30 +173,30 @@
 
 /* A1 Parametric: copy top left, the drawing board on the right, the duo pushing the slider beneath the copy. */
 .fb-film .fb-act--parametric .fb-room-in { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-areas: "copy toy" "duo toy"; }
-.fb-act--parametric .fb-room-copy { grid-area: copy; }
-.fb-act--parametric .fb-toy { grid-area: toy; }
+.fb-film .fb-act--parametric .fb-room-copy { grid-area: copy; }
+.fb-film .fb-act--parametric .fb-toy { grid-area: toy; }
 .fb-film .fb-act--parametric .fb-toy { width: 100%; max-width: 660px; justify-self: end; margin-top: 2vh; }
 .fb-film .fb-act--parametric .fb-duo { grid-area: duo; max-height: 44vh; justify-self: start; }
 
 /* A2 Computation: mirrored. The options fill the left; copy reads from the right; the row of trusses runs along the bench. */
 .fb-film .fb-act--computation .fb-room-in { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); grid-template-areas: "toy copy" "toy duo"; }
-.fb-act--computation .fb-room-copy { grid-area: copy; }
-.fb-act--computation .fb-toy { grid-area: toy; }
+.fb-film .fb-act--computation .fb-room-copy { grid-area: copy; }
+.fb-film .fb-act--computation .fb-toy { grid-area: toy; }
 .fb-film .fb-act--computation .fb-room-copy { justify-items: end; text-align: right; }
 .fb-film .fb-act--computation .fb-toy { width: 100%; max-width: 720px; }
 .fb-film .fb-act--computation .fb-duo { grid-area: duo; max-height: 34vh; justify-self: end; }
 
 /* A3 Software: the duo is the hero, striding across the left half with the laptop; copy and the calc stack on the right. */
 .fb-film .fb-act--software .fb-room-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "duo copy" "duo toy"; }
-.fb-act--software .fb-room-copy { grid-area: copy; }
-.fb-act--software .fb-toy { grid-area: toy; }
+.fb-film .fb-act--software .fb-room-copy { grid-area: copy; }
+.fb-film .fb-act--software .fb-toy { grid-area: toy; }
 .fb-film .fb-act--software .fb-toy { width: 100%; max-width: 520px; }
 .fb-film .fb-act--software .fb-duo { grid-area: duo; max-height: 70vh; justify-self: center; }
 
 /* A4 AI: one wide headline across the wall, the conversation on the left, the high five on the right. */
 .fb-film .fb-act--ai .fb-room-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "copy copy" "toy duo"; }
-.fb-act--ai .fb-room-copy { grid-area: copy; }
-.fb-act--ai .fb-toy { grid-area: toy; }
+.fb-film .fb-act--ai .fb-room-copy { grid-area: copy; }
+.fb-film .fb-act--ai .fb-toy { grid-area: toy; }
 .fb-film .fb-act--ai .fb-room-copy { grid-template-columns: minmax(0, auto) minmax(0, 30rem); align-items: end; column-gap: 40px; }
 .fb-film .fb-act--ai .fb-room-copy .fb-eyebrow { grid-column: 1 / -1; }
 .fb-film .fb-act--ai h2 { font-size: clamp(48px, 6vw, 104px); }
