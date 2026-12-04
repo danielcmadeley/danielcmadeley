@@ -1,0 +1,65 @@
+/*
+ * Colophon (/colophon/). Loaded after the shared content styles and scoped to .colophon.
+ * The page credits Emil Kowalski for "indexes that stay lists rather than becoming cards", so its own
+ * two indexes are ruled lists: the kit as term and definition rows, the sources as a numbered list.
+ * Phones stack each term over its text instead of squeezing both into two narrow columns.
+ */
+.content-body .colophon .spec {
+  display: block; padding: 0; border: 0; border-top: 1.5px solid var(--fb-ink); border-radius: 0; background: none;
+}
+.content-body .colophon .spec > div {
+  display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 4px 20px; padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.content-body .colophon .spec dt { padding-top: .2em; font: 500 12px/1.5 var(--mono); }
+.content-body .colophon .spec dd { color: var(--fb-ink); font-size: 16px; line-height: 1.55; }
+
+.content-body .colophon .source-link { margin: 12px 0 0; }
+.content-body .colophon .source-link a,
+.content-body .colophon .sources a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--fb-ink);
+  text-decoration: underline; text-decoration-color: var(--fb-orange); text-decoration-thickness: 1.5px; text-underline-offset: .25em;
+}
+.content-body .colophon .source-link a { font: 600 15px/1 var(--sans); }
+.content-body .colophon :is(.source-link, .sources) .icon { flex: none; width: 16px; height: 16px; transition: translate .15s var(--fb-land); }
+@media (hover: hover) {
+  .content-body .colophon :is(.source-link, .sources) a:hover .icon { translate: 2px -2px; }
+}
+
+/* Sources: numbered and ruled. */
+/* The arrow stays with the name's last word. */
+.content-body .colophon .sources .last-word { white-space: nowrap; }
+.content-body .colophon .sources .last-word .icon { display: inline-block; margin-left: 6px; vertical-align: -1px; }
+.content-body .colophon .sources { display: block; counter-reset: source; border-top: 1.5px solid var(--fb-ink); }
+.content-body .colophon .sources li {
+  display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 10px 0 16px;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none;
+  counter-increment: source;
+}
+.content-body .colophon .sources li::before {
+  content: counter(source, decimal-leading-zero); grid-row: 1 / span 2; padding-top: 15px;
+  font: 500 11px/1 var(--mono); color: var(--fb-muted);
+}
+/* Inline, so a name that wraps keeps its arrow after the last word; the padding keeps the tap target. */
+.content-body .colophon .sources a { display: inline; justify-self: start; align-self: start; min-height: 0; padding-block: 10px; font: 400 1.25rem/1.25 var(--display); letter-spacing: -0.01em; }
+.content-body .colophon .sources li > a { margin-block: 4px 6px; }
+.content-body .colophon .sources p { max-width: 66ch; margin: 0; color: var(--fb-muted); font-size: 15px; line-height: 1.55; }
+
+@media (max-width: 599px) {
+  .content-body .colophon .spec > div { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
+  .content-body .colophon .spec dd { font-size: 15.5px; }
+  .content-body .colophon .sources li { grid-template-columns: 1.9rem minmax(0, 1fr); padding: 6px 0 14px; }
+  .content-body .colophon .sources a { font-size: 1.15rem; }
+}
+
+/* Desktop: the source's name and what it taught sit side by side. */
+@media (min-width: 1024px) {
+  .content-body .colophon .sources li { grid-template-columns: 3rem minmax(12rem, 16rem) minmax(0, 1fr); gap: 0 24px; padding: 14px 0 18px; }
+  .content-body .colophon .sources li::before { grid-row: 1; padding-top: 9px; }
+  .content-body .colophon .sources li > a { margin: 0; padding-block: 2px; }
+  .content-body .colophon .sources p { padding-top: 3px; font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-body .colophon :is(.source-link, .sources) .icon { transition: none; }
+}
