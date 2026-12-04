@@ -1,5 +1,6 @@
 ---
 title: "Before building an engineering assistant, build the standards register"
+seoTitle: "Build the standards register before the engineering assistant"
 summary: "A standards register, reviewed notes and worked examples give an engineering assistant something worth retrieving. The useful test is whether an engineer can follow the answer back to the right source."
 description: "A standards register, reviewed notes and worked examples give an engineering assistant something worth retrieving, and let engineers trace answers to source."
 date: 2026-11-30

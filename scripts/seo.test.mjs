@@ -47,7 +47,26 @@ test("search descriptions fit a result and titles stay readable", () => {
     const html = read(file);
     const description = html.match(/name="description" content="([^"]+)"/)[1].replaceAll("&amp;", "&");
     assert.ok(description.length <= 170, `${file}: description is ${description.length} characters`);
+    const title = html.match(/<title>([^<]*)<\/title>/)[1].replaceAll("&amp;", "&");
+    assert.ok(title.length <= 65, `${file}: title is ${title.length} characters`);
   }
+});
+
+test("every page names the Field Book favicon set, and the files are there", () => {
+  for (const file of ["favicon.ico", "favicon-96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"])
+    assert.ok(readdirSync("public").includes(file), `public/${file}`);
+  for (const file of pages) {
+    const html = read(file);
+    assert.match(html, /<link rel="icon" href="\/favicon\.ico"/, file);
+    assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/, file);
+  }
+  const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+  assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable"), "a maskable icon for Android");
+});
+
+test("every published note shares its own social card", () => {
+  const cards = readdirSync("public/og");
+  for (const id of published) assert.ok(cards.includes(`${id}.png`), `public/og/${id}.png (run npm run og)`);
 });
 
 test("each published note has a Markdown copy that credits the author and links the canonical page", () => {

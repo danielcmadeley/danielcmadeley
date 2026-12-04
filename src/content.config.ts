@@ -30,6 +30,8 @@ const writing = defineCollection({
     updated: z.coerce.date().optional(),
     /** Search-result description, when the summary runs past about 160 characters. */
     description: z.string().max(170).optional(),
+    /** Search-result and share title, when the page title is too long or not how people search. The page keeps `title`. */
+    seoTitle: z.string().max(65).optional(),
     tags: z.array(z.string()),
     status: z.enum(["draft", "published"]).default("draft"),
   }),

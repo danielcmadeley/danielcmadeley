@@ -59,7 +59,7 @@ footer b { font: 600 22px Plex; letter-spacing: 0; text-transform: none; padding
   </div>
   ${art ? `<div class="art">${art}</div>` : ""}
 </section>
-<footer><span>DM / Field Book · Daniel Madeley</span><b>danielcmadeley.com</b></footer>`;
+<footer><span>Daniel Madeley · Computational engineer</span><b>danielcmadeley.com</b></footer>`;
 
 const out = join(root, "public/og");
 mkdirSync(out, { recursive: true });
@@ -74,7 +74,7 @@ const render = (name, html) => {
 
 render("default", card({
   hero: true,
-  kicker: "Computational engineer · Cotswolds",
+  kicker: "Computational engineer · England",
   title: "Build. Check.<br><em>Repeat.</em>",
   text: "Software for structural engineering that you can check, with notes on how it is built.",
 }));

@@ -8,7 +8,7 @@ import { profile } from '../../lib/profile';
 import { getCollection, render } from 'astro:content';
 import { breadcrumbs, webPage } from '../../lib/seo';
 const path = '/writing/making-structures/';
-const description = 'An illustrated guide to how buildings stand up, starting with the structural design of a two-storey house.';
+const description = 'An illustrated guide to how buildings stand up. Chapter one follows the loads through a two-storey house, from roof trusses to the ground.';
 const chapters = (await getCollection('writing', ({ data }) =>
   data.status === 'published' && data.series === 'making-structures'
 )).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
@@ -22,7 +22,7 @@ const first = contents[0];
 <Layout
   section="writing"
   mastheadContext="Making Structures"
-  title="Making Structures"
+  title="Making Structures: how buildings stand up"
   description={description}
   schema={[webPage(path, 'CollectionPage', 'Making Structures', description), breadcrumbs(path, [['Writing', '/writing/'], ['Making Structures', path]])]}
 >

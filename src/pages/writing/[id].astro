@@ -99,7 +99,7 @@ const schema = [
 ];
 ---
 <Layout
-  title={post.data.title}
+  title={post.data.seoTitle ?? post.data.title}
   section="writing"
   description={description}
   ogType="article"

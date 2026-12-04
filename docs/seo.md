@@ -9,11 +9,18 @@ Review builds (no `site`) stay `noindex` everywhere: meta robots, `X-Robots-Tag`
 `src/components/SeoHead.astro` writes the head for both layouts:
 
 - **Title** from `pageTitle()` in `src/lib/seo.ts`. The page title gets " — Daniel Madeley" appended unless that would push it past 65 characters, or the name is already in it.
+- **Search title**: a note can set `seoTitle:` in front matter when its page title runs past 65 characters or is not how people search. It is used for `<title>`, `og:title` and `twitter:title`; the page, breadcrumbs and feeds keep `title`.
 - **Description** of at most about 160 characters. Notes and case studies can set `description:` in front matter when their `summary` runs longer; the summary still shows on the page.
 - **Robots**: `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`, so Google may show large images and quote full snippets (AI Overviews quote from these). Drafts and the 404 are `noindex, nofollow` and still crawlable, so the directive can be read. The 404 has no canonical.
 - **Open Graph / Twitter** cards, `article:*` dates and tags on notes, `profile:*` on Studio.
 - **One JSON-LD `@graph`** per page (see below).
 - A `rel="alternate" type="text/markdown"` link on each note, pointing at its Markdown copy.
+
+## Icons and share cards
+
+The favicon is the Field Book painting (`public/field-book/masthead-book.webp`): `favicon.ico` (16, 32, 48), `favicon-96.png`, `apple-touch-icon.png` (on the paper colour), and `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (on the bench green, padded for Android's mask) in the manifest. Google shows the favicon beside results; it needs a square multiple of 48 px, which the `.ico` and the 96 px PNG give it.
+
+Each published note needs its own 1200×630 card in `public/og/`: run `npm run build` then `npm run og` after publishing. Pages without one fall back to `og/default.png`.
 
 ## One entity, many pages
 

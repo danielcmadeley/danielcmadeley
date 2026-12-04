@@ -36,7 +36,13 @@ const ASSET_TYPES = `
   Content-Type: text/plain; charset=utf-8
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
-/favicon.svg
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon-*.png
+  Cache-Control: public, max-age=604800
+/icon-*.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
   Cache-Control: public, max-age=604800
 # The search menu's full-text index; short-lived so new writing shows up in search the same day.
 /search-index.json

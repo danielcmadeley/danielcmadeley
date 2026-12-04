@@ -214,3 +214,12 @@ test("the game starts behind an accessible loading screen, never a daylight map 
   assert.equal((html.match(/data-village-controls inert/g) ?? []).length, 3);
   assert.doesNotMatch(html, /<img[^>]*poster|<source[^>]*poster|<link[^>]*imagesrcset=[^>]*poster/);
 });
+
+test("the search panel fills a phone screen instead of keeping the desktop centring", () => {
+  // The panel is centred with a transform on wide screens. The phone rule must reset transform itself: the minifier
+  // folds separate transform and translate declarations into one transform, so resetting translate alone is not enough.
+  const css = readdirSync("dist/_astro").filter((file) => file.endsWith(".css")).map((file) => readFileSync(join("dist/_astro", file), "utf8")).join("\n");
+  const phone = css.match(/\.command-dialog\.search-panel\{--search-gap:\.9rem[^}]*\}/);
+  assert.ok(phone, "the phone rule for the search panel is in the built CSS");
+  assert.match(phone[0], /transform:(none|translate\(0(px)?,\s*0(px)?\))/, "the phone rule resets transform");
+});

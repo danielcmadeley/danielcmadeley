@@ -1,5 +1,6 @@
 ---
 title: How a house is designed
+seoTitle: "How a house is designed: its structure from roof to ground"
 summary: Follow the loads through a two-storey house, from the roof trusses and floor joists to the walls, footings and ground.
 description: An illustrated chapter on how a two-storey house works structurally, from roof trusses and floor joists to walls, foundations and the ground below.
 date: 2026-12-03

@@ -8,8 +8,11 @@
   /* Centred in the visible viewport (the on-screen keyboard shrinks it), at a fixed height so typing never makes it jump. */
   top: calc(var(--search-top, 0px) + var(--search-vh) / 2);
   left: 50%;
-  transform: none;
-  translate: -50% -50%;
+  /* One property for the centring, so the phone rule below can undo it. (Written as separate transform: none and
+     translate, the minifier folds them into one transform, and a phone rule that resets only translate leaves the
+     full-screen panel shifted half a screen up and left.) */
+  transform: translate(-50%, -50%);
+  translate: none;
   width: min(1040px, calc(100% - 48px));
   height: min(660px, calc(var(--search-vh) - 48px));
   max-height: none;
@@ -168,6 +171,7 @@
   .command-dialog.search-panel {
     --search-gap: .9rem;
     inset: var(--search-top, 0px) 0 auto;
+    transform: none;
     translate: none;
     width: 100%;
     height: var(--search-vh);
@@ -182,6 +186,8 @@
   .search-filters button { flex-shrink: 0; min-height: 44px; }
   .search-topics button, .search-empty button { min-height: 44px; }
   .search-panel [cmdk-item].search-section { margin-left: 1.2rem; }
+  /* The open state's animation rule is more specific than the one above; phones open without it. */
+  .command-dialog.search-panel[data-state="open"] { animation: none; }
 }
 @media (max-height: 520px) {
   .command-dialog.search-panel { height: calc(var(--search-vh) - 16px); }
