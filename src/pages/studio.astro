@@ -9,11 +9,15 @@ import ProjectArt from '../components/ProjectArt.astro';
 import { profile, xUrl } from '../lib/profile';
 import { breadcrumbs, ids, webPage } from '../lib/seo';
 import landmarks from '../village/landmarks.json';
+import '../styles/studio.css';
 
 const posts = (await getCollection('writing'))
   .filter((post) => post.data.status === 'published')
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+// The Studio page shows the latest few notes; the Writing page holds them all.
+const latest = posts.slice(0, 3);
 
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -31,7 +35,7 @@ const schema = [
 ];
 ---
 <Layout title="About Daniel Madeley — computational engineer & software designer" section="studio" paint="studio" description={description} ogType="profile" schema={schema}>
-  <div class="page column">
+  <div class="page column studio">
     <header class="page-head home-intro has-paint">
       <p class="eyebrow">02 / Studio — How I work</p>
       <PageArt kind="studio" />
@@ -49,7 +53,7 @@ const schema = [
       <p class="today"><span>Today</span> Building checkable engineering tools, and making the pages that explain them as carefully as the calculations.</p>
       <p class="actions">
         <a class="button" href="/contact/">Get in touch</a>
-        <a class="button button-quiet" href="/village/">Explore the world <Icon name="arrow-right" /></a>
+        <a class="button button-quiet" href="/village/">Explore the map <Icon name="arrow-right" /></a>
       </p>
     </header>
     <div class="studio-contents">
@@ -101,7 +105,7 @@ const schema = [
           </a>
         </li>
         <li>
-          <a class="entry" href={profile.studio.url}>
+          <a class="entry is-out" href={profile.studio.url}>
             <span class="entry-title">{profile.studio.name}</span>
             <span class="entry-meta">Practice</span>
             <span class="entry-text">My studio: software, sites and custom tools for the architecture, engineering and construction industry, run on our internal madeleydesignOS.</span>
@@ -120,7 +124,7 @@ const schema = [
     <section class="home-section" aria-labelledby="writing-title">
       <h2 id="writing-title" class="section-title" data-kicker="From the reading room">Writing <span class="count">{posts.length}</span></h2>
       <ul class="rows" role="list">
-        {posts.map((post) => (
+        {latest.map((post) => (
           <li>
             <a class="entry" href={`/writing/${post.id}/`}>
               <span class="entry-title">{post.data.title}</span>
@@ -130,6 +134,9 @@ const schema = [
           </li>
         ))}
       </ul>
+      {posts.length > latest.length && (
+        <a class="more-link" href="/writing/">All {posts.length} notes <Icon name="arrow-right" /></a>
+      )}
     </section>
 
     <section class="home-section" aria-labelledby="work-title">
@@ -147,15 +154,17 @@ const schema = [
           </li>
         ))}
       </ul>
+      <a class="more-link" href="/work/">All work <Icon name="arrow-right" /></a>
     </section>
 
     <section class="home-section" aria-labelledby="path-title">
       <h2 id="path-title" class="section-title" data-kicker="A map of places">Path</h2>
       <p class="section-lede">Every place here is on the map. Select one to travel there.</p>
       <ol class="path" role="list">
-        {profile.path.map((step) => (
-          <li>
+        {profile.path.map((step, i) => (
+          <li class:list={{ 'is-now': i === profile.path.length - 1 }}>
             <a class="path-step" href={`/village/?place=${step.place}`}>
+              <span class="path-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span class="path-place">{step.label}</span>
               <span class="path-text">{step.text}</span>
               {city(step.place) && <span class="path-landmark">{city(step.place)?.name}</span>}
@@ -167,39 +176,12 @@ const schema = [
 
     <section class="home-section" aria-labelledby="elsewhere-title">
       <h2 id="elsewhere-title" class="section-title" data-kicker="Find me">Elsewhere</h2>
-      <ul class="rows" role="list">
-        <li>
-          <a class="entry" href={`mailto:${profile.email}`}>
-            <span class="entry-title">Email</span>
-            <span class="entry-text">{profile.email}</span>
-          </a>
-        </li>
-        {profile.linkedin && (
-          <li>
-            <a class="entry" href={profile.linkedin} rel="me">
-              <span class="entry-title">LinkedIn</span>
-              <span class="entry-text">Work history and updates.</span>
-            </a>
-          </li>
-        )}
-        <li>
-          <a class="entry" href={xUrl} rel="me">
-            <span class="entry-title">X</span>
-            <span class="entry-text">@{profile.x}: shorter notes and links.</span>
-          </a>
-        </li>
-        <li>
-          <a class="entry" href={profile.github} rel="me">
-            <span class="entry-title">GitHub</span>
-            <span class="entry-text">The source for this site, including the map generators.</span>
-          </a>
-        </li>
-        <li>
-          <a class="entry" href="/rss.xml">
-            <span class="entry-title">RSS</span>
-            <span class="entry-text">New notes, as they are published.</span>
-          </a>
-        </li>
+      <ul class="studio-links" role="list">
+        <li class="is-mail"><a href={`mailto:${profile.email}`}><span>Email</span>{profile.email}</a></li>
+        {profile.linkedin && <li><a class="is-out" href={profile.linkedin} rel="me"><span>LinkedIn</span>Work history</a></li>}
+        <li><a class="is-out" href={xUrl} rel="me"><span>X</span>@{profile.x}</a></li>
+        <li><a class="is-out" href={profile.github} rel="me"><span>GitHub</span>Source for this site</a></li>
+        <li><a href="/rss.xml"><span>RSS</span>New notes</a></li>
       </ul>
     </section>
   </div>

@@ -1,0 +1,144 @@
+/*
+ * Studio page (/studio/). Loaded after the shared content styles, and scoped to .studio so the
+ * Writing, Work and Contact pages that share .rows, .path and .field-grid are untouched.
+ * Phones get a shorter page: ruled lists instead of boxed cards, compact figures, the latest
+ * notes only, and the path as a numbered route. Desktop keeps the manual's ruled indexes and
+ * lays the route out across the page.
+ */
+:root {
+  --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10h12M11 5l5 5-5 5'/%3E%3C/svg%3E");
+}
+
+/* Arrows say where a link goes: across for a page on this site, up and out for another site. */
+.content-body .studio :is(.entry, .path-step, .field-grid a)::after { mask-image: var(--icon-arrow-right); }
+.content-body .studio .entry.is-out::after { mask-image: var(--icon-arrow-up-right); }
+@media (hover: hover) {
+  .content-body .studio :is(.entry:not(.is-out), .path-step, .field-grid a):hover::after { translate: 3px 0; }
+}
+
+.content-body .studio .page-head .actions .button { white-space: nowrap; }
+
+/* "All notes" under a shortened list. */
+.content-body .studio .more-link {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; margin-top: 10px;
+  color: var(--fb-ink); font: 600 15px/1 var(--sans);
+  text-decoration: underline; text-decoration-color: var(--fb-orange); text-decoration-thickness: 1.5px; text-underline-offset: .3em;
+}
+.content-body .studio .more-link .icon { width: 18px; height: 18px; transition: translate .18s var(--fb-land); }
+@media (hover: hover) { .content-body .studio .more-link:hover .icon { translate: 3px 0; } }
+
+/* ------------------------------------------------------------------ Path: a numbered route */
+.content-body .studio .path { gap: 0; border-top: 0; }
+.content-body .studio .path > li { position: relative; border-bottom: 0; }
+/* The road between stops. */
+.content-body .studio .path > li:not(:last-child)::before {
+  content: ""; position: absolute; left: 15px; top: 44px; bottom: -6px;
+  border-left: 1.5px dashed rgb(18 41 31 / .45);
+}
+.content-body .studio .path-step {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start;
+  padding: 12px 36px 12px 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+}
+.content-body .studio .path-step:hover { background: none; box-shadow: none; transform: none; }
+.content-body .studio .path-step::after { top: 16px; right: 6px; width: 18px; height: 18px; }
+.content-body .studio .path-num {
+  grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 30px; height: 30px;
+  border: 1.5px solid var(--fb-ink); border-radius: 50%; background: var(--fb-card);
+  font: 600 11px/1 var(--mono); color: var(--fb-ink);
+}
+.content-body .studio .is-now .path-num { background: var(--fb-orange); }
+.content-body .studio .path-place { grid-column: 2; grid-row: 1; padding-top: 3px; font: 400 1.25rem/1.2 var(--display); letter-spacing: -0.01em; }
+.content-body .studio .path-text { grid-column: 2; grid-row: 2; max-width: 52ch; color: var(--fb-muted); font-size: 15px; line-height: 1.5; }
+.content-body .studio .path-landmark {
+  grid-column: 2; grid-row: 3; margin: 2px 0 0; text-align: left; white-space: normal;
+  font: 500 11px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fb-muted);
+}
+@media (hover: hover) {
+  .content-body .studio .path-step:hover .path-place { text-decoration: underline; text-decoration-color: var(--fb-orange); text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+}
+
+/* ------------------------------------------------------------------ Elsewhere: compact link tiles */
+.content-body .studio .studio-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.content-body .studio .studio-links .is-mail { grid-column: 1 / -1; }
+.content-body .studio .studio-links a {
+  position: relative; display: grid; align-content: start; gap: 3px; height: 100%; padding: 12px 36px 12px 14px;
+  border: 1.5px solid var(--fb-ink); border-radius: 4px; background: var(--fb-card); color: var(--fb-ink);
+  font: 500 12.5px/1.35 var(--mono); text-decoration: none; overflow-wrap: anywhere;
+  transition: background-color .15s var(--fb-land), border-color .15s var(--fb-land);
+}
+.content-body .studio .studio-links a span { font: 600 16px/1.2 var(--sans); letter-spacing: -0.01em; }
+.content-body .studio .studio-links a::after {
+  content: ""; position: absolute; top: 13px; right: 12px; width: 16px; height: 16px;
+  background: var(--fb-ink); mask: var(--icon-arrow-right) center / contain no-repeat;
+  transition: translate .15s var(--fb-land);
+}
+.content-body .studio .studio-links a.is-out::after { mask-image: var(--icon-arrow-up-right); }
+@media (hover: hover) {
+  .content-body .studio .studio-links a:hover { background: color-mix(in srgb, var(--route) 55%, var(--fb-card)); }
+  .content-body .studio .studio-links a:hover::after { translate: 3px 0; }
+  .content-body .studio .studio-links a.is-out:hover::after { translate: 2px -2px; }
+}
+.content-body .studio .studio-links a:focus-visible { outline: 2px solid var(--fb-ink); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ Phones */
+@media (max-width: 599px) {
+  /* Ruled lists, not a stack of boxes. */
+  .content-body .studio .rows { gap: 0; border-top: 1.5px solid var(--fb-ink); }
+  .content-body .studio .rows > li { border-bottom: 1px solid var(--line); }
+  .content-body .studio .rows .entry {
+    padding: 14px 34px 14px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  }
+  .content-body .studio .rows .entry:hover { background: transparent; box-shadow: none; transform: none; }
+  .content-body .studio .rows .entry::after { top: 16px; right: 4px; width: 18px; height: 18px; }
+  .content-body .studio .rows .entry-title { font: 400 1.25rem/1.2 var(--display); letter-spacing: -0.01em; }
+  .content-body .studio .rows .entry-text { font-size: 15px; line-height: 1.5; }
+
+  /* The three ways in: a thumbnail beside the words, not a full-width picture above them. */
+  .content-body .studio .field-grid { gap: 10px; }
+  .content-body .studio .field-grid a { grid-template-columns: 84px minmax(0, 1fr); gap: 2px 14px; padding: 12px 38px 12px 12px; }
+  .content-body .studio .field-grid a > :not(img):not(.field-art) { grid-column: 2; padding-right: 0; }
+  .content-body .studio .field-grid :is(img, .field-art) { grid-column: 1; grid-row: 1 / span 3; width: 84px; height: 64px; margin: 0; }
+  .content-body .studio .field-grid a::after { grid-area: auto; top: 12px; right: 12px; width: 18px; height: 18px; }
+  .content-body .studio .field-grid strong { font-size: 1.0625rem; line-height: 1.25; }
+  .content-body .studio .field-grid p { font-size: 14px; line-height: 1.45; }
+  .content-body .studio .craft-lines { margin-top: 20px; font-size: 1.1rem; }
+  .content-body .studio .craft-lines li + li { margin-top: 6px; }
+
+  .content-body .studio .page-head .actions .button { padding-inline: 12px; }
+}
+
+/* ------------------------------------------------------------------ Desktop */
+@media (min-width: 1024px) {
+  .content-body .studio .home-section { margin-top: clamp(64px, 7vw, 112px); }
+  .content-body .studio .more-link { margin-top: 16px; }
+
+  /* The route runs across the page: five stops on one dashed road. */
+  .content-body .studio .path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 24px; padding-top: 8px; border-top: 1.5px solid var(--fb-ink); }
+  .content-body .studio .path > li:not(:last-child)::before { left: 40px; right: -20px; top: 30px; bottom: auto; border-left: 0; border-top: 1.5px dashed rgb(18 41 31 / .45); }
+  .content-body .studio .path-step { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 16px 0 8px; }
+  /* No arrow on the road: the stop's number answers the pointer instead. */
+  .content-body .studio .path-step::after { display: none; }
+  .content-body .studio .path-num { transition: background-color .15s var(--fb-land); }
+  .content-body .studio .path-step:hover .path-num { background: var(--route); }
+  .content-body .studio .is-now .path-step:hover .path-num { background: var(--fb-orange); }
+  .content-body .studio .path-num { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
+  .content-body .studio .path-place { grid-column: 1; grid-row: 2; padding: 0; font-size: 1.375rem; }
+  .content-body .studio .path-text { grid-column: 1; grid-row: 3; font-size: 15px; }
+  .content-body .studio .path-landmark { grid-column: 1; grid-row: 4; margin-top: 4px; }
+
+  /* Elsewhere: quiet ruled tiles to match the indexes above. */
+  .content-body .studio .studio-links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .content-body .studio .studio-links .is-mail { grid-column: span 2; }
+  .content-body .studio .studio-links a { padding: 16px 40px 16px 16px; border: 1px solid var(--hairline); border-radius: 2px; background: none; font-size: 13px; }
+  .content-body .studio .studio-links a span { font: 400 1.375rem/1.15 var(--display); }
+  .content-body .studio .studio-links a::after { top: 20px; right: 16px; opacity: .55; }
+  .content-body .studio .studio-links a:hover { border-color: var(--fb-ink); background: none; }
+  .content-body .studio .studio-links a:hover::after { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-body .studio .more-link .icon,
+  .content-body .studio .studio-links a,
+  .content-body .studio .studio-links a::after,
+  .content-body .studio .path-num { transition: none; }
+}
