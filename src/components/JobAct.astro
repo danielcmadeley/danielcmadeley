@@ -3,19 +3,16 @@
 // AEC and AI, each with one toy. Every scene is a full room on the long bench (film.ts treats it like the others).
 // The first state of each toy is drawn here, so the page reads the same without JavaScript; src/scripts/fb/act.ts
 // unhides the controls and redraws on input. All numbers are illustrative, and the page says so.
-import { ASKS, BEAM, beamCheck, bowstring, supports, toSvg, trussOptions } from '../lib/act-toys';
+import { ASKS, BEAM, beamCheck, bowstring, lightest, supports, thumbPath, toSvg, trussOptions } from '../lib/act-toys';
 
 const VB = { width: 600, height: 250, scale: 15, ground: 206 };
 const roof = bowstring(20, 20);
 const roofSvg = { chord: toSvg(roof.chord, 20, VB), members: toSvg(roof.members, 20, VB), pins: supports(20, VB) };
 const options = trussOptions(7);
-const lightest = options.reduce((best, o, i) => (o.mass < options[best].mass ? i : best), 0);
-const avg = options.reduce((s, o) => s + o.mass, 0) / options.length;
+const best = lightest(options);
 const beam = beamCheck(6, 6);
 const f1 = (n: number) => n.toFixed(1);
 const f2 = (n: number) => n.toFixed(2);
-// A thumbnail truss in a 24 × 6 m box, drawn into 96 × 40.
-const thumb = (lines: number[][]) => lines.map(([x1, y1, x2, y2]) => `M${x1 * 3.8 + 2.4} ${36 - y1 * 5.4}L${x2 * 3.8 + 2.4} ${36 - y2 * 5.4}`).join('');
 
 const scenes = [
   { id: 'parametric', room: '#f4c542', crumb: 'Parametric', eyebrow: 'The job, now · 1 / Parametric design',
@@ -70,15 +67,17 @@ const scenes = [
             <figcaption><span>Fig. A2</span> One 24 m roof, {options.length} ways</figcaption>
             <ol class="fb-options" data-options aria-label={`${options.length} truss options, the lightest marked`}>
               {options.map((o, i) => (
-                <li class:list={{ 'is-best': i === lightest }}>
-                  <svg viewBox="0 0 96 40" aria-hidden="true"><path d={thumb(o.lines)} /></svg>
+                <li class:list={{ 'is-best': i === best.index }}>
+                  <svg viewBox="0 0 96 32" aria-hidden="true"><path d={thumbPath(o)} /></svg>
                   <span class="sr">{o.kind} truss, {o.panels} panels, {o.depth} m deep, about {Math.round(o.mass / 100) / 10} t</span>
                 </li>
               ))}
             </ol>
-            <p class="fb-toy-read" aria-live="polite" data-out="options">Lightest: {options[lightest].kind}, {options[lightest].panels} panels, {options[lightest].depth} m deep · {Math.round((options[lightest].mass / avg) * 100)}% of the average</p>
-            <p class="fb-toy-ctl" data-toy-controls hidden><button type="button" class="fb-btn fb-btn--quiet" data-run>Run it again</button></p>
-            <p class="fb-toy-note">A rough steel-weight proxy, good for ranking a toy, not for design.</p>
+            <p class="fb-opt-read" aria-live="polite" data-out="options"><span class="k">Lightest</span> <b>{best.label}</b> <span class="pct">{best.pct}% of the average weight</span></p>
+            <div class="fb-opt-foot">
+              <p data-toy-controls hidden><button type="button" class="fb-btn fb-btn--quiet" data-run>Run it again</button></p>
+              <p class="fb-toy-note">A rough steel-weight proxy, good for ranking a toy, not for design.</p>
+            </div>
           </figure>
         )}
 
@@ -90,9 +89,9 @@ const scenes = [
               <label>Load <output data-out="w">6.0 kN/m</output><input type="range" min="2" max="16" step="0.5" value="6" data-in="w" /></label>
             </div>
             <dl class="fb-sums">
-              <dt>Bending</dt><dd data-out="M">M = wL²/8 = {f1(6)} × {f1(6)}² / 8 = <b>{f1(beam.M)} kNm</b></dd>
-              <dt>Resistance</dt><dd>M<sub>c,Rd</sub> = W<sub>pl</sub> f<sub>y</sub> / γ<sub>M0</sub> = {BEAM.wpl} cm³ × {BEAM.fy} / 1.0 = <b>{f1(beam.Mrd)} kNm</b></dd>
-              <dt>Utilisation</dt><dd data-out="util"><b>{f2(beam.util)}</b> {beam.util <= 1 ? 'passes' : 'fails'}</dd>
+              <div><dt>Bending <i>M</i></dt><dd data-out="M"><b>{f1(beam.M)} kNm</b><span>wL²/8 = {f1(6)} × {f1(6)}² / 8</span></dd></div>
+              <div><dt>Resistance <i>M<sub>c,Rd</sub></i></dt><dd><b>{f1(beam.Mrd)} kNm</b><span>W<sub>pl</sub> f<sub>y</sub> / γ<sub>M0</sub> = {BEAM.wpl} cm³ × {BEAM.fy} / 1.0</span></dd></div>
+              <div class="is-total"><dt>Utilisation</dt><dd data-out="util"><b>{f2(beam.util)} {beam.util <= 1 ? 'passes' : 'fails'}</b><span>M / M<sub>c,Rd</sub> = {f1(beam.M)} / {f1(beam.Mrd)}</span></dd></div>
             </dl>
             <div class="fb-util" aria-hidden="true"><i data-util style={`--u:${Math.min(1.2, beam.util)}`}></i><span>1.0</span></div>
             <p class="fb-toy-note">{BEAM.name}, S355, restrained, bending only. Illustrative.</p>
@@ -105,7 +104,12 @@ const scenes = [
             <p class="fb-chat-ask" data-toy-controls hidden>
               {ASKS.map((a, i) => <button type="button" class="fb-chip" data-ask={i} aria-pressed={i === 0 ? 'true' : 'false'}>{a.ask}</button>)}
             </p>
-            <p class="fb-chat-answer" aria-live="polite" data-out="answer">{ASKS[0].answer}</p>
+            <div class="fb-chat-answer">
+              <p aria-live="polite" data-out="answer">{ASKS[0].answer}</p>
+              {/* Every answer laid in the same cell, invisible, so the bubble is as tall as the longest one and the page
+                  does not jump while the robot types. */}
+              {ASKS.map((a) => <p class="ghost" aria-hidden="true">{a.answer}</p>)}
+            </div>
             <p class="fb-chat-sign"><button type="button" class="fb-btn fb-btn--hot" data-sign data-toy-controls hidden>Check it and sign</button><span class="fb-chat-stamp" data-stamp hidden>Checked ✓</span></p>
             <p class="fb-toy-note">A toy: the answers are written in advance and nothing is sent anywhere.</p>
           </figure>

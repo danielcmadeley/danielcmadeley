@@ -1,4 +1,4 @@
-import { ASKS, beamCheck, bowstring, supports, toSvg, trussOptions } from '../../lib/act-toys';
+import { ASKS, beamCheck, bowstring, lightest, supports, thumbPath, toSvg, trussOptions } from '../../lib/act-toys';
 
 // The toys in "The job, now" (src/components/JobAct.astro). Runs on every tier, including reduced motion:
 // the toys are controls, not animation. Without JavaScript the first state is already drawn and the controls stay hidden.
@@ -40,18 +40,17 @@ function optionsToy(root: HTMLElement) {
   let seed = 7;
   $('[data-run]', root)!.addEventListener('click', () => {
     const options = trussOptions(++seed);
-    const best = options.reduce((b, o, i) => (o.mass < options[b].mass ? i : b), 0);
-    const avg = options.reduce((s, o) => s + o.mass, 0) / options.length;
+    const best = lightest(options);
     $$('li', list).forEach((li, i) => {
       const o = options[i];
-      $('path', li)!.setAttribute('d', o.lines.map(([x1, y1, x2, y2]) => `M${x1 * 3.8 + 2.4} ${36 - y1 * 5.4}L${x2 * 3.8 + 2.4} ${36 - y2 * 5.4}`).join(''));
+      $('path', li)!.setAttribute('d', thumbPath(o));
       $('.sr', li)!.textContent = `${o.kind} truss, ${o.panels} panels, ${o.depth} m deep, about ${Math.round(o.mass / 100) / 10} t`;
-      li.classList.toggle('is-best', i === best);
+      li.classList.toggle('is-best', i === best.index);
       li.style.setProperty('--i', String(i));
       li.classList.remove('is-new'); void li.offsetWidth; li.classList.add('is-new');
     });
-    const b = options[best];
-    out.textContent = `Lightest: ${b.kind}, ${b.panels} panels, ${b.depth} m deep · ${Math.round((b.mass / avg) * 100)}% of the average`;
+    $('b', out)!.textContent = best.label;
+    $('.pct', out)!.textContent = `${best.pct}% of the average weight`;
   });
 }
 
@@ -62,8 +61,8 @@ function beamToy(root: HTMLElement) {
     const { M, Mrd, util } = beamCheck(+L.value, +w.value);
     $('[data-out="L"]', root)!.textContent = `${f1(+L.value)} m`;
     $('[data-out="w"]', root)!.textContent = `${f1(+w.value)} kN/m`;
-    $('[data-out="M"]', root)!.innerHTML = `M = wL²/8 = ${f1(+w.value)} × ${f1(+L.value)}² / 8 = <b>${f1(M)} kNm</b>`;
-    $('[data-out="util"]', root)!.innerHTML = `<b>${(M / Mrd).toFixed(2)}</b> ${util <= 1 ? 'passes' : 'fails'}`;
+    $('[data-out="M"]', root)!.innerHTML = `<b>${f1(M)} kNm</b><span>wL²/8 = ${f1(+w.value)} × ${f1(+L.value)}² / 8</span>`;
+    $('[data-out="util"]', root)!.innerHTML = `<b>${util.toFixed(2)} ${util <= 1 ? 'passes' : 'fails'}</b><span>M / M<sub>c,Rd</sub> = ${f1(M)} / ${f1(Mrd)}</span>`;
     const bar = $('[data-util]', root)!;
     bar.style.setProperty('--u', String(Math.min(1.2, util)));
     root.classList.toggle('is-fail', util > 1);

@@ -83,6 +83,25 @@ export function trussOptions(seed: number, count = 32): Option[] {
     trussOption(4 + Math.floor(r() * 7) * 2, +(1.2 + r() * 3.2).toFixed(1), kinds[Math.floor(r() * 3)]));
 }
 
+/** A thumbnail of an option: the 24 m box drawn into 96 × 32, centred on its depth so shallow and deep trusses both
+ *  sit mid-tile but keep their true proportions against each other. */
+export function thumbPath({ lines, depth }: Option) {
+  const y0 = 16 + depth * 2.7;
+  return lines.map(([x1, y1, x2, y2]) => `M${x1 * 3.8 + 2.4} ${(y0 - y1 * 5.4).toFixed(1)}L${x2 * 3.8 + 2.4} ${(y0 - y2 * 5.4).toFixed(1)}`).join('');
+}
+
+/** The lightest option and how it compares, for the readout under the grid. */
+export function lightest(options: Option[]) {
+  const i = options.reduce((best, o, j) => (o.mass < options[best].mass ? j : best), 0);
+  const avg = options.reduce((s, o) => s + o.mass, 0) / options.length;
+  const o = options[i];
+  return {
+    index: i,
+    label: `${o.kind[0].toUpperCase()}${o.kind.slice(1)} · ${o.panels} panels · ${o.depth} m deep`,
+    pct: Math.round((o.mass / avg) * 100),
+  };
+}
+
 /** Toy 3, software: a restrained steel beam in bending. 203×133×25 UB, S355: W_pl,y = 258 cm³. */
 export const BEAM = { name: '203 × 133 × 25 UB', wpl: 258, fy: 355, gamma: 1.0 };
 export function beamCheck(span: number, load: number) {
@@ -98,7 +117,7 @@ export const ASKS = [
     answer: 'Draft: 6 m simply supported beam at 6 kN/m. M = wL²/8 = 27 kNm. Try a 203 × 133 × 25 UB: M_c,Rd = 91.6 kNm, so utilisation 0.29. Deflection and lateral restraint still to check.',
   },
   {
-    ask: 'Sketch three roof options',
+    ask: 'Sketch roof options',
     answer: 'Three for a 24 m hall: a bowstring truss, a steel portal frame and a timber gridshell. The bowstring is lightest at this span. The gridshell is the most fun. Want me to run all three?',
   },
   {

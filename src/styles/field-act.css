@@ -58,12 +58,12 @@
   background: var(--fb-card); color: var(--fb-ink); box-shadow: 5px 6px 0 var(--fb-ink);
 }
 .fb-toy figcaption { display: flex; gap: 10px; align-items: baseline; font: 500 11px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
-.fb-toy figcaption span { padding: 2px 6px; background: var(--fb-ink); color: var(--fb-paper); }
+.fb-toy figcaption span { flex: none; padding: 2px 6px; background: var(--fb-ink); color: var(--fb-paper); white-space: nowrap; }
 .fb-toy-read { font: 600 15px/1.35 var(--mono); }
 .fb-toy-note { font: 500 11px/1.4 var(--mono); color: var(--fb-muted); }
 .fb-toy-ctl { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .fb-toy-ctl label { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 4px 12px; flex: 1 1 12rem; font: 600 13px/1.2 var(--sans); }
-.fb-toy-ctl output { font: 500 13px/1.2 var(--mono); }
+.fb-toy-ctl output { justify-self: end; font: 500 13px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .fb-toy-ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--fb-orange); min-height: 28px; }
 .fb-toy .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -77,33 +77,50 @@
 
 /* A2: the options */
 .fb-options { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.fb-options li { position: relative; border: 1px solid rgb(18 41 31 / .18); border-radius: 3px; background: var(--fb-paper); }
-.fb-options svg { display: block; width: 100%; height: auto; }
-.fb-options path { fill: none; stroke: var(--fb-ink); stroke-width: 1.1; stroke-linecap: round; }
-.fb-options li.is-best { border: 2px solid var(--fb-orange); background: #ffe3d8; z-index: 1; scale: 1.12; box-shadow: 2px 3px 0 var(--fb-ink); }
+.fb-options li { position: relative; border: 1px solid rgb(18 41 31 / .16); border-radius: 3px; background: var(--fb-paper); }
+.fb-options svg { display: block; width: 100%; height: auto; padding: 2px 1px; box-sizing: border-box; }
+.fb-options path { fill: none; stroke: var(--fb-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fb-options li.is-best { border: 2px solid var(--fb-orange); background: #ffe3d8; z-index: 1; scale: 1.1; box-shadow: 2px 3px 0 var(--fb-ink); }
 .fb-options li.is-best path { stroke: #b23a12; stroke-width: 1.6; }
+.fb-opt-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 2px 0 0; font: 500 12px/1.35 var(--mono); }
+.fb-opt-read .k { padding: 1px 6px; border-radius: 2px; background: var(--fb-orange); color: var(--fb-ink); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+.fb-opt-read b { font: 600 15px/1.3 var(--mono); }
+.fb-opt-read .pct { color: var(--fb-muted); }
+.fb-opt-foot { display: flex; align-items: center; gap: 10px 16px; }
+.fb-opt-foot > p { margin: 0; }
+.fb-opt-foot .fb-btn { white-space: nowrap; }
 .fb-options li.is-new { animation: fb-opt-in .5s var(--expo) both; animation-delay: calc(var(--i) * 18ms); }
 @keyframes fb-opt-in { from { opacity: 0; translate: 0 8px; } }
 
 /* A3: the beam check */
-.fb-sums { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font: 500 13px/1.4 var(--mono); }
-.fb-sums dt { font: 600 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+/* A calc sheet: each line reads label and result across the top, the working underneath in a lighter hand. */
+.fb-sums { display: grid; margin: 0; font: 500 12px/1.45 var(--mono); }
+.fb-sums > div { display: flow-root; padding: 7px 0; border-top: 1px dashed rgb(18 41 31 / .22); }
+.fb-sums > div:first-child { border-top: 0; padding-top: 0; }
+.fb-sums dt { float: left; font: 600 11.5px/20px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--fb-muted); }
+.fb-sums dt i { margin-left: 4px; font: italic 500 12px/20px var(--mono); text-transform: none; letter-spacing: 0; }
 .fb-sums dd { margin: 0; }
+.fb-sums dd b { float: right; font: 600 15px/20px var(--mono); font-variant-numeric: tabular-nums; }
+.fb-sums dd span { display: block; clear: both; padding-top: 2px; color: var(--fb-muted); }
+.fb-sums .is-total { border-top: 1.5px solid var(--fb-ink); }
 .fb-util { position: relative; height: 16px; border: 1.5px solid var(--fb-ink); border-radius: 999px; overflow: hidden; background: var(--fb-paper); }
 .fb-util i { position: absolute; inset: 0 auto 0 0; width: calc(var(--u) / 1.2 * 100%); background: #7bbf7e; transition: width .35s var(--expo), background-color .3s; }
 .fb-util span { position: absolute; left: calc(100% / 1.2); top: -1px; bottom: -1px; border-left: 2px dashed var(--fb-ink); padding-left: 4px; font: 600 10px/16px var(--mono); }
 .fb-toy--beam.is-fail .fb-util i { background: var(--fb-orange); }
-.fb-toy--beam.is-fail [data-out="util"] { color: #b23a12; }
+.fb-toy--beam.is-fail [data-out="util"] b { color: #b23a12; }
 
 /* A4: ask the robot */
 .fb-chat-ask { display: flex; flex-wrap: wrap; gap: 8px; }
-.fb-chip { min-height: 36px; padding: 0 14px; border: 1.5px solid var(--fb-ink); border-radius: 999px; background: var(--fb-paper); color: var(--fb-ink); font: 600 13px/1 var(--sans); cursor: pointer; }
+.fb-chip { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--fb-ink); border-radius: 999px; background: var(--fb-paper); color: var(--fb-ink); font: 600 13px/1.2 var(--sans); cursor: pointer; transition: background-color .15s, color .15s; }
+.fb-chip:active { scale: .97; }
 .fb-chip[aria-pressed="true"] { background: var(--fb-ink); color: var(--fb-paper); }
 .fb-chat-answer {
-  position: relative; min-height: 6.2em; padding: 12px 14px; border-radius: 4px 14px 14px 14px;
+  display: grid; padding: 12px 14px; border-radius: 4px 14px 14px 14px;
   background: var(--fb-green); color: var(--fb-paper); font: 500 14px/1.5 var(--mono);
 }
-.fb-toy--chat.is-typing .fb-chat-answer::after { content: "▍"; animation: fb-caret .7s steps(2) infinite; }
+.fb-chat-answer > p { grid-area: 1 / 1; margin: 0; }
+.fb-chat-answer > .ghost { visibility: hidden; }
+.fb-toy--chat.is-typing [data-out="answer"]::after { content: "▍"; animation: fb-caret .7s steps(2) infinite; }
 @keyframes fb-caret { 50% { opacity: 0; } }
 .fb-chat-sign { display: flex; align-items: center; gap: 14px; min-height: 44px; }
 .fb-chat-stamp {
@@ -114,7 +131,8 @@
 @keyframes fb-stamp-in { from { scale: 1.8; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fb-options li.is-new, .fb-chat-stamp, .fb-toy--chat.is-typing .fb-chat-answer::after { animation: none; }
+  .fb-options li.is-new, .fb-chat-stamp, .fb-toy--chat.is-typing [data-out="answer"]::after { animation: none; }
+  .fb-chip { transition: none; }
   .fb-util i { transition: none; }
 }
 
@@ -137,9 +155,17 @@
       linear-gradient(var(--fb-green), var(--fb-green)) 0 100% / 100% 13% no-repeat;
   }
   .fb-act .fb-toy { order: 2; }
-  .fb-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .fb-options li:nth-child(n + 17) { display: none; }
+  /* All 32 options, four across: the caption promises 32, and the lightest can land anywhere. */
+  .fb-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .fb-options li.is-best { scale: 1.06; }
+}
+/* Phones: the three asks sit in one row of equal buttons instead of three stacked pills. */
+@media (max-width: 639px) {
+  .fb-chat-ask { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .fb-chip { min-height: 48px; padding: 6px 8px; border-radius: 12px; font-size: 12.5px; text-wrap: balance; }
+  .fb-chat-answer { font-size: 13px; }
+  .fb-opt-foot { align-items: flex-start; }
+  .fb-opt-foot .fb-toy-note { padding-top: 2px; }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
   .fb-act .fb-duo { transition: none; }
@@ -157,7 +183,6 @@
   .fb-act--ai .fb-duo { order: 0; width: calc(100% + 20px); margin: 0 0 0 -20px; }
   .fb-act .fb-toy { grid-column: 1 / -1; }
   .fb-options { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .fb-options li:nth-child(n + 17) { display: block; }
 }
 
 /* ---------------------------------------------------------------- Film tier: a layout per scene */
