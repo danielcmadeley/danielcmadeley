@@ -1,0 +1,61 @@
+/*
+ * Work page (/work/). Loaded after the shared content styles and scoped to .work, so the Writing
+ * index and case studies that share .project-sheets and the bench are untouched.
+ * Phones get shorter study cards (the drawing beside the words, not above them), jump links that
+ * fit one line, a readable caption under the featured drawing, and a bench that runs straight
+ * into the footer instead of leaving a strip of paper between two dark bands.
+ */
+
+/* The caption reads as a sentence, not a code listing. */
+.content-body .work .featured-drawing figcaption {
+  max-width: 62ch; margin-top: 14px;
+  color: var(--fb-muted); font: 400 15px/1.55 var(--sans);
+}
+.content-body .work .featured-drawing figcaption a {
+  /* Inline padding widens the tap target without opening up the last line. */
+  padding-block: 12px; color: var(--fb-ink); font-weight: 600;
+  text-decoration: underline; text-decoration-color: var(--fb-orange); text-decoration-thickness: 1.5px; text-underline-offset: .25em;
+}
+
+/* The shared rule sets every span in a title in mono; the last word keeps the title's face. */
+.content-body .work .project-last { font: inherit; white-space: nowrap; }
+.content-body .work .project-last > span { display: inline-block; transition: translate .18s var(--fb-land); }
+@media (hover: hover) {
+  .content-body .work .project-sheets a:hover .project-last > span { translate: 3px 0; }
+}
+.content-body .work .project-sheets a:focus-visible { outline: 2px solid var(--fb-ink); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ Phones */
+@media (max-width: 599px) {
+  .content-body .work .technical-jumps { flex-wrap: nowrap; gap: 0 18px; }
+  .content-body .work .technical-jumps a { white-space: nowrap; }
+
+  .content-body .work .editorial-note { font: 400 14px/1.5 var(--sans); }
+
+  /* Study cards: the drawing as a thumbnail beside the words. */
+  .content-body .work .project-sheets { gap: 10px; margin-bottom: 40px; }
+  .content-body .work .project-sheets a {
+    grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; padding: 12px 14px 14px;
+  }
+  .content-body .work .project-sheets .technical-kicker { grid-column: 1 / -1; margin-bottom: 6px; }
+  .content-body .work .project-sketch {
+    grid-column: 1; grid-row: 2 / span 3; align-self: start;
+    border: 1px solid var(--line); border-radius: 3px; background: var(--fb-paper);
+  }
+  .content-body .work .project-sketch svg { width: 100%; height: 76px; max-height: none; }
+  .content-body .work :is(.project-category, .project-title, .project-summary) { grid-column: 2; }
+  .content-body .work .project-title { font-size: 1.25rem; }
+  .content-body .work .project-summary { font-size: 14.5px; line-height: 1.5; }
+
+  .content-body .work .featured-drawing { margin-bottom: 40px; }
+  .content-body .work .featured-drawing .field-plate { margin-bottom: 0; }
+}
+
+/* The bench is full-bleed below 720 px: let it meet the footer. */
+@media (max-width: 720px) {
+  .content-body:has(.page.work) .reading-footer { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-body .work .project-last > span { transition: none; }
+}

@@ -84,7 +84,7 @@ test("writing articles use the same page shell as Work and Contact", () => {
     assert.doesNotMatch(html, /article-shell editorial/, file);
     assert.match(html, /class="page-head"/, file);
   }
-  assert.match(read("work/index.html"), /class="page column"/);
+  assert.match(read("work/index.html"), /class="page column(?: [^"]+)?"/, "the shared shell, with room for a page scope class");
   assert.match(read("contact/index.html"), /class="page wrap"/);
 });
 

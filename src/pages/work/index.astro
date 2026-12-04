@@ -9,9 +9,13 @@ import HeadPainting from '../../components/HeadPainting.astro';
 import { benchSchema } from '../../lib/bench';
 import { profile } from '../../lib/profile';
 import { breadcrumbs, ids, webPage } from '../../lib/seo';
+import '../../styles/work.css';
 
 const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const featuredProject = projects.find(({ id }) => id === 'stage-2-carbon-tool');
+// The arrow stays on the line with the title's last word.
+const lead = (title: string) => title.slice(0, title.lastIndexOf(' ') + 1);
+const last = (title: string) => title.slice(title.lastIndexOf(' ') + 1);
 
 const description =
   'Structural engineering software by Daniel Madeley: the Abacus toolkit, a checkable wind load engine and Struxure, plus draft case studies from practice.';
@@ -32,18 +36,18 @@ const schema = [
   description={description}
   schema={schema}
 >
-  <div class="page column" data-technical-index>
+  <div class="page column work" data-technical-index>
     <header class="page-head has-paint">
       <p class="eyebrow">03 / Work — The workshop</p>
       <PageArt kind="work" />
       <HeadPainting kind="work" />
       <h1>Selected work.</h1>
       <p class="page-lede">
-        Design problems from structural practice: comparing carbon while a grid can still move,
-        tracing a survey assessment back to its evidence, and making an analysis model inspectable.
+        Design problems from structural practice: making an analysis model inspectable, comparing
+        carbon while a grid can still move, and tracing a survey assessment back to its evidence.
       </p>
       <nav class="technical-jumps" aria-label="Work sections">
-        <a href="#work-index-title">Case studies ↓</a>{featuredProject && <a href="#drawing-title">Featured drawing ↓</a>}<a href="#bench-title">Live tools ↓</a>
+        <a href="#work-index-title">Case studies ↓</a>{featuredProject && <a href="#drawing-title">Drawing ↓</a>}<a href="#bench-title">Live tools ↓</a>
       </nav>
     </header>
 
@@ -59,7 +63,7 @@ const schema = [
               <span class="technical-kicker"><span>Study {String(index + 1).padStart(2, '0')}</span><span>{project.data.status}</span></span>
               <span class="project-sketch" aria-hidden="true"><ProjectArt kind={project.data.visual} idPrefix={project.id} /></span>
               <span class="project-category">{project.data.category}</span>
-              <span class="project-title">{project.data.title} <span aria-hidden="true">↗</span></span>
+              <span class="project-title">{lead(project.data.title)}<span class="project-last">{last(project.data.title)}{'\u00a0'}<span aria-hidden="true">→</span></span></span>
               <span class="project-summary">{project.data.summary}</span>
             </a>
           </li>
