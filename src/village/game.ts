@@ -12,6 +12,7 @@ import {
   readVillage,
   type Actor,
   type Place,
+  type Vehicle,
   type TiledMap,
   type Village,
   type Villager,
@@ -36,7 +37,7 @@ const tagStyle: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: FB.mono, fontSize: "8px", fontStyle: "500", color: FB.ink, backgroundColor: FB.card,
 };
 /** Cache key for the art: bump when the sheets change (they are cached for a week). */
-const ART = "?v=field-book-1";
+const ART = "?v=field-book-3";
 
 /** A tile-per-pixel picture of the world for the minimap, plus where each place is. */
 export interface Minimap {
@@ -47,17 +48,24 @@ export interface Minimap {
   regions: { id: string; name: string; rect: [number, number, number, number] }[];
 }
 const CITY = 1489;
+// Sampled from the graded tile sheets (scripts/art/field-book-grade.mjs); re-sample after a regrade.
 const minimapColour = (ground: number, detail: number, above: number, blocked: boolean): number => {
   const g = ground & 0x1fffffff, d = detail & 0x1fffffff, a = above & 0x1fffffff;
-  if (blocked && d >= CITY && (d < CITY + 768 || (d >= CITY + 896 && d < CITY + 1088))) return 0xc4654a; // city roofs
-  if (a && a < CITY && blocked === false && a >= 129 && a <= 164) return 0x4b9359; // treetops
-  if (blocked && d && d < CITY) return d >= 161 && d <= 164 ? 0x4b9359 : 0xcbb384; // trunks / stone cottages
-  if (d === CITY + 1123) return 0x589759; // hedgerows
-  if (g >= 65 && g < 112) return 0x7eb6ad; // water
-  if ([768, 769, 772, 775, 1132].some(id => g === CITY + id)) return 0x8d9891; // roads
-  if (d === CITY + 803 || (g >= 17 && g < 64) || g === 737 || g === 738 || [770, 1120, 1121].some(id => g === CITY + id)) return 0xe2d5b7;
-  if (g === CITY + 1131) return 0xc8d896; // crops and lawns
-  return blocked ? 0x75a26a : 0xb3d08b;
+  const ld = d - CITY, lg = g - CITY;
+  if (d >= CITY && ld >= 1280 && ld < 1504) return 0xc75a3c; // roofs and front walls
+  if (blocked && d >= CITY && (ld < 768 || (ld >= 896 && ld < 1088))) return 0xd9532d; // older city roofs
+  if (a && a < CITY && blocked === false && a >= 129 && a <= 164) return 0x578850; // treetops
+  if (blocked && d && d < CITY) return d >= 161 && d <= 164 ? 0x578850 : 0xddd0b0; // trunks / stone cottages
+  if (ld === 1123 || (ld >= 1536 && ld < 1552)) return 0x346133; // hedgerows
+  if (ld >= 1552 && ld < 1568) return 0xb5ab92; // dry-stone walls
+  if (g >= 65 && g < 112) return 0x76acc2; // water
+  if (lg === 1525 || lg === 1526 || ld === 1525 || ld === 1526) return 0x5d5650; // railway
+  if ([768, 769, 772, 775, 1132].includes(lg) || (lg >= 1520 && lg < 1532) || (lg >= 1576 && lg < 1584) || ld >= 1632) return 0x798780; // roads, runways, lanes
+  if (lg >= 1504 && lg < 1520) return 0xe4dac2; // pavements
+  if (lg >= 1568 && lg < 1576) return [0xe2c45c, 0xd7c27a, 0x9a6d48, 0xe8d84a, 0x8fb05a, 0xa98bc9][lg - 1568]; // crops
+  if (d === CITY + 803 || (g >= 17 && g < 64) || g === 737 || g === 738 || [770, 1120, 1121].includes(lg)) return 0xe4dac2;
+  if (g === CITY + 1131) return 0xc9e06a; // lawns
+  return blocked ? 0x4f8a50 : 0xd0e875;
 };
 
 const speed = 80;
@@ -72,6 +80,19 @@ const robotAnims = { rover: [0, 3, 8], welder: [4, 5, 5], drone: [6, 7, 20], car
 const villagerFrames: Record<string, number> = {
   gardener: 0, librarian: 12, postie: 24, kid: 36, architect: 48, mechanic: 60, vendor: 72, cat: 84, duck: 88,
 };
+/** First frame of each vehicle's side, front and back views in vehicles.png (see scripts/art/vehicles.lua). */
+const vehicleFrames = { car: 0, blueCar: 3, taxi: 6, van: 9, bus: 12, lorry: 15, coach: 18, train: 21, carriage: 24, tram: 27,
+  plane: 30, planeShadow: 31, helicopter: 32, helicopterShadow: 34, boat: 35, punt: 38 } as const;
+/** Vehicles keep left, as in Britain: this far from the centre line of their route. */
+const laneOffset = 4;
+interface Traffic {
+  vehicle: Vehicle;
+  pieces: { sprite: Phaser.GameObjects.Sprite; frame: number; gap: number }[];
+  shadow?: Phaser.GameObjects.Sprite;
+  travelled: number;
+  total: number;
+  road: boolean;
+}
 const keyMap: Record<string, "up" | "down" | "left" | "right" | undefined> = {
   ArrowUp: "up", KeyW: "up",
   ArrowDown: "down", KeyS: "down",
@@ -134,6 +155,7 @@ export function createVillage(
     let finished = false;
     const held = new Set<string>();
     let enterPressed = false;
+    const coarse = () => matchMedia("(pointer: coarse)").matches;
     const onKeyDown = (event: KeyboardEvent) => {
       if (document.documentElement.hasAttribute("data-search-open") || isControl(event.target) || event.metaKey || event.ctrlKey || event.altKey)
         return;
@@ -205,6 +227,7 @@ export function createVillage(
       private marker?: Phaser.GameObjects.Graphics;
       private workers: ((elapsed: number) => void)[] = [];
       private npcs: Npc[] = [];
+      private traffic: Traffic[] = [];
       private critters: ((elapsed: number, delta: number) => void)[] = [];
       private elapsed = 0;
       private grade!: Phaser.GameObjects.Rectangle;
@@ -230,6 +253,7 @@ export function createVillage(
         this.landmarkNote = undefined;
         this.workers = [];
         this.npcs = [];
+        this.traffic = [];
         this.critters = [];
         this.glows = [];
         this.daytime = [];
@@ -248,7 +272,7 @@ export function createVillage(
         if (!this.textures.exists("city-tiles")) this.load.image("city-tiles", `/village/city-tiles.png${ART}`);
         for (const place of landmarks)
           if (!this.textures.exists(`landmark-${place.id}`)) this.load.image(`landmark-${place.id}`, `/village/landmarks/${place.id}.png${ART}`);
-        const sheets: [string, number, number][] = [["engineer", 16, 24], ["robots", 32, 32], ["villagers", 16, 24], ["souvenirs", 16, 16]];
+        const sheets: [string, number, number][] = [["engineer", 16, 24], ["robots", 32, 32], ["villagers", 16, 24], ["souvenirs", 16, 16], ["vehicles", 32, 32]];
         for (const [key, frameWidth, frameHeight] of sheets)
           if (!this.textures.exists(key)) this.load.spritesheet(key, `/village/${key}.png${ART}`, { frameWidth, frameHeight });
       }
@@ -294,6 +318,7 @@ export function createVillage(
         this.player = this.add.sprite(x, y, "engineer", facings[this.facing]).setOrigin(0.5, 1);
         for (const actor of this.village.actors) this.addWorker(actor);
         for (const villager of this.village.villagers) this.addNpc(villager);
+        for (const vehicle of this.village.vehicles) this.addVehicle(vehicle);
         this.addSouvenirs();
         if (!this.village.indoor) this.addAmbientLife();
         this.addLighting(map.widthInPixels, map.heightInPixels);
@@ -329,6 +354,11 @@ export function createVillage(
         this.time.delayedCall(400, () => findPath(this.village, this.village.spawn, this.village.spawn));
         this.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
           const { worldX, worldY } = pointer;
+          // The prompt under the engineer's feet is a button on touch screens: it does what Enter does.
+          if (this.prompt.visible && this.prompt.getBounds().contains(worldX, worldY)) {
+            enterPressed = true;
+            return;
+          }
           const npc = this.npcs.find(({ sprite }) => sprite.getBounds().contains(worldX, worldY));
           if (npc && Phaser.Math.Distance.Between(npc.sprite.x, npc.sprite.y, this.player.x, this.player.y) < 48)
             return this.talk(npc);
@@ -382,6 +412,7 @@ export function createVillage(
           for (const critter of this.critters) critter(this.elapsed, seconds);
         }
         for (const npc of this.npcs) this.updateNpc(npc, seconds);
+        for (const traffic of this.traffic) this.updateVehicle(traffic, reducedMotion ? 0 : seconds);
         if (!this.village.indoor && this.elapsed >= this.nextRegionCheck) {
           this.nextRegionCheck = this.elapsed + 0.1;
           const { x, y, width, height } = this.cameras.main.worldView;
@@ -813,6 +844,68 @@ export function createVillage(
         this.workers.push(place);
       }
 
+      /** Cars, buses, trains, boats and aircraft on their routes. */
+      private addVehicle(vehicle: Vehicle) {
+        const lengths = vehicle.points.slice(1).map(([x, y], i) => Math.hypot(x - vehicle.points[i][0], y - vehicle.points[i][1]));
+        const total = lengths.reduce((a, b) => a + b, 0) + (vehicle.loop ? Math.hypot(vehicle.points[0][0] - vehicle.points.at(-1)![0], vehicle.points[0][1] - vehicle.points.at(-1)![1]) : 0);
+        const body = vehicle.kind === "car" ? (vehicle.name.length % 2 ? vehicleFrames.car : vehicleFrames.blueCar)
+          : vehicle.kind === "helicopter" ? vehicleFrames.helicopter : vehicleFrames[vehicle.kind];
+        const piece = (frame: number, gap: number) => ({ sprite: this.add.sprite(...vehicle.points[0], "vehicles", frame).setOrigin(0.5, 27 / 32), frame, gap });
+        const pieces = vehicle.kind === "train" ? [piece(body, 0), piece(vehicleFrames.carriage, 30), piece(vehicleFrames.carriage, 60), piece(vehicleFrames.carriage, 90)]
+          : vehicle.kind === "tram" ? [piece(body, 0), piece(body, 30)] : [piece(body, 0)];
+        const flying = vehicle.kind === "plane" || vehicle.kind === "helicopter";
+        const shadow = flying ? this.add.sprite(0, 0, "vehicles", vehicle.kind === "plane" ? vehicleFrames.planeShadow : vehicleFrames.helicopterShadow).setDepth(depth.shadow) : undefined;
+        if (flying) for (const p of pieces) p.sprite.setOrigin(0.5).setDepth(depth.air + 1);
+        const road = !flying && vehicle.kind !== "train" && vehicle.kind !== "tram" && vehicle.kind !== "boat" && vehicle.kind !== "punt";
+        const traffic = { vehicle, pieces, shadow, total, travelled: vehicle.start * total * (vehicle.loop ? 1 : 2), road };
+        this.traffic.push(traffic);
+        this.updateVehicle(traffic, 0);
+      }
+
+      private updateVehicle(traffic: Traffic, seconds: number) {
+        const { vehicle, pieces, shadow, total } = traffic;
+        const view = this.cameras.main.worldView;
+        const lead = alongRoute(vehicle.points, traffic.travelled, vehicle.loop);
+        const near = Math.abs(lead.x - view.centerX) < view.width && Math.abs(lead.y - view.centerY) < view.height;
+        // Road traffic waits for the engineer to cross in front of it.
+        if (seconds && traffic.road && near) {
+          const ahead = (this.player.x - lead.x) * lead.dx + (this.player.y - lead.y) * lead.dy;
+          const across = Math.abs((this.player.x - lead.x) * lead.dy - (this.player.y - lead.y) * lead.dx);
+          if (ahead > 0 && ahead < 30 && across < 12) seconds = 0;
+        }
+        traffic.travelled += vehicle.speed * seconds;
+        for (const piece of pieces) piece.sprite.setVisible(near);
+        shadow?.setVisible(near);
+        if (!near) return;
+        const flying = vehicle.kind === "plane" || vehicle.kind === "helicopter";
+        for (const { sprite, frame, gap } of pieces) {
+          const d = traffic.travelled - gap;
+          const at = alongRoute(vehicle.points, d, vehicle.loop);
+          // Keep left of the direction of travel; fade in and out at the ends of a there-and-back route.
+          const lane = flying ? 0 : traffic.road ? laneOffset : 0;
+          const x = at.x + at.dy * lane, y = at.y - at.dx * lane;
+          const s = vehicle.loop ? total : ((d % (total * 2)) + total * 2) % (total * 2);
+          const fromEnd = vehicle.loop ? 99 : Math.min(s, Math.abs(total - s), total * 2 - s);
+          sprite.setAlpha(Phaser.Math.Clamp(fromEnd / 28, 0, 1));
+          if (flying) {
+            let altitude = 44;
+            if (vehicle.kind === "plane") {
+              const leg = s > total ? total * 2 - s : s;
+              altitude = 70 * Phaser.Math.Clamp((leg - 180) / 360, 0, 1) * Phaser.Math.Clamp((total - leg - 180) / 360, 0, 1);
+              sprite.setFrame(frame).setScale(1 + altitude / 140);
+            } else sprite.setFrame(frame + (Math.floor(this.elapsed * 16) % 2));
+            const heading = Math.atan2(at.dy, at.dx);
+            sprite.setPosition(Math.round(x), Math.round(y - altitude)).setRotation(heading).setAlpha(1);
+            sprite.setDepth(altitude > 6 ? depth.air + 1 : y + 2);
+            shadow?.setPosition(Math.round(x + altitude * 0.25), Math.round(y)).setRotation(heading).setAlpha(altitude > 2 ? 0.8 : 0);
+            continue;
+          }
+          const side = Math.abs(at.dx) >= Math.abs(at.dy);
+          sprite.setFrame(frame + (side ? 0 : at.dy > 0 ? 1 : 2)).setFlipX(side && at.dx < 0);
+          sprite.setPosition(Math.round(x), Math.round(y)).setDepth(y);
+        }
+      }
+
       private addNpc(villager: Villager) {
         const first = villagerFrames[villager.kind] ?? 0;
         const sprite = this.add.sprite(...villager.points[0],
@@ -916,12 +1009,14 @@ export function createVillage(
         this.nearPlace = place;
         this.nearNpc = npc;
         if (place) {
-          this.prompt.setText(`${place.landmark ? "READ" : "ENTER"} ↵ ${place.name.toUpperCase()}`).setVisible(true);
+          // Touch screens have no Enter key: there the prompt reads as a tap target instead.
+          const verb = place.landmark ? "READ" : "ENTER";
+          this.prompt.setText(coarse() ? `TAP ▸ ${verb} ${place.name.toUpperCase()}` : `${verb} ↵ ${place.name.toUpperCase()}`).setVisible(true);
           onPrompt(place.story ? `${place.city} — ${place.name}. ${place.story}` : place.interior
             ? `You're at the ${place.name}. Press Enter to go inside.`
             : `${place.name}. Press Enter to open it.`);
         } else if (npc) {
-          this.prompt.setText("ENTER ↵ TALK").setVisible(!npc.bubble);
+          this.prompt.setText(coarse() ? "TAP ▸ TALK" : "ENTER ↵ TALK").setVisible(!npc.bubble);
           onPrompt(`The ${npc.villager.name.toLowerCase()} is next to you. Press Enter to talk.`);
         } else {
           this.prompt.setVisible(false);

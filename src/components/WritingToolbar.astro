@@ -27,6 +27,23 @@ const neighbours = [
         <span class="writing-tool" aria-hidden="true"><Icon name={icon} /></span>
       ))}
       <button class="writing-tool writing-search" type="button" data-search-open aria-label="Search the site" title="Search the site"><Icon name="search" /></button>
+      <button class="writing-tool reader-settings-btn" type="button" popovertarget="reader-settings" aria-label="Reading settings" title="Reading settings" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+      </button>
     </nav>
+    <div class="reader-settings" id="reader-settings" popover>
+      <p class="reader-settings-title">Reading</p>
+      <div class="reader-settings-row" role="group" aria-label="Text size">
+        <span>Size</span>
+        <button type="button" data-reader-size="s" aria-pressed="false">Small</button>
+        <button type="button" data-reader-size="m" aria-pressed="true">Medium</button>
+        <button type="button" data-reader-size="l" aria-pressed="false">Large</button>
+      </div>
+      <div class="reader-settings-row" role="group" aria-label="Typeface">
+        <span>Face</span>
+        <button type="button" data-reader-face="serif" aria-pressed="true">Serif</button>
+        <button type="button" data-reader-face="sans" aria-pressed="false">Sans</button>
+      </div>
+    </div>
   </div>
 </header>

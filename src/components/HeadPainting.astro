@@ -1,0 +1,14 @@
+---
+// The painted set behind a content page's head on desktop: the engineer and his robot in that page's
+// room, figures on the right, the flat wall left clear for the title. Phones and tablets keep the
+// ink drawing: the <source> only matches at 1024px and up, so smaller screens never download it.
+import { paints, type Paint } from '../lib/paints';
+
+interface Props { kind: Paint }
+const { kind } = Astro.props;
+const { alt } = paints[kind];
+---
+<picture class="head-paint">
+  <source media="(min-width: 1024px)" srcset={`/field-book/heads/${kind}-1440.webp 1440w, /field-book/heads/${kind}-2048.webp 2048w`} sizes="(min-width: 1600px) 1640px, 100vw" width="2048" height="1024" />
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="2048" height="1024" alt={alt} fetchpriority="high" decoding="async" />
+</picture>

@@ -58,4 +58,23 @@ function D.canvas(image, ox, oy)
   return c
 end
 
+-- A 1px ink outline around everything solid in the image, as the Field Book draws in ink.
+-- Translucent paint (ground shadows, glows) counts as empty, so the outline sits over it.
+function D.outline(image, hex)
+  local pc = app.pixelColor
+  local ink = D.color(hex)
+  local solid = function(x, y)
+    return x >= 0 and y >= 0 and x < image.width and y < image.height and pc.rgbaA(image:getPixel(x, y)) >= 200
+  end
+  local marks = {}
+  for y = 0, image.height - 1 do
+    for x = 0, image.width - 1 do
+      if not solid(x, y) and (solid(x - 1, y) or solid(x + 1, y) or solid(x, y - 1) or solid(x, y + 1)) then
+        marks[#marks + 1] = { x, y }
+      end
+    end
+  end
+  for _, m in ipairs(marks) do image:drawPixel(m[1], m[2], ink) end
+end
+
 return D

@@ -38,6 +38,10 @@ const ASSET_TYPES = `
   Content-Type: text/plain; charset=utf-8
 /favicon.svg
   Cache-Control: public, max-age=604800
+# The search menu's full-text index; short-lived so new writing shows up in search the same day.
+/search-index.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 # Tiled maps are JSON; label them so Cloudflare compresses them.
 /village/*.tmj

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import type { SearchEntry } from './CommandMenu';
 import landmarks from '../village/landmarks.json';
+import { readingStats } from '../lib/markdown';
 import '../styles/site-search.css';
 
 const pages: SearchEntry[] = [
@@ -14,19 +15,28 @@ const pages: SearchEntry[] = [
   { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'studio', keywords: ['about', 'daniel', 'design engineering', 'profile'] },
   { title: 'Colophon', description: 'How this site is made, and the work it borrows from', href: '/colophon/', group: 'Destinations', icon: 'book', keywords: ['design', 'inspiration', 'type', 'stack'] },
 ];
-const projects: SearchEntry[] = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).map(project => ({
+const outline = (headings: { depth: number; slug: string; text: string }[]) =>
+  headings.filter(({ depth }) => depth === 2).map(({ slug, text }) => ({ slug, text }));
+const projects: SearchEntry[] = await Promise.all((await getCollection('work')).sort((a, b) => a.data.order - b.data.order).map(async project => ({
   title: project.data.title, description: project.data.summary, href: `/work/${project.id}/`, group: 'Case studies', icon: 'work', keywords: [project.data.category, ...project.data.tags], badge: project.data.status === 'draft' ? 'Draft' : undefined,
-}));
+  meta: project.data.category, outline: outline((await render(project)).headings),
+})));
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const posts: SearchEntry[] = await Promise.all((await getCollection('writing'))
   .filter(post => post.data.status === 'published')
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .map(async post => ({
-    title: post.data.title, description: post.data.summary, href: `/writing/${post.id}/`, group: 'Writing', icon: 'book',
-    keywords: [...post.data.tags, ...(await render(post)).headings.map(({ text }) => text)],
-    badge: post.data.series ? 'Chapter' : undefined,
-  })));
+  .map(async post => {
+    const { headings } = await render(post);
+    return {
+      title: post.data.title, description: post.data.summary, href: `/writing/${post.id}/`, group: 'Writing', icon: 'book',
+      keywords: [...post.data.tags, ...headings.map(({ text }) => text)],
+      badge: post.data.series ? 'Chapter' : undefined,
+      meta: `${date.format(post.data.date)} · ${readingStats(post.body).minutes} min read`,
+      outline: outline(headings),
+    } satisfies SearchEntry;
+  }));
 const places: SearchEntry[] = landmarks.map(place => ({
-  title: place.city, description: place.description, href: `/village/?place=${place.id}`, place: place.id, group: 'Places in my world', icon: 'pin', keywords: [place.name, place.story, 'travel', 'city'],
+  title: place.city, description: place.description, href: `/village/?place=${place.id}`, place: place.id, group: 'Places in my world', icon: 'pin', keywords: [place.name, 'travel', 'city'], text: place.story, meta: place.name,
 }));
 ---
 <div data-command-root data-entries={JSON.stringify([...pages, ...places, ...projects, ...posts])}></div>

@@ -6,12 +6,15 @@ import '../styles/field-theme.css';
 import '../styles/technical-editorial.css';
 import '../styles/writing-reader.css';
 import '../styles/mobile-site.css';
+import '../styles/desk.css';
+import '../styles/desk-writing.css';
 import ContentNav from '../components/ContentNav.astro';
 import SiteConsole from '../components/SiteConsole.astro';
 import SearchMenu from '../components/SearchMenu.astro';
 import FieldIndex from '../components/FieldIndex.astro';
 import FieldFooter from '../components/FieldFooter.astro';
 import SeoHead, { type Props as SeoProps } from '../components/SeoHead.astro';
+import { paints, type Paint } from '../lib/paints';
 
 interface Props extends SeoProps {
   /** Full-screen village page. */
@@ -19,14 +22,18 @@ interface Props extends SeoProps {
   /** Active content section for the site nav. */
   section?: 'home' | 'studio' | 'work' | 'writing' | 'village' | 'contact';
   mastheadContext?: string;
+  /** The painted head this page opens on, on desktop. */
+  paint?: Paint;
 }
 
-const { village = false, section, mastheadContext, ...seo } = Astro.props;
+const { village = false, section, mastheadContext, paint, ...seo } = Astro.props;
 
 const routes = { home: '#b4d9b1', studio: '#b4d9b1', work: '#b8d5f5', writing: '#dced94', village: '#d6bdf8', contact: '#f0aaa6' } as const;
 const route = section ? routes[section] : '#f2d9ae';
 const indexCurrent = section === 'home' ? 'studio' : section ?? 'none';
 const hasMasthead = Astro.slots.has('masthead');
+// The masthead sits on the head band at the top of the page, so it takes the band's colour there.
+const wall = paint ? `;--wall:${paints[paint].wall};--floor:${paints[paint].floor}` : '';
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -47,7 +54,7 @@ const hasMasthead = Astro.slots.has('masthead');
     <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
     {village && <script is:inline src="/village/early-boot.js" defer></script>}
   </head>
-  <body id="site-top" class:list={['content-body', { 'village-body': village }]} style={`--route:${route}`}>
+  <body id="site-top" class:list={['content-body', { 'village-body': village }]} style={`--route:${route}${wall}`} data-paint={paint}>
     <slot name="overlay" />
     <SearchMenu />
     <a class="skip-link" href="#main">{village ? 'Skip to destinations' : 'Skip to content'}</a>
@@ -60,7 +67,9 @@ const hasMasthead = Astro.slots.has('masthead');
     <script>
       // No-op on the village, which has no Index dialog.
       import { setupIndex } from '../scripts/field-index';
+      import { setupDeskMast } from '../scripts/desk-mast';
       setupIndex();
+      setupDeskMast();
     </script>
   </body>
 </html>

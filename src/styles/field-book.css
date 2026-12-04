@@ -360,6 +360,21 @@ body.fb-index-open .fb-grain { animation-play-state: paused; }
   .fb-num { font-size: 58vw; }
   .fb-bench-wrap { margin: 0 -20px; }
   .fb-room--work .fb-bench { padding-inline: 20px; }
+  .fb-room--work .fb-footnote { padding-inline: 20px; }
+}
+/* Phones: the wrap already runs edge to edge, so the swipeable row keeps its own margin at 0
+   (otherwise the first tag starts 20px off-screen) and pads itself back in from the edge. */
+@media (max-width: 720px) {
+  .fb-room--work .fb-bench-wrap { gap: 4px; }
+  .fb-room--work .fb-bench { margin-inline: 0; padding: 30px 20px 14px; }
+  .fb-room--work .fb-btag { gap: 9px; padding: 14px 16px 16px; }
+  .fb-room--work .fb-btag-art { aspect-ratio: 2 / 1; }
+  .fb-room--work .fb-btag h3 { font-size: 26px; }
+  .fb-room--work .fb-bench-pager { padding-inline: 14px; }
+  .fb-room--work .fb-footnote {
+    margin-top: 10px; max-width: 36ch;
+    font: 400 14px/1.5 var(--sans); letter-spacing: 0; text-transform: none; opacity: .85;
+  }
 }
 @media (max-width: 700px) {
   .fb-mast { padding-block: 3px; }

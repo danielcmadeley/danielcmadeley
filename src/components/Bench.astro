@@ -1,23 +1,59 @@
 ---
 // "On the bench": the three live tools as specimen tags. Used on the homepage and the Work page.
+// Where the tags become a swipeable row (phone homepage), the pager under them shows and moves the position.
 import ProjectArt from './ProjectArt.astro';
 
 import { bench } from '../lib/bench';
 import Icon from './Icon.astro';
 ---
-<ul class="fb-bench" aria-label="On the bench">
-  {bench.map((t) => (
-    <li class="fb-btag">
-      <div class="fb-btag-head">
-        <span class="fb-hole" aria-hidden="true"></span>
-        <span class="fb-specimen">Specimen {t.specimen}</span>
-        <span class="fb-stamp">{t.status}</span>
-      </div>
-      <div class="fb-btag-art"><ProjectArt kind={t.art} /></div>
-      <h3>{t.name}</h3>
-      <p class="fb-btag-what">{t.what}</p>
-      <p class="fb-btag-check"><span>Check</span>{t.check}</p>
-      <a class="fb-btag-link" href={t.href}>{t.link} <Icon name="arrow-up-right" /></a>
-    </li>
-  ))}
-</ul>
+<div class="fb-bench-row" data-fb-bench>
+  <ul class="fb-bench" aria-label="On the bench" data-fb-bench-list>
+    {bench.map((t) => (
+      <li class="fb-btag">
+        <div class="fb-btag-head">
+          <span class="fb-hole" aria-hidden="true"></span>
+          <span class="fb-specimen">Specimen {t.specimen}</span>
+          <span class="fb-stamp">{t.status}</span>
+        </div>
+        <div class="fb-btag-art"><ProjectArt kind={t.art} /></div>
+        <h3>{t.name}</h3>
+        <p class="fb-btag-what">{t.what}</p>
+        <p class="fb-btag-check"><span>Check</span>{t.check}</p>
+        <a class="fb-btag-link" href={t.href}>{t.link} <Icon name="arrow-up-right" /></a>
+      </li>
+    ))}
+  </ul>
+  <div class="fb-bench-pager" data-fb-bench-pager hidden>
+    {bench.map((t, i) => (
+      <button type="button" aria-label={`Show ${t.name}`} aria-current={i === 0 ? 'true' : undefined} data-i={i}>
+        <span aria-hidden="true">{t.specimen}</span>
+      </button>
+    ))}
+  </div>
+</div>
+<script>
+  // Only a row that scrolls sideways needs the pager; a grid or a stacked list keeps it hidden.
+  for (const row of document.querySelectorAll<HTMLElement>('[data-fb-bench]')) {
+    const list = row.querySelector<HTMLElement>('[data-fb-bench-list]')!;
+    const pager = row.querySelector<HTMLElement>('[data-fb-bench-pager]')!;
+    const cards = [...list.children] as HTMLElement[];
+    const dots = [...pager.querySelectorAll<HTMLButtonElement>('button')];
+
+    new ResizeObserver(() => { pager.hidden = list.scrollWidth <= list.clientWidth + 2; }).observe(list);
+
+    const mark = (n: number) => dots.forEach((d, i) => (i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) mark(cards.indexOf(e.target as HTMLElement));
+    }, { root: list, threshold: 0.6 });
+    cards.forEach((c) => seen.observe(c));
+
+    pager.addEventListener('click', (e) => {
+      const dot = (e.target as Element).closest<HTMLButtonElement>('button');
+      if (!dot) return;
+      const card = cards[Number(dot.dataset.i)];
+      const pad = parseFloat(getComputedStyle(list).scrollPaddingLeft) || 0;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      list.scrollTo({ left: card.offsetLeft - pad, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+</script>

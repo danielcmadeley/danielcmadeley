@@ -138,8 +138,10 @@ const schema = [
     <div class="writing-sheet">
       <header class="page-head">
         <p class="eyebrow">{isChapter ? `Making Structures / Chapter ${String(chapterNumber).padStart(2, '0')}` : 'Writing / Field note'}</p>
+        <p class="sheet-meta"><span>{words.toLocaleString('en-GB')} words</span><span>{readingMinutes} min read</span><span>{profile.name}</span></p>
         <h1>{post.data.title}</h1>
         <p class="page-lede">{post.data.summary}</p>
+        <p class="sheet-dots" aria-hidden="true"></p>
       </header>
       <dl class="editorial-meta">
         <dt>Date:</dt><dd><time datetime={published}>{formatDate(post.data.date)}</time></dd>
@@ -155,7 +157,7 @@ const schema = [
       <div class="prose">
         {post.data.figure === 'house' ? <HouseLoadFigure /> : post.data.figure === 'wind' ? <PortalWindFigure /> : post.data.figure && <FieldPlate kind={post.data.figure} id="opening-figure" />}
         <Content />
-        <p class="chapter-end">End of {isChapter ? 'chapter' : 'note'}</p>
+        <p class="chapter-end"><span>End of {isChapter ? 'chapter' : 'note'}</span></p>
       </div>
       <aside class="author-note" aria-label="About the author">
         <p>
@@ -174,9 +176,12 @@ const schema = [
         <a href={shareUrl} rel="noopener" target="_blank">Share on LinkedIn <Icon name="arrow-up-right" /></a>
       </footer>
     </div>
+    <nav class="section-ruler" aria-label="Sections on this page" data-section-ruler hidden></nav>
   </article>
   <script>
     import { setupWritingReader } from '../../scripts/writing-reader';
+    import { setupDeskReader } from '../../scripts/desk-reader';
     setupWritingReader();
+    setupDeskReader();
   </script>
 </Layout>

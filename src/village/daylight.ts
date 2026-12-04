@@ -69,9 +69,9 @@ export function sunElevation(date: Date, latitude: number, longitude: number) {
 /** Colour grade by sun elevation: multiplied over the world. */
 const grades: [elevation: number, rgb: [number, number, number]][] = [
   [12, [255, 255, 255]], // day
-  [5, [255, 238, 214]], // golden hour
-  [0, [255, 184, 142]], // sunset
-  [-4, [206, 150, 178]], // afterglow, toward the Field Book lilac
+  [5, [255, 244, 226]], // golden hour
+  [0, [255, 214, 182]], // sunset: warm but light, so grass stays green
+  [-4, [200, 186, 204]], // afterglow: a hint of lilac, not enough to turn paths mauve
   [-8, [108, 126, 160]], // blue hour
   [-14, [52, 78, 98]], // night, toward the book's deep green
 ];

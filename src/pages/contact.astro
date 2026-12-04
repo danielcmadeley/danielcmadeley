@@ -2,6 +2,7 @@
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
+import HeadPainting from '../components/HeadPainting.astro';
 import { profile, xUrl } from '../lib/profile';
 import { breadcrumbs, ids, webPage } from '../lib/seo';
 
@@ -36,13 +37,15 @@ const schema = [
 <Layout
   title="Contact"
   section="contact"
+  paint="contact"
   description={description}
   schema={schema}
 >
   <div class="page wrap">
-    <header class="page-head">
+    <header class="page-head has-paint">
       <p class="eyebrow">06 / Contact — The post office</p>
       <PageArt kind="contact" />
+      <HeadPainting kind="contact" />
       <h1>Let’s talk.</h1>
       <p class="page-lede">
         What does the engineer at the other end of your tool need to decide? Tell me how they do it today,
@@ -69,10 +72,10 @@ const schema = [
 
       <section aria-labelledby="elsewhere-title">
         <h2 id="elsewhere-title" class="section-title" data-kicker="Find me">Elsewhere</h2>
-        <p class="fine-print">
-          {profile.linkedin && <><a class="inline-link" href={profile.linkedin} rel="me">LinkedIn</a> · </>}
-          <a class="inline-link" href={xUrl} rel="me">X</a> ·
-          <a class="inline-link" href={profile.github} rel="me">GitHub</a> ·
+        <p class="fine-print elsewhere-links">
+          {profile.linkedin && <><a class="inline-link" href={profile.linkedin} rel="me">LinkedIn</a><span class="sep">{' · '}</span></>}
+          <a class="inline-link" href={xUrl} rel="me">X</a><span class="sep">{' · '}</span>
+          <a class="inline-link" href={profile.github} rel="me">GitHub</a><span class="sep">{' · '}</span>
           <a class="inline-link" href="/studio/">About me</a>
         </p>
       </section>

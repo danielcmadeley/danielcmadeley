@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
+import HeadPainting from '../components/HeadPainting.astro';
 import ProjectArt from '../components/ProjectArt.astro';
 import { profile, xUrl } from '../lib/profile';
 import { breadcrumbs, ids, webPage } from '../lib/seo';
@@ -29,11 +30,12 @@ const schema = [
   breadcrumbs('/studio/', [['Studio', '/studio/']]),
 ];
 ---
-<Layout title="About Daniel Madeley — computational engineer & software designer" section="studio" description={description} ogType="profile" schema={schema}>
+<Layout title="About Daniel Madeley — computational engineer & software designer" section="studio" paint="studio" description={description} ogType="profile" schema={schema}>
   <div class="page column">
-    <header class="page-head home-intro">
+    <header class="page-head home-intro has-paint">
       <p class="eyebrow">02 / Studio — How I work</p>
       <PageArt kind="studio" />
+      <HeadPainting kind="studio" />
       <h1>Software an engineer can check.</h1>
       <p>
         I’m a computational engineer. I write software for people designing buildings: frame editors,

@@ -25,11 +25,13 @@ return {
   -- Construction site: concrete, slate hoarding, neon cyan tech, hazard stripes.
   concrete = "#cbc8bd", concreteDark = "#b8b4a8", concreteLight = "#d9d6cc", oil = "#a9a597",
   slate = "#33433e", slateMid = "#45574f", slateLight = "#5c6f66",
-  neon = "#5fd3c6", neonLight = "#b4f1e9", neonDark = "#3a9f95",
-  hazard = "#e8c25a", hazardDark = "#2b2f2c", primer = "#b5654a", primerDark = "#8e4a36",
+  -- Tech glows and robot eyes use the Field Book orange, like the painted robot's eyes and boots.
+  neon = "#ff7a45", neonLight = "#ffc8a6", neonDark = "#c9532d",
+  hazard = "#ff7a45", hazardDark = "#1f2b25", primer = "#b5654a", primerDark = "#8e4a36",
   steelBlue = "#7d8b93", steelBlueDark = "#5b6870", steelBlueLight = "#a3b0b6",
   towerGlass = "#93bfc4", towerGlassDark = "#6b979e", towerGlassLight = "#cfe9e8", towerSky = "#b7dad8",
-  robot = "#e9ecea", robotShade = "#b9c2c0", robotDark = "#8e9896", spark = "#fff4c2",
+  -- Robots wear the painted robot's warm cream shell rather than cool white.
+  robot = "#f1e8d0", robotShade = "#cdbf9c", robotDark = "#8f8670", spark = "#fff4c2",
   -- Village detail pass.
   grassBlade = "#9db47e", wallShadow = "#d8cba7", wallEdge = "#b9ab88",
   hedge = "#5f7a55", hedgeLight = "#7f9a6c", hedgeDark = "#4a6344",
@@ -45,6 +47,9 @@ return {
   sageWall = "#dfe5d3", sageStripe = "#d1d9c3", skyWindow = "#b7dad8",
   cork = "#c9a97a", corkDark = "#b08e5e", bookRed = "#a8574a", bookBlue = "#4f6f8c", bookGreen = "#5f7a55",
   bookGold = "#c9a14a", fire = "#f0a24a", fireLight = "#ffd27a",
+  -- The engineer, as painted: lilac boiler suit, white tee, dark curls, cream trainers, orange socks.
+  suit = "#8f78bd", suitDark = "#6c5897", suitLight = "#ab98d6", tee = "#fbf6ea",
+  curls = "#3a2a22", curlsLight = "#5b4335", trainer = "#f3ecdc", trainerSole = "#c9bfa6", sock = "#ff6a3a", pencil = "#f0c24a",
   -- Villagers.
   straw = "#dcbf73", strawDark = "#b99a50", apron = "#58784e", plum = "#7a5a73", plumDark = "#5f4459",
   grey = "#b9b6ad", greyDark = "#8f8c84", hoodie = "#d9824a", hoodieDark = "#b8683a",

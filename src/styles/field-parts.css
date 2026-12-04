@@ -58,6 +58,23 @@
 .fb-btag-check { border-top: 1.5px dashed var(--fb-ink); padding-top: 9px; font-size: 14px; line-height: 1.45; }
 .fb-btag-check span { display: block; font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fb-muted); }
 .fb-btag-link { margin-top: auto; font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; color: var(--fb-ink); }
+/* min-width: 0 so a grid parent can't widen the row to fit every tag; the list scrolls instead. */
+.fb-bench-row { min-width: 0; }
+/* Pager for the swipeable row: specimen numbers, the one in view filled. Each button is a 44px target. */
+.fb-bench-pager { display: flex; gap: 2px; }
+.fb-bench-pager[hidden] { display: none; }
+.fb-bench-pager button {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 2px;
+  border: 0; background: none; color: var(--fb-ink); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fb-bench-pager span {
+  padding: 5px 8px; border: 1.5px solid currentColor; border-radius: 3px;
+  font: 500 11px/1 var(--mono); letter-spacing: .06em;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+.fb-bench-pager [aria-current] span { background: var(--fb-ink); color: var(--fb-paper); }
+.fb-bench-pager :focus-visible { outline: 3px solid var(--fb-orange); outline-offset: -4px; }
 
 
 /* Index ------------------------------------------------------------------ */
@@ -141,9 +158,19 @@
 
 
 @media (max-width: 720px) {
-  .fb-bench { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px -20px 0; padding: 34px 20px 16px; }
-  .fb-btag { scroll-snap-align: center; }
-  .fb-stamp { font-size: 10px; }
+  .fb-bench {
+    position: relative; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(84%, 360px);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; overscroll-behavior-x: contain;
+    scrollbar-width: none; margin: 18px -20px 0; padding: 34px 20px 16px;
+  }
+  .fb-bench::-webkit-scrollbar { display: none; }
+  /* Snap to the left edge, so the next tag always peeks in from the right. */
+  .fb-btag { scroll-snap-align: start; }
+  .fb-btag-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: -10px; }
+  /* Keep "Specimen 03.1" and the stamp each on one line; on very narrow phones the stamp drops below. */
+  .fb-btag-head { flex-wrap: wrap; row-gap: 8px; }
+  .fb-specimen { white-space: nowrap; letter-spacing: .04em; }
+  .fb-stamp { font-size: 10px; letter-spacing: .02em; padding: 4px 6px; white-space: nowrap; }
   .fb-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 14px; }
   .fb-tag { --tilt: -1.5deg; }
   .fb-tag:nth-child(even) { --tilt: 1.5deg; }

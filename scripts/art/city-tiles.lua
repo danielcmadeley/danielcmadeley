@@ -1,6 +1,6 @@
 -- Native pixel architecture for seven full city districts. 16 tiles wide.
 local D = dofile('scripts/art/draw.lua')
-local image = Image(256, 1280, ColorMode.RGB)
+local image = Image(256, 1680, ColorMode.RGB)
 image:clear(app.pixelColor.rgba(0,0,0,0))
 local styles = {
   {'#bb8065','#d7a083','#795848','#637078','terrace'}, -- Derby brick
@@ -125,7 +125,8 @@ c=tile(803);c.rect(0,0,16,16,'#999d8b');for y=2,14,4 do c.rect(0,y,16,1,'#747f70
 c=tile(804);for x=1,15,4 do c.rect(x,3,1,13,'#4f6a60') end;c.rect(0,3,16,2,'#728779')
 dofile('scripts/art/city-streets.lua')(image, D)
 dofile('scripts/art/country-tiles.lua')(image, D)
-local spr=Sprite(256,1280,ColorMode.RGB)
+dofile('scripts/art/city-blocks.lua')(image, D)
+local spr=Sprite(256,1680,ColorMode.RGB)
 spr:newCel(spr.layers[1],1,image,Point(0,0))
 spr:saveAs('art/city-tiles.aseprite')
 image:saveAs('public/village/city-tiles.png')

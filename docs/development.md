@@ -53,7 +53,7 @@ Content destinations are available as ordinary links without JavaScript (homepag
 - `public/village/cities/*.tmj` contains seven equally sized city areas.
 - `public/village/world.tmj` combines the areas and countryside into the playable world.
 - `scripts/art/city-tiles.lua` authors the city architecture and street furniture.
-- `scripts/art/add-life-places.mjs` builds the seven city layouts.
+- `scripts/art/osm-districts.mjs` builds the seven city districts from cached OpenStreetMap data in `scripts/art/osm/data` (`npm run art:osm` refetches it from Overpass); `compose-world.mjs` lays out the country between them.
 - `scripts/art/compose-world.mjs` composes their tiles, residents, landmarks and arrivals into one world.
 - `src/village/landmarks.json` holds the place names, personal stories and minimap positions.
 
@@ -63,7 +63,7 @@ Social cards for sharing (`public/og/*.png`, 1200×630) are rendered by `npm run
 
 `npm run art:cities` regenerates the city atlas, city maps and combined world. This overwrites generated city layouts; make layout changes in the generator. It preserves the original Cotswolds area.
 
-See [the district overview](world-previews/districts.png) for all eight areas at the same scale.
+See [the district overview](world-previews/districts.png) for all eight areas at the same scale. `node scripts/art/render-map.mjs <map.tmj> <out.png> [x0 y0 w h scale]` renders any map, or part of one, to a PNG for review; the previews in `docs/world-previews/` are made with it.
 
 ## Planning and handoff
 

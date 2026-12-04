@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { getCollection } from 'astro:content';
+import { profile } from '../lib/profile';
 import '../styles/site-console.css';
 const { routeShortcuts = true } = Astro.props;
 
@@ -12,6 +13,7 @@ const posts = (await getCollection('writing'))
     href: `/writing/${post.id}/`,
     date: post.data.date.toISOString(),
     tags: post.data.tags,
+    summary: post.data.summary,
   }));
 
 const projects = (await getCollection('work'))
@@ -21,29 +23,55 @@ const projects = (await getCollection('work'))
     href: `/work/${project.id}/`,
     category: project.data.category,
     status: project.data.status,
+    tags: project.data.tags,
+    summary: project.data.summary,
   }));
 
-const catalog = { posts, projects };
+const catalog = {
+  posts,
+  projects,
+  profile: {
+    name: profile.name, role: profile.role, tagline: profile.tagline, location: profile.location, email: profile.email,
+    links: [['Site', profile.site], ['GitHub', profile.github], ['LinkedIn', profile.linkedin], ['X', `https://x.com/${profile.x}`], ['Studio', profile.studio.url]],
+  },
+};
+const quick = [['help', 'help'], ['search', 'search '], ['posts', 'posts'], ['projects', 'projects'], ['toc', 'toc'], ['beam', 'beam 6 5']];
 ---
-<dialog class="console-layer" id="site-console" aria-labelledby="console-title" data-route-shortcuts={routeShortcuts ? '' : undefined} data-catalog={JSON.stringify(catalog)} data-lenis-prevent>
+<dialog class="console-layer" id="site-console" aria-labelledby="console-title" aria-describedby="console-keys" data-route-shortcuts={routeShortcuts ? '' : undefined} data-catalog={JSON.stringify(catalog)} data-lenis-prevent>
   <div class="console-window">
-    <div class="console-bar">
-      <Icon name="console" />
-      <h2 id="console-title">Field Book Console</h2>
-      <button type="button" class="console-close" data-console-close aria-label="Close console"><Icon name="close" /></button>
-    </div>
-    <div class="console-quick" aria-label="Suggested commands">
-      {['help', 'posts', 'projects', 'clear'].map(command => <button type="button" data-console-command={command}>{command}</button>)}
-    </div>
+    <header class="console-head">
+      <div class="console-heading">
+        <span class="console-folio" aria-hidden="true">Field Book / Console</span>
+        <h2 id="console-title">Console</h2>
+      </div>
+      <div class="console-quick" aria-label="Suggested commands">
+        {quick.map(([label, command]) => <button type="button" data-console-command={command}>{label}</button>)}
+      </div>
+      <button type="button" class="console-close" data-console-close aria-label="Close console"><kbd>Esc</kbd><Icon name="close" /></button>
+    </header>
     <div class="console-screen" id="console-log" role="log" aria-label="Command output" tabindex="0">
-      <p class="console-line-banner">Run a command or choose one above. Use <code>open &lt;title&gt;</code> to jump to a note or project.</p>
+      <div class="console-welcome">
+        <p class="console-welcome-title">A command line for the Field Book.</p>
+        <p>Find notes, jump around this page, or run a quick beam check. Type <button type="button" class="console-inline" data-console-command="help">help</button> to see everything, and press <kbd>Tab</kbd> to complete.</p>
+      </div>
     </div>
+    <div class="console-suggest" id="console-suggest" hidden></div>
     <form class="console-form" id="console-form">
       <label class="visually-hidden" for="console-input">Command</label>
-      <span aria-hidden="true">$</span>
-      <input id="console-input" name="command" placeholder="Enter a command" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
-      <button type="submit">Run <Icon name="arrow-right" /></button>
+      <span class="console-prompt" aria-hidden="true">›</span>
+      <div class="console-field">
+        <span class="console-ghost" aria-hidden="true"><span data-ghost-typed></span><span data-ghost-rest></span></span>
+        <input id="console-input" name="command" placeholder="Type a command, or help" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" aria-autocomplete="inline" aria-controls="console-suggest" />
+      </div>
+      <button type="submit" class="console-run">Run <Icon name="arrow-right" /></button>
     </form>
+    <footer class="console-foot" id="console-keys">
+      <span><kbd>Tab</kbd> Complete</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> History</span>
+      <span><kbd>Ctrl</kbd><kbd>L</kbd> Clear</span>
+      <span><kbd>Esc</kbd> Close</span>
+      <span class="console-foot-note"><kbd>`</kbd> opens the console anywhere</span>
+    </footer>
   </div>
 </dialog>
 <script>

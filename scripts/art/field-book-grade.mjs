@@ -18,7 +18,7 @@ import sharp from "sharp";
 const root = "public/village";
 const ledgerPath = "scripts/art/field-book-grade.json";
 export const sheets = [
-  "tiles.png", "city-tiles.png", "engineer.png", "robots.png", "villagers.png", "souvenirs.png",
+  "tiles.png", "city-tiles.png", "engineer.png", "robots.png", "villagers.png", "souvenirs.png", "vehicles.png",
   ...["cardiff", "cotswolds", "derby", "leeds", "london", "nottingham", "oxford", "peak-district", "reading"]
     .map((city) => `landmarks/${city}.png`),
   "poster.png",
@@ -74,55 +74,66 @@ const LIME = oklch(hex("#dced94")); // fresh grass and leaves
 const LILAC = oklch(hex("#d6bdf8")); // plums and purples
 const BLUE = oklch(hex("#6f93d8")); // slate roofs, Royal Mail blue, overalls
 
-/** One colour, graded. Exported for tests and for the colours drawn in code (game.ts, bootstrap.ts). */
+/**
+ * One colour, graded. Exported for tests and for the colours drawn in code (game.ts, bootstrap.ts).
+ *
+ * The world is painted in the Field Book's own colours, the way the painted heads are: lime ground,
+ * paper paths and limewash, blue water, deep book-cover greens for leaves, orange for brick and
+ * the post box, lilac for flowers, and ink for every dark. Each hue family is pulled most of the way
+ * onto its anchor, so the village reads as part of the same book rather than a separate game.
+ */
 export function grade(rgbIn) {
   let [L, C, h] = oklch(rgbIn);
   const chromatic = smooth(0.015, 0.05, C);
+  const neutral = 1 - smooth(0.02, 0.06, C);
 
-  // Hue families, blended by how saturated the colour is.
-  if (h >= 10 && h < 70) {
-    // Terracotta, brick and pins: toward the Field Book orange.
-    const t = smooth(10, 25, h) * (1 - smooth(55, 70, h)) * chromatic;
-    h = mixHue(h, ORANGE[2], 0.55 * t);
-    C *= 1 + 0.45 * t;
-  } else if (h >= 70 && h < 100) {
-    // Ochre, straw and timber: a little warmer and cleaner.
-    C *= 1 + 0.1 * chromatic;
+  if (h >= 10 && h < 58) {
+    // Terracotta, brick, post boxes and pins: onto the Field Book orange.
+    const t = smooth(10, 22, h) * (1 - smooth(48, 58, h)) * chromatic;
+    h = mixHue(h, ORANGE[2], 0.85 * t);
+    C *= 1 + 0.7 * t;
+  } else if (h >= 58 && h < 100) {
+    // Timber, straw and stone. Pale, quiet stone and paths become paper; timber stays warm.
+    const pale = smooth(0.62, 0.78, L) * neutral;
+    h = mixHue(h, PAPER[2], 0.7 * pale);
+    C = C + (PAPER[1] * 1.15 - C) * 0.75 * pale;
+    L += (0.93 - L) * 0.4 * pale;
+    C *= 1 + 0.15 * chromatic * (1 - pale);
   } else if (h >= 100 && h < 175) {
-    // Greens: light ones lean to lime, dark ones to the deep book-cover green.
-    const light = smooth(0.55, 0.8, L);
-    // Grass keeps its sage; leaves and hedges deepen toward the cover green.
-    h = mixHue(h, light * LIME[2] + (1 - light) * INK[2], (0.15 + 0.35 * (1 - light)) * chromatic);
-    C *= 1 + (0.3 - 0.15 * light) * chromatic;
-    L += 0.015 * light * chromatic;
-  } else if (h >= 175 && h < 225) {
-    // Water and glass: hold the teal, slightly clearer.
-    C *= 1 + 0.12 * chromatic;
-  } else if (h >= 225 && h < 290) {
-    h = mixHue(h, BLUE[2], 0.5 * chromatic);
-    C *= 1 + 0.25 * chromatic;
+    // Greens. Grass and lawns go lime, like the Writing backdrop; leaves and hedges go to the deep cover green.
+    const light = smooth(0.62, 0.8, L);
+    h = mixHue(h, light * LIME[2] + (1 - light) * (INK[2] - 8), (0.35 + 0.45 * light) * chromatic);
+    C *= 1 + (0.15 + 0.95 * light) * chromatic;
+    L += (0.05 * light - 0.05 * (1 - light)) * chromatic;
+  } else if (h >= 175 && h < 290) {
+    // Water, glass and slate: Field Book blue. Teal water swings most of the way over.
+    const t = chromatic * (0.55 + 0.25 * smooth(200, 235, h));
+    h = mixHue(h, BLUE[2], t);
+    C *= 1 + 0.6 * t;
   } else {
-    h = mixHue(h, LILAC[2], 0.45 * chromatic);
-    C *= 1 + 0.2 * chromatic;
+    // Plums, lavender and every purple: lilac.
+    h = mixHue(h, LILAC[2], 0.75 * chromatic);
+    C *= 1 + 0.45 * chromatic;
+    L += 0.03 * chromatic;
   }
 
   // Lights settle onto paper; darks onto ink. Greys pick up the paper or ink tint.
-  const lightT = smooth(0.82, 0.95, L);
-  const darkT = 1 - smooth(0.25, 0.45, L);
+  const lightT = smooth(0.84, 0.95, L);
+  const darkT = 1 - smooth(0.3, 0.5, L);
   if (lightT > 0) {
-    L += (PAPER[0] - L) * 0.35 * lightT;
-    if (C < PAPER[1]) { C += (PAPER[1] - C) * 0.8 * lightT; h = mixHue(h, PAPER[2], lightT * (1 - chromatic)); }
+    L += (PAPER[0] - L) * 0.45 * lightT;
+    if (C < PAPER[1] * 1.5) { C += (PAPER[1] - C) * 0.85 * lightT; h = mixHue(h, PAPER[2], lightT * (1 - chromatic * 0.6)); }
   }
   if (darkT > 0) {
-    L += (INK[0] - L) * 0.4 * darkT;
-    h = mixHue(h, INK[2], 0.6 * darkT * (1 - chromatic * 0.5));
+    L += (INK[0] - L) * 0.55 * darkT;
+    h = mixHue(h, INK[2], 0.75 * darkT * (1 - chromatic * 0.4));
     C = C + (Math.max(C, INK[1]) - C) * darkT;
   }
   // Mid greys (stone roofs, steel, pavements) take the ink-green tint, like pencil on the book's paper.
   const midGrey = (1 - smooth(0.008, 0.025, C)) * (1 - lightT) * (1 - darkT);
-  if (midGrey > 0) { h = mixHue(h, INK[2], midGrey); C = Math.max(C, 0.022 * midGrey); }
-  // A touch more contrast, so the HUD's ink outlines and the world read as one drawing.
-  L = 0.55 + (L - 0.55) * 1.08;
+  if (midGrey > 0) { h = mixHue(h, INK[2], midGrey); C = Math.max(C, 0.024 * midGrey); }
+  // More contrast than the old soft palette, so the world holds its own next to the ink-outlined HUD.
+  L = 0.6 + (L - 0.6) * 1.14;
   return fit([Math.min(1, Math.max(0, L)), C, h]);
 }
 

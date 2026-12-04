@@ -21,6 +21,8 @@ return function(P)
     local function leg(x, lifted)
       local top = lifted and 17 or 18
       c.rect(x, top, 2, 3, look.trousers); c.rect(x, top + 3, 2, 2, look.shoe)
+      if look.sock then c.rect(x, top + 2, 2, 1, look.sock) end
+      if look.sole then c.rect(x, top + 4, 2, 1, look.sole) end
     end
     leg(5, step == 1); leg(9, step == 3)
     c.rect(7, 18, 2, 2, look.trousersDark)
@@ -57,12 +59,14 @@ return function(P)
     if step == 0 or step == 2 then
       c.rect(6, 18, 2, 4, look.trousersDark); c.rect(8, 18, 2, 4, look.trousers)
       c.rect(6, 22, 5, 1, look.shoe)
+      if look.sock then c.rect(6, 21, 4, 1, look.sock) end
     else
       local fx, bx = 9, 5
       local front, back = look.trousers, look.trousersDark
       if step == 3 then front, back = look.trousersDark, look.trousers end
       c.rect(bx, 18, 2, 4, back); c.rect(bx - 1, 22, 3, 1, look.shoe)
       c.rect(fx, 18, 2, 4, front); c.rect(fx, 22, 3, 1, look.shoe)
+      if look.sock then c.rect(bx, 21, 2, 1, look.sock); c.rect(fx, 21, 2, 1, look.sock) end
       c.rect(7, 18, 2, 1, look.trousers)
     end
     c.rect(5, 12, 6, 6, look.shirt); c.rect(5, 12, 1, 6, look.shirtDark)

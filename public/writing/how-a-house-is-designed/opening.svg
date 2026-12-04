@@ -10,7 +10,6 @@
       <path d="m0 0 6 3-6 3" stroke="#ae4024" stroke-width="1.5"/>
     </marker>
   </defs>
-  <path d="M0 0h640v290H0z" fill="#fff9ea"/>
   <g stroke="#12291f" stroke-width="1.5">
     <path d="M40 74h218v128H40zM382 74h218v128h-43V121H425v81h-43z" fill="url(#masonry)"/>
     <path d="M374 202h59v17h-59zM549 202h59v17h-59zM32 202h234v17H32z" fill="url(#hatch)"/>

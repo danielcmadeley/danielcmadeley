@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
+import HeadPainting from '../../components/HeadPainting.astro';
 import StructuresFeature from '../../components/StructuresFeature.astro';
 import { profile } from '../../lib/profile';
 import { blogNode, breadcrumbs, ids, webPage } from '../../lib/seo';
@@ -52,13 +53,15 @@ const schema = [
 <Layout
   title="Writing on structural engineering software"
   section="writing"
+  paint="writing"
   description={description}
   schema={schema}
 >
   <div class="page column" data-blog data-technical-index>
-    <header class="page-head">
+    <header class="page-head has-paint">
       <p class="eyebrow">04 / Writing — The library</p>
       <PageArt kind="writing" />
+      <HeadPainting kind="writing" />
       <h1>Writing.</h1>
       <p class="page-lede">Illustrated chapters on how buildings work, and field notes on the software I build to model and check them.</p>
       <nav class="technical-jumps" aria-label="Writing sections">
@@ -66,7 +69,9 @@ const schema = [
       </nav>
     </header>
 
+    <p class="dither-rule" aria-hidden="true"><span>Making Structures</span></p>
     <StructuresFeature showSeriesLink />
+    <p class="dither-rule" aria-hidden="true"><span>Field notes</span></p>
 
     <section class="note-catalog" aria-labelledby="writing-index-title">
       <h2 id="writing-index-title" class="section-title" data-kicker="Written in practice">Field notes</h2>

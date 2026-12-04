@@ -70,6 +70,21 @@ export interface Village {
   arrivals: Record<string, [number, number]>;
   /** Keepsakes lying on the ground, by souvenir id. */
   souvenirs: { id: string; x: number; y: number }[];
+  /** Cars, trains, boats and aircraft. */
+  vehicles: Vehicle[];
+}
+export const vehicleKinds = ["car", "taxi", "van", "bus", "lorry", "coach", "train", "tram", "boat", "punt", "plane", "helicopter"] as const;
+/** Traffic: something that drives, sails or flies along a polyline drawn in Tiled. */
+export interface Vehicle {
+  kind: (typeof vehicleKinds)[number];
+  name: string;
+  points: [number, number][];
+  /** Pixels per second along the route. */
+  speed: number;
+  /** Circle the route instead of going there and back. */
+  loop: boolean;
+  /** How far along the route it starts, 0–1. */
+  start: number;
 }
 export interface Light {
   x: number;
@@ -197,6 +212,18 @@ export function readVillage(map: TiledMap): Village {
           : [];
       }),
     ],
+    vehicles: objects.flatMap((object): Vehicle[] => {
+      const kind = property(object, "vehicle");
+      if (!vehicleKinds.includes(kind as Vehicle["kind"]) || !object.polyline || object.polyline.length < 2) return [];
+      return [{
+        kind: kind as Vehicle["kind"],
+        name: object.name,
+        points: object.polyline.map(({ x, y }): [number, number] => [object.x + x, object.y + y]),
+        speed: Number(property(object, "speed") ?? 30),
+        loop: property(object, "loop") === true,
+        start: Number(property(object, "start") ?? 0),
+      }];
+    }),
     actors: objects.flatMap((object): Actor[] => {
       const kind = property(object, "actor");
       if (!actorKinds.includes(kind as Actor["kind"])) return [];

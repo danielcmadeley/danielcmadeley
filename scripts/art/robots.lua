@@ -288,6 +288,7 @@ for _ = 2, #frames do spr:newEmptyFrame() end
 for f, draw in ipairs(frames) do
   local image = Image(S, S, ColorMode.RGB)
   draw(D.canvas(image, 0, 0))
+  D.outline(image, P.ink)
   spr:newCel(spr.layers[1], spr.frames[f], image, Point(0, 0))
   spr.frames[f].duration = f >= 7 and f <= 10 and 0.05 or 0.12
 end

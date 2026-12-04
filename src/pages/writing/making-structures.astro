@@ -1,6 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import StructuresFeature from '../../components/StructuresFeature.astro';
+import HouseSection from '../../components/HouseSection.astro';
+import Icon from '../../components/Icon.astro';
+import { readingStats } from '../../lib/markdown';
+import { profile } from '../../lib/profile';
 import { getCollection, render } from 'astro:content';
 import { breadcrumbs, webPage } from '../../lib/seo';
 const path = '/writing/making-structures/';
@@ -11,7 +15,9 @@ const chapters = (await getCollection('writing', ({ data }) =>
 const contents = await Promise.all(chapters.map(async (chapter) => ({
   chapter,
   sections: (await render(chapter)).headings.filter(({ depth }) => depth === 2),
+  stats: readingStats(chapter.body),
 })));
+const first = contents[0];
 ---
 <Layout
   section="writing"
@@ -20,7 +26,50 @@ const contents = await Promise.all(chapters.map(async (chapter) => ({
   description={description}
   schema={[webPage(path, 'CollectionPage', 'Making Structures', description), breadcrumbs(path, [['Writing', '/writing/'], ['Making Structures', path]])]}
 >
-  <div class="page column" data-technical-index>
+  <div class="page column" data-technical-index data-series-page>
+    {/* Desktop: the series opens like a reference manual. Phones and tablets keep the page below. */}
+    <div class="ms-cover">
+      <header class="ms-title">
+        <p class="ms-wordmark" aria-hidden="true">Making Structures</p>
+        <p>An illustrated guide to how buildings stand up.<br /><strong>Written and drawn by {profile.name}.</strong></p>
+      </header>
+      <p class="dither-rule" aria-hidden="true"></p>
+      <div class="ms-spread">
+        <div class="ms-read">
+          <p class="ms-drop">Every building is an argument about where the weight goes. The roof leans on the walls, the walls lean on the footings, and the footings lean on the ground. Making Structures follows that argument one drawing at a time.</p>
+          <figure class="ms-fig">
+            <img src="/writing/how-a-house-is-designed/opening.svg" width="640" height="290" loading="lazy" decoding="async" alt="Two masonry elevations: load runs straight down a solid wall, and splits to either side of an opening at the lintel." />
+          </figure>
+          <p>Each chapter starts with a section through a real kind of building and asks the engineer’s question: what holds up each part, and what holds that up?</p>
+          <p>It starts with a two-storey house, because nearly everyone has lived in one.</p>
+        </div>
+        <figure class="ms-fig ms-fig--hero">
+          <HouseSection />
+          <figcaption><span>[ Two-storey house ]</span><span>Section A—A</span></figcaption>
+        </figure>
+      </div>
+      <p class="dither-rule" aria-hidden="true"><span>Contents</span></p>
+      <div class="ms-contents">
+        <nav aria-label="Chapters">
+          {contents.map(({ chapter, sections }, index) => (
+            <section aria-labelledby={`ms-${chapter.id}`}>
+              <h2 id={`ms-${chapter.id}`}><span>{index + 1}.</span> <a href={`/writing/${chapter.id}/`}>{chapter.data.title}</a></h2>
+              <ul role="list">
+                {sections.map(({ slug, text }) => <li><a href={`/writing/${chapter.id}/#${slug}`}>{text}</a></li>)}
+              </ul>
+            </section>
+          ))}
+        </nav>
+        {first && (
+          <aside class="ms-start" aria-label="Start reading">
+            <h2>Start with chapter 01</h2>
+            <p>{first.chapter.data.summary}</p>
+            <p class="ms-stats">{first.stats.words.toLocaleString('en-GB')} words · {first.stats.minutes} min read</p>
+            <a class="button" href={`/writing/${first.chapter.id}/`}>Read chapter 01 <Icon name="arrow-right" /></a>
+          </aside>
+        )}
+      </div>
+    </div>
     <header class="page-head">
       <a class="back-link" href="/writing/">← Writing</a>
       <p class="eyebrow">04 / Writing — Illustrated series</p>

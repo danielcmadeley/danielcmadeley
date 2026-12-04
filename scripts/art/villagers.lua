@@ -130,6 +130,7 @@ local f = 1
 local function frame(draw)
   local image = Image(W, H, ColorMode.RGB)
   draw(D.canvas(image, 0, 0))
+  D.outline(image, P.ink)
   spr:newCel(spr.layers[1], spr.frames[f], image, Point(0, 0))
   spr.frames[f].duration = 0.14
   f = f + 1

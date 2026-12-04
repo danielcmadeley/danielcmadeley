@@ -40,7 +40,8 @@ import '../styles/village.css';
   <div id="village-canvas" aria-hidden="true"></div>
   <div class="village-hud" data-village-controls inert>
     <nav class="village-minimap" aria-label="Map of the places from my life">
-      <canvas id="village-minimap" width="300" height="192" aria-hidden="true"></canvas>
+      <canvas id="village-minimap" width="300" height="200" aria-hidden="true"></canvas>
+      <small class="village-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small>
       <select class="village-travel" aria-label="Travel to a place" disabled>
         <option value="">Travel to…</option>
         {landmarks.map(place => <option value={place.id}>{place.city}</option>)}
@@ -65,7 +66,7 @@ import '../styles/village.css';
   <div class="village-hud village-hud-bottom" data-village-controls inert>
     <p class="sr-only" id="village-status" role="status">Opening the village…</p>
     <section class="village-hotbar" aria-label="Your engineer and souvenirs">
-      <div class="village-portrait" role="img" aria-label="Your engineer, in a hard hat"></div>
+      <div class="village-portrait" role="img" aria-label="Your engineer, in a lilac boiler suit"></div>
       <div class="village-hotbar-body">
         <p class="village-souvenir-card" id="village-souvenir-card" aria-live="polite" hidden></p>
         <ol class="village-slots">
@@ -78,7 +79,7 @@ import '../styles/village.css';
             </li>
           ))}
         </ol>
-        <p class="village-souvenir-count"><span id="village-souvenir-count">0</span> / {souvenirs.length} souvenirs</p>
+        <p class="village-souvenir-count"><span id="village-souvenir-count">0</span> / {souvenirs.length}<span class="village-souvenir-word"> souvenirs</span></p>
       </div>
     </section>
     <nav class="village-hud-links" aria-label="Village destinations">
