@@ -5,12 +5,14 @@ import PageArt from '../components/PageArt.astro';
 import HeadPainting from '../components/HeadPainting.astro';
 import { profile, xUrl } from '../lib/profile';
 import { breadcrumbs, ids, webPage } from '../lib/seo';
+import '../styles/contact.css';
 
 const email = profile.email;
 const [emailUser, emailDomain] = email.split('@');
 const subject = encodeURIComponent('Work with Daniel Madeley');
+// The three questions the page asks, ready to answer.
 const body = encodeURIComponent(
-  'Hi Daniel,\n\nI would like to talk about:\n\n',
+  'Hi Daniel,\n\nWho the tool is for, and what they need to decide:\n\n\nHow they do it today:\n\n\nWhat a useful result would look like:\n\n',
 );
 const mailto = `mailto:${email}?subject=${subject}&body=${body}`;
 
@@ -41,7 +43,7 @@ const schema = [
   description={description}
   schema={schema}
 >
-  <div class="page wrap">
+  <div class="page wrap contact">
     <header class="page-head has-paint">
       <p class="eyebrow">06 / Contact — The post office</p>
       <PageArt kind="contact" />
@@ -59,7 +61,11 @@ const schema = [
         <a class="email-link" href={mailto}>{emailUser}<wbr />@{emailDomain}</a>
         <p class="actions">
           <a class="button" href={mailto}><Icon name="mail" /> Open in mail app</a>
+          <button class="button button-quiet copy-address" type="button" data-copy={email} hidden>
+            <Icon name="copy" /> <span data-copy-label>Copy address</span>
+          </button>
         </p>
+        <p class="sr-only" aria-live="polite" data-copy-status></p>
         <p class="fine-print">Replies usually within a few weekdays. Mention the village if you found this place through the map.</p>
       </section>
 
@@ -82,3 +88,34 @@ const schema = [
     </div>
   </div>
 </Layout>
+
+<script>
+  // Not everyone has a mail app set up: offer the address to paste instead. Hidden until it can work.
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const label = button?.querySelector('[data-copy-label]');
+  const status = document.querySelector('[data-copy-status]');
+  if (button && label && navigator.clipboard) {
+    button.hidden = false;
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        label.textContent = 'Copied';
+        button.dataset.copied = '';
+        if (status) status.textContent = 'Email address copied';
+      } catch {
+        // The clipboard was refused: select the address so it can be copied by hand.
+        const address = document.querySelector('.email-link');
+        if (address) getSelection()?.selectAllChildren(address);
+        label.textContent = 'Selected: copy it';
+        if (status) status.textContent = 'The address is selected, ready to copy';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = 'Copy address';
+        delete button.dataset.copied;
+        if (status) status.textContent = '';
+      }, 2200);
+    });
+  }
+</script>

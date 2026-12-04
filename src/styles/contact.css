@@ -1,0 +1,39 @@
+/*
+ * Contact page (/contact/). Loaded after the shared content styles and scoped to .contact.
+ * Below desktop the page takes the desktop's quieter forms: the address on one line, the offers as a
+ * numbered ruled list instead of five boxed cards, and the other places as pills big enough to tap.
+ * Every size gets a Copy address button beside Open in mail app, for people without a mail app set up.
+ */
+.content-body .contact .work-with-mail .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.content-body .contact .copy-address { cursor: pointer; font: inherit; font-weight: 600; }
+.content-body .contact .copy-address[data-copied] { background: var(--route); }
+.content-body .contact .copy-address .icon { width: 18px; height: 18px; }
+
+@media (max-width: 1023px) {
+  /* The address is 30 characters of mono (0.6em each): at 4.7vw it fits the column, so it never breaks at the @. */
+  .content-body .contact .email-link { font-size: min(1.75rem, 4.7vw); white-space: nowrap; }
+
+  .content-body .contact .work-with .rows { counter-reset: offer; gap: 0; border-top: 1.5px solid var(--fb-ink); }
+  .content-body .contact .row-plain {
+    display: grid; grid-template-columns: 2.25rem minmax(0, 1fr);
+    padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none;
+    color: var(--fb-ink); font: 400 1.125rem/1.35 var(--display); letter-spacing: -0.01em;
+    counter-increment: offer;
+  }
+  .content-body .contact .row-plain::before {
+    content: counter(offer, decimal-leading-zero); padding-top: .3em;
+    font: 500 11px/1 var(--mono); color: var(--fb-muted);
+  }
+
+  .content-body .contact .elsewhere-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 0; }
+  .content-body .contact .elsewhere-links a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+    border: 1.5px solid var(--fb-ink); border-radius: 999px; color: var(--fb-ink);
+    font: 600 15px/1 var(--sans); text-decoration: none;
+  }
+  .content-body .contact .elsewhere-links .sep { display: none; }
+}
+
+@media (max-width: 599px) {
+  .content-body .contact .work-with-mail .actions .button { flex: 1 1 auto; justify-content: center; }
+}
