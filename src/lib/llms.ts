@@ -26,7 +26,7 @@ export async function llmsTxt() {
     "",
     `> ${defaultDescription}`,
     "",
-    `${profile.name} is a ${profile.role.toLowerCase()} based in the ${profile.location}. Daniel designs and builds software for structural engineers: frame editors, tools for comparing embodied carbon at concept stage, Eurocode calculations and geospatial exports that place a model on the British National Grid. The working principle is that an engineer should be able to check every result, down to the inputs, the clause and the assumption behind it.`,
+    `${profile.name} is a ${profile.role.toLowerCase()} based in ${profile.location}. Daniel designs and builds software for structural engineers: frame editors, tools for comparing embodied carbon at concept stage, Eurocode calculations and geospatial exports that place a model on the British National Grid. The working principle is that an engineer should be able to check every result, down to the inputs, the clause and the assumption behind it.`,
     "",
     `- Current work: Struxure, a structural engineering business with checkable Eurocode calculation software for small UK practices; and ${profile.studio.name} (${profile.studio.url}), Daniel's studio for software and custom tools in architecture, engineering and construction.`,
     "- Places: born in Derby, with school and college in Derby and Nottingham; university in Leeds; first job in Cardiff; worked in London and lived in Reading; now works in Oxford and lives in the Cotswolds.",

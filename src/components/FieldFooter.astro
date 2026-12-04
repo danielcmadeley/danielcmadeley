@@ -5,53 +5,51 @@ import { studioUrl } from '../lib/studio';
 
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
+const year = new Date().getFullYear();
+// Connect lists the outside link last: on phones it takes a full-width row of its own under the other two.
 const groups = [
-  { title: 'Explore', links: [
+  { id: 'explore', title: 'Explore', links: [
     { label: 'Studio', href: '/studio/' },
     { label: 'Selected work', href: '/work/' },
     { label: 'Village', href: '/village/' },
   ] },
-  { title: 'Read', links: [
+  { id: 'read', title: 'Read', links: [
     { label: 'Writing', href: '/writing/' },
     { label: 'Making Structures', href: '/writing/making-structures/' },
     { label: 'RSS feed', href: '/rss.xml' },
   ] },
-  { title: 'Connect', links: [
+  { id: 'connect', title: 'Connect', links: [
     { label: 'Contact', href: '/contact/' },
-    { label: 'Madeley Design Studio', href: studioUrl },
     { label: 'Colophon', href: '/colophon/' },
+    { label: 'Madeley Design Studio', href: studioUrl },
   ] },
 ];
+const showCta = !home && Astro.url.pathname !== '/contact/';
 ---
 <footer class:list={['book-footer', home ? 'fb-foot' : 'reading-footer']}>
   <div class="footer-inner">
     <div class="folio">
-      <span>DM / Field Book</span>
+      <span>{profile.role}</span>
       <a class="top-link" href={home ? '#start' : '#site-top'}>Back to top <Icon name="arrow-right" class="up" /></a>
     </div>
-    {home && <p class="cover-line">Build. Check. <em>Repeat.</em></p>}
-    {!home && (
-      <div class="desk-cover">
-        <p class="cover-line">Build. Check. <em>Repeat.</em></p>
-        {Astro.url.pathname !== '/contact/' && (
-          <div class="desk-cta">
-            <p>Building a tool engineers need to trust? Tell me what it has to decide.</p>
-            <a class="desk-btn" href="/contact/">Get in touch <Icon name="arrow-right" /></a>
-          </div>
-        )}
-      </div>
-    )}
+    <div class:list={['cover', { 'has-cta': showCta }]}>
+      <p class="cover-line">Build. Check. <em>Repeat.</em></p>
+      {showCta && (
+        <div class="cta">
+          <p>Building a tool engineers need to trust? Tell me what it has to decide.</p>
+          <a class="cta-btn" href="/contact/">Get in touch <Icon name="arrow-right" /></a>
+        </div>
+      )}
+    </div>
     <div class="directory">
       <div class="footer-identity">
-        <a class="book-link" href="/" aria-current={home ? 'page' : undefined}>
-          <img src="/field-book/masthead-book.webp" alt="" width="225" height="240" loading="lazy" />
-          <span>Field Book</span>
-        </a>
+        <a class="name-link" href="/" aria-current={home ? 'page' : undefined}>{profile.name}</a>
         <p>Structural engineering, software and the drawings that explain how they work.</p>
+        <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
       </div>
       <nav aria-label="Footer">
-        {groups.map(({ title, links }) => (
-          <div>
+        {groups.map(({ id, title, links }) => (
+          <div class={`group group--${id}`}>
             <p class="group-label">{title}</p>
             <ul role="list">
               {links.map(({ label, href }) => (
@@ -64,14 +62,15 @@ const groups = [
         ))}
       </nav>
     </div>
-    <p class="imprint"><strong>{profile.name}</strong><span>{profile.location}</span></p>
-    {!home && (
-      <p class="colophon">
-        <span>| Field Book |</span>
-        <span>Notes on structural engineering software, and the drawings that explain it.</span>
-        <span>Written and drawn by {profile.name}, {profile.location}.</span>
-      </p>
-    )}
+    <p class="imprint">
+      <span>© {year} {profile.name}</span>
+      <span class="place">
+        <svg class="flag" viewBox="0 0 25 15" width="25" height="15" aria-hidden="true" focusable="false">
+          <rect width="25" height="15" fill="#fff" /><path d="M0 7.5h25M12.5 0v15" stroke="#ce1124" stroke-width="3" />
+        </svg>
+        England
+      </span>
+    </p>
   </div>
 </footer>
 <style>
@@ -81,74 +80,81 @@ const groups = [
   .footer-inner { max-width: 1440px; margin-inline: auto; padding: clamp(16px, 3vw, 44px) var(--pad, var(--gutter)) max(24px, env(safe-area-inset-bottom)); }
   .reading-footer .footer-inner { max-width: calc(1200px + 2 * var(--gutter)); }
   .folio, .group-label, .imprint { font: 500 12px/1.4 var(--mono); }
-  .folio, .imprint { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
-  .folio { align-items: center; padding-bottom: 6px; border-bottom: 1px solid #829688; letter-spacing: .08em; text-transform: uppercase; }
-  .folio span:first-child { display: inline-flex; align-items: center; gap: 10px; }
-  .folio span:first-child::before { content: ''; width: 8px; height: 8px; background: var(--fb-orange); border-radius: 50%; }
+  .folio, .imprint { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+  .folio { padding-bottom: 6px; border-bottom: 1px solid #829688; letter-spacing: .08em; text-transform: uppercase; }
+  .folio span { display: inline-flex; align-items: center; gap: 10px; }
+  .folio span::before { content: ''; width: 8px; height: 8px; background: var(--fb-orange); border-radius: 50%; }
   .top-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-  .cover-line { margin: 0; padding-block: clamp(40px, 7vw, 96px); font: 600 clamp(46px, 10.4vw, 150px)/.95 var(--sans); letter-spacing: -.06em; text-transform: uppercase; }
+
+  /* The closing line, and on content pages one clear next step beside it. */
+  .cover { display: grid; gap: 24px 48px; align-items: end; padding-block: clamp(40px, 6vw, 88px); border-bottom: 1px solid #627e6f; }
+  .cover-line { margin: 0; font: 600 clamp(46px, 10.4vw, 150px)/.95 var(--sans); letter-spacing: -.06em; text-transform: uppercase; }
   .cover-line em { color: var(--fb-orange); font: italic 400 .92em/1 var(--display); text-transform: none; }
-  .directory nav { display: grid; gap: 24px clamp(16px, 3vw, 52px); }
+  .cta p { max-width: 34ch; margin: 0 0 16px; color: #cdd5be; font: 400 1rem/1.5 var(--sans); }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px;
+    border: 1.5px solid var(--fb-paper); border-radius: 4px;
+    background: var(--fb-orange); color: var(--fb-ink); font: 600 15px/1 var(--sans);
+    box-shadow: 3px 3px 0 rgb(0 0 0 / .35);
+    transition: translate .18s var(--fb-land), box-shadow .18s var(--fb-land);
+  }
+  .book-footer .cta-btn { color: var(--fb-ink); text-decoration: none; }
+  .book-footer .cta-btn :global(.icon) { color: var(--fb-ink); transition: translate .18s var(--fb-land); }
+  @media (hover: hover) {
+    .book-footer .cta-btn:hover { translate: -1px -1px; box-shadow: 4px 4px 0 rgb(0 0 0 / .45); }
+    .book-footer .cta-btn:hover :global(.icon) { translate: 2px 0; }
+  }
+  .cta-btn:active { translate: 1px 1px; box-shadow: 1px 1px 0 rgb(0 0 0 / .35); }
+
+  .directory { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: clamp(24px, 5vw, 72px); padding-block: clamp(28px, 4vw, 56px); }
+  .name-link { display: inline-block; font: 400 clamp(30px, 3vw, 44px)/1.05 var(--display); letter-spacing: -.01em; }
+  .footer-identity p { max-width: 30ch; margin: 12px 0 14px; color: #cdd5be; font: 400 .9375rem/1.55 var(--sans); }
+  .mail { display: inline-flex; align-items: center; min-height: 44px; font: 500 13px/1.3 var(--mono); text-decoration: underline; text-decoration-color: var(--fb-orange); text-underline-offset: .3em; overflow-wrap: anywhere; }
+  .directory nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(16px, 3vw, 52px); }
   .directory ul { list-style: none; padding: 0; margin: 0; }
+  .group-label { margin: 0 0 10px; color: #cdd5be; text-transform: uppercase; letter-spacing: .06em; }
   .book-footer nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding-block: 7px; border-top: 1px solid #627e6f; font: 500 .9375rem/1.35 var(--sans); }
   .book-footer a { color: inherit; text-decoration: none; }
-  .book-footer a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
+  .book-footer .mail { text-decoration: underline; text-decoration-color: var(--fb-orange); }
+  .book-footer a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
   .book-footer nav a[aria-current] { text-decoration: underline; text-decoration-color: #dced94; text-underline-offset: .25em; }
   .book-footer a:focus-visible { outline: 2px solid var(--fb-paper); outline-offset: 3px; }
-  .book-footer :global(.icon) { color: #dced94; flex-shrink: 0; }
+  .book-footer :global(.icon) { color: #dced94; flex-shrink: 0; transition: translate .18s var(--fb-land); }
   .book-footer :global(.up) { rotate: -90deg; }
-  .directory { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: clamp(24px, 5vw, 72px); padding-block: clamp(24px, 4vw, 56px); }
-  .footer-identity p { max-width: 30ch; margin: 10px 0 0; color: #cdd5be; font: 400 .875rem/1.55 var(--sans); }
-  .book-link { display: inline-flex; align-items: center; align-self: start; justify-self: start; gap: 12px; font: 400 clamp(26px, 3vw, 44px)/1 var(--display); }
-  .book-link { min-height: 48px; }
-  .book-link img { width: auto; height: 52px; }
-  .directory nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .group-label { margin: 0 0 10px; color: #cdd5be; text-transform: uppercase; letter-spacing: .06em; }
+  @media (hover: hover) { .book-footer nav a:hover :global(.icon) { translate: 3px 0; } }
+
   .imprint { margin: 0; padding-top: 16px; border-top: 1px dashed #627e6f; color: #cdd5be; }
-  .desk-cover, .colophon { display: none; }
-  /* Desktop: the content pages close like the homepage does, on its line and one clear next step,
-     and end on a manual's colophon. Phones and tablets keep the footer above. */
+  .place { display: inline-flex; align-items: center; gap: 8px; color: var(--fb-paper); }
+  .flag { display: block; width: 20px; height: 12px; border-radius: 1px; box-shadow: 0 0 0 1px rgb(0 0 0 / .25); }
+
+  @media (min-width: 900px) {
+    .cover.has-cta { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); }
+    .reading-footer .cover-line { font-size: clamp(64px, 7.6vw, 132px); }
+  }
   @media (min-width: 1024px) {
     .reading-footer { margin-top: clamp(96px, 10vw, 160px); border-top: 0; }
     .reading-footer .footer-inner { max-width: 1600px; padding-inline: clamp(24px, 3.4vw, 50px); }
-    .reading-footer .desk-cover {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-      align-items: end;
-      gap: 48px;
-      padding-block: clamp(56px, 6vw, 96px) clamp(40px, 4vw, 64px);
-      border-bottom: 1px solid #627e6f;
-    }
-    .reading-footer .desk-cover .cover-line { padding: 0; font-size: clamp(64px, 7.6vw, 132px); }
-    .desk-cta p { margin: 0 0 20px; color: #cdd5be; font: 400 1.0625rem/1.5 var(--sans); }
-    .desk-btn {
-      display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px;
-      border: 1.5px solid var(--fb-paper); border-radius: 4px;
-      background: var(--fb-orange); color: var(--fb-ink); font: 600 15px/1 var(--sans);
-      box-shadow: 3px 3px 0 rgb(0 0 0 / .35);
-      transition: translate .18s var(--fb-land), box-shadow .18s var(--fb-land);
-    }
-    .book-footer .desk-btn { color: var(--fb-ink); text-decoration: none; }
-    .book-footer .desk-btn :global(.icon) { color: var(--fb-ink); transition: translate .18s var(--fb-land); }
-    .book-footer .desk-btn:hover { text-decoration: none; translate: -1px -1px; box-shadow: 4px 4px 0 rgb(0 0 0 / .45); }
-    .book-footer .desk-btn:hover :global(.icon) { translate: 2px 0; }
-    .reading-footer .imprint { display: none; }
-    .reading-footer .colophon {
-      display: grid; justify-items: center; gap: 6px; margin: 0; padding-block: 40px 8px;
-      border-top: 1px dashed #627e6f; color: #cdd5be; text-align: center;
-      font: 500 11px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase;
-    }
-    .reading-footer .colophon span:first-child { margin-bottom: 6px; color: var(--fb-paper); letter-spacing: .14em; }
+    .cta p { font-size: 1.0625rem; margin-bottom: 20px; }
   }
-  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-    .desk-btn, .desk-btn :global(.icon) { transition: none; }
+  /* Phones and tablets: the content pages skip the big line and keep the next step; the links sit in two columns,
+     with Connect across the bottom so no column is left half-empty. */
+  @media (max-width: 899px) {
+    .reading-footer .cover-line { display: none; }
+    .reading-footer .cover { padding-block: 28px; }
+    .reading-footer .cover:not(.has-cta) { display: none; }
   }
   @media (max-width: 820px) {
-    .directory { grid-template-columns: 1fr; gap: 24px; }
-    .book-link img { height: 42px; }
+    .directory { grid-template-columns: 1fr; gap: 28px; }
+    .footer-identity p { margin-bottom: 8px; }
   }
-  @media (max-width: 520px) {
-    .directory nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  @media (max-width: 560px) {
+    .directory nav { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+    .group--connect { grid-column: 1 / -1; }
+    .group--connect ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+    .group--connect li:last-child { grid-column: 1 / -1; }
     .cover-line em { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-btn, .cta-btn :global(.icon), .book-footer :global(.icon) { transition: none; }
   }
 </style>

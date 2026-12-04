@@ -18,7 +18,7 @@ export const profile = {
   /** X (Twitter) handle, without the @. */
   x: "danielcmadeley",
   studio: { name: "Madeley Design Studio", url: "https://madeleydesignstudio.com/" },
-  location: "Cotswolds, England",
+  location: "England",
   knowsAbout: [
     "Structural engineering",
     "Computational design",

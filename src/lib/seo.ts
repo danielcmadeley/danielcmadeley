@@ -20,7 +20,7 @@ export const ids = {
 
 /** Short enough for a search result (about 155 characters), but still a full sentence. */
 export const defaultDescription =
-  "Daniel Madeley, a computational engineer in the Cotswolds, builds structural engineering software: Eurocode calculations and models engineers can check.";
+  "Daniel Madeley, a computational engineer in England, builds structural engineering software: Eurocode calculations and models engineers can check.";
 
 const SUFFIX = " — Daniel Madeley";
 /** Page title with the name appended, unless that would push it past what a result shows. */
@@ -52,7 +52,7 @@ export const personNode = {
   jobTitle: profile.role,
   description: profile.summary,
   email: `mailto:${profile.email}`,
-  homeLocation: { "@type": "Place", name: profile.location, address: { "@type": "PostalAddress", addressRegion: "Cotswolds", addressCountry: "GB" } },
+  homeLocation: { "@type": "Place", name: profile.location, address: { "@type": "PostalAddress", addressRegion: "England", addressCountry: "GB" } },
   knowsAbout: [...profile.knowsAbout],
   knowsLanguage: "en-GB",
   hasOccupation: {
