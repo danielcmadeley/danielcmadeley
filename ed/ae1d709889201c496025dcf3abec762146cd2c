@@ -1,0 +1,86 @@
+public/village/cities/reading.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+public/village/cities/derby.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+scripts/art/osm/tiles.mjs
+  s_4f741abb81dc2d::t_e6c628f7a29359 3-4,6-8,48-49,74-75
+public/village/cities/london.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+scripts/art/osm-districts.mjs
+  s_4f741abb81dc2d::t_93ba716450acc6 396,445-446,449,477-479,509
+  s_4f741abb81dc2d::t_6c35941741b7a8 424-426,431,443,461,463,469,472,474
+  s_4f741abb81dc2d::t_8250bf27c772b7 636,638,640-642
+  s_4f741abb81dc2d::t_7e6399ed463490 173-178,184-185
+  s_4f741abb81dc2d::t_de6fb75b7b8d7a 311,402,406-418,420-421,423,427,429-430,432-436,438-441,444,447-448,450-460,462,464-468,470-471,473
+  s_4f741abb81dc2d::t_4983bd221d4909 181-183,186,480
+  s_4f741abb81dc2d::t_f8f83e0710ddcd 230-247,249-253,293-308,310
+  s_4f741abb81dc2d::t_705e859e7262a2 2-8,12,18-19,21-27,38-40,42,63,65,69,74,81-120,122-125,127-130,139-145,148-171,180,187,190-193,195-197,200,205,207-209,213,215-224,226-229,254-288,290-292,312-317,319,321-323,325-334,336-346,348-351,353-356,358,361,363-373,377-395,397-401,403-405,419,428,475-476,481-483,485,492,495-503,506-507,512-526,528,532-536,538,541,547-548,558,560-563,565-568,570-585,587,595-596,598,602,604-613,616-617,621-623,625-627,629-635,639,643,645,647,649-651,653,662-672,679,681,684,697,699,701-702,704-706,709,713-714,718-720,727-730,733-734,738-743,757-759
+  s_4f741abb81dc2d::t_073d1d20357d0b 422
+  s_4f741abb81dc2d::t_089b9fbe858d7b 172
+scripts/art/city-houses.lua
+  s_4f741abb81dc2d::t_073d1d20357d0b 203-225
+  s_4f741abb81dc2d::t_1cfa7ca0d1a3c3 1-202,226-459
+public/village/cities/cardiff.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+scripts/art/vehicles.lua
+  s_4f741abb81dc2d::t_51f9412dcfcee3 18,23-52,54,57-63,65-66,68-185,187-196,201-207,209-210,212-227,229-231,233-235,239-248,252-254,289-301,303-309,311-327
+  s_4f741abb81dc2d::t_583c506b99e3a9 56
+scripts/art/villagers.lua
+  s_4f741abb81dc2d::t_13ab35dcba6ae3 15-104,107-109,114-115,119-120,123-125,130,132,134-136,143-144,151-153,156,158-161,164,167-168,175-176,179,183-184,188,190,192,194-205,207-213,215,219,223-230
+src/village/tiled.ts
+  s_4f741abb81dc2d::t_62c5dc62dd8327 88-89,227
+public/village/world.tmj
+  s_4f741abb81dc2d::t_5baea4df3eff1a 1
+src/village/game.ts
+  s_4f741abb81dc2d::t_62c5dc62dd8327 40,56,64,886
+public/village/cities/peak-district.tmj
+  s_4f741abb81dc2d::t_95a5e52167ac8c 1
+scripts/art/cotswolds.lua
+  s_4f741abb81dc2d::t_3c91c3a34235c9 130-135,137,150,156-157,297
+  s_4f741abb81dc2d::t_e91cc79f79c477 136,138-149,151-155
+public/village/cities/leeds.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+public/village/cities/oxford.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+scripts/art/city-tiles.lua
+  s_4f741abb81dc2d::t_8e7977f05b263a 3,129-135,137
+scripts/art/field-book-grade.json
+  s_4f741abb81dc2d::t_fdb14a19139bb6 2,6,17-18
+  s_4f741abb81dc2d::t_073d1d20357d0b 3
+scripts/art/compose-world.mjs
+  s_4f741abb81dc2d::t_63c748d8824375 277-282,284-294,323,353-356,359-362
+  s_4f741abb81dc2d::t_c84b5494fb5b7b 283,296,343,367,369,371-372
+  s_4f741abb81dc2d::t_8cb2142cdf29cc 473-475,477-511,516-521,523-524,526,528-534,536,538-540,543-544,550,554-557,560-564,625
+  s_4f741abb81dc2d::t_77f2f4c7677118 295
+  s_4f741abb81dc2d::t_d557a406589376 299-306,308,310,312,337,368
+  s_4f741abb81dc2d::t_5baea4df3eff1a 324,344,581-617
+  s_4f741abb81dc2d::t_fc43beeb08d93c 297-298,309,311,313-322,325-336,338-342,346-352,357-358,363-364,370
+  s_4f741abb81dc2d::t_2979f1cebab406 558-559
+  s_4f741abb81dc2d::t_495873202a864a 345,535,570-572
+  s_4f741abb81dc2d::t_15441eee26c395 376-377,412
+  s_4f741abb81dc2d::t_63907c0d13f522 11,183-193,198,202-213,245-247,254,257-258,262-263,270-276,365-366,839,845
+  s_4f741abb81dc2d::t_c87922c1cd8190 373-375
+scripts/art/city-blocks.lua
+  s_4f741abb81dc2d::t_df064d329bd86b 181-186
+scripts/art/osm/houses.json
+  s_4f741abb81dc2d::t_8e7977f05b263a 1-25,62
+  s_4f741abb81dc2d::t_073d1d20357d0b 26-61
+public/village/cities/nottingham.tmj
+  s_4f741abb81dc2d::t_073d1d20357d0b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "edae1d709889201c496025dcf3abec762146cd2c",
+  "prompts": {},
+  "sessions": {
+    "s_4f741abb81dc2d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0d31b135-8053-436f-9261-fa2fc14af400",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
