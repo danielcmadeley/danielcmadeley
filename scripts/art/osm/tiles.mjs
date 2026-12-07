@@ -1,7 +1,11 @@
 // Tile ids and autotiling shared by the map generators. Village atlas gids start at 1; city atlas
 // local ids are offset by C. See scripts/art/village-tiles.lua, city-tiles.lua and city-blocks.lua.
+import { readFileSync } from "node:fs";
+
 export const C = 1489;
-export const CITY_ROWS = 105;
+/** Front-facing town buildings drawn by city-houses.lua, packed from atlas row 105. */
+export const houses = JSON.parse(readFileSync(new URL("./houses.json", import.meta.url), "utf8"));
+export const CITY_ROWS = Math.max(105, ...houses.map(h => h.row + h.h));
 
 // Blob autotiles keyed by neighbours: N=1 NE=2 E=4 SE=8 S=16 SW=32 W=64 NW=128. A diagonal only
 // counts when both adjacent sides match. The order matches the Lua generators.
@@ -41,6 +45,8 @@ export const city = {
   kerb: mask => 1504 + mask,
   tarmac: 1520, dashX: 1521, dashY: 1522, zebraAcrossY: 1523, zebraAcrossX: 1524, railX: 1525, railY: 1526,
   parking: 1527, busLane: 1528, platform: 1529, motorwayX: 1530, motorwayY: 1531,
+  // Two-lane town road: the lane tile's edge that carries half the centre line.
+  laneS: 1532, laneN: 1533, laneE: 1534, laneW: 1535,
   hedge: mask => 1536 + mask, stoneWall: mask => 1552 + mask,
   crops: kind => 1568 + kind, runway: (alongX, part) => 1576 + (alongX ? 0 : 4) + part,
   coolingTower: [0, 99], pylon: [2, 99], turbine: [3, 99],
@@ -65,6 +71,8 @@ export function citySolids() {
   for (let id = 1280; id < 1504; id++) solid.add(id);
   for (let id = 1536; id < 1568; id++) solid.add(id);
   for (const id of [1584 + 32, 1585 + 32, 1586 + 32, 1587 + 32]) solid.add(id);
+  // Town buildings: solid wherever they are painted on the Detail layer.
+  for (const h of houses) for (let y = 0; y < h.h; y++) for (let x = 0; x < h.w; x++) solid.add((h.row + y) * 16 + h.col + x);
   return solid;
 }
 export const prop = (name, value) => ({ name, type: typeof value === "number" ? "float" : typeof value === "boolean" ? "bool" : "string", value });

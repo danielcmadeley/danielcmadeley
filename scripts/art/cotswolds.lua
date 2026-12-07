@@ -127,13 +127,34 @@ return function(image, D, P)
   masonry(wall,0,5,16,10)
   for x=0,15,4 do wall.rect(x,2,3,5,pale); wall.px(x,2,mortar) end
   wall.rect(0,15,16,1,P.shadow)
-  -- Small grazing sheep, two tiles wide.
-  local sheep = clear(1,76,2,1)
-  sheep.ellipse(15,13,12,2,P.shadow)
-  sheep.rect(8,10,2,4,P.woodDeep); sheep.rect(20,10,2,4,P.woodDeep)
-  sheep.ellipse(15,7,10,6,'#f1ebd9'); sheep.ellipse(23,9,4,4,'#756f60')
-  sheep.px(25,8,P.ink); sheep.px(21,5,P.woodDark)
-  for _,p in ipairs({{8,6},{12,3},{17,8},{19,4}}) do sheep.px(p[1],p[2],'#d4cbb6') end
+  -- A sheep, two tiles wide, facing east: a lumpy fleece, dark face and ears, four legs (the far
+  -- pair darker). pose: idle, graze (head down to the grass), step1/step2 (legs striding).
+  local function drawSheep(c, pose)
+    local wool, woolShade, woolLight, face, faceLight, leg = '#f1ebd9', '#d4cbb6', '#fbf8ee', '#3f3a33', '#5a534a', '#2f2b26'
+    c.ellipse(15, 14, 11, 1.2, P.shadow)
+    local stride = pose == 'step1' and 1 or pose == 'step2' and -1 or 0
+    local outline = '#8f8778'
+    -- Far legs, then near legs.
+    c.rect(10 - stride, 11, 1, 4, leg); c.rect(19 + stride, 11, 1, 4, leg)
+    c.rect(8 + stride, 11, 2, 4, face); c.rect(20 - stride, 11, 2, 4, face)
+    -- Fleece: a body of overlapping tufts, a soft dark edge, shaded underneath and lit on top.
+    local tufts = { { 9, 6 }, { 13, 4 }, { 17, 4 }, { 21, 6 }, { 8, 9 }, { 22, 9 }, { 15, 8 } }
+    for _, t in ipairs(tufts) do c.ellipse(t[1], t[2], 3.4, 3.2, outline) end
+    c.ellipse(15, 8, 8.6, 4.2, outline)
+    for _, t in ipairs(tufts) do c.ellipse(t[1], t[2], 2.6, 2.4, wool) end
+    c.ellipse(15, 8, 7.8, 3.4, wool)
+    c.rect(9, 11, 13, 1, woolShade)
+    for _, p in ipairs({ { 11, 9 }, { 15, 10 }, { 19, 9 }, { 12, 6 }, { 18, 6 } }) do c.px(p[1], p[2], woolShade) end
+    for _, p in ipairs({ { 12, 3 }, { 16, 2 }, { 19, 3 }, { 14, 4 }, { 9, 5 } }) do c.px(p[1], p[2], woolLight) end
+    c.rect(4, 7, 2, 2, wool); c.px(4, 6, outline) -- tail
+    -- Head: up and looking about, or down to the grass.
+    local hx, hy = 26, pose == 'graze' and 11 or 6
+    c.rect(hx - 3, hy + 1, 3, 2, face)                -- neck
+    c.ellipse(hx, hy, 2.6, 2.4, face); c.rect(hx + 1, hy, 3, 2, face)
+    c.px(hx + 3, hy + 1, faceLight); c.px(hx + 1, hy - 1, '#e6e0cf')
+    c.rect(hx - 3, hy - 2, 2, 1, face); c.px(hx - 4, hy - 1, face) -- ear
+  end
+  drawSheep(clear(1,76,2,1), 'idle')
   -- The Woolpack: a taller coaching inn, with two dormers and a hanging sign.
   cottage(0,77,8,7,'#445a4b','book','gable')
   local inn=canvas(0,77)
@@ -273,14 +294,5 @@ return function(image, D, P)
   end
   broadTree(8,false); broadTree(12,true)
   -- Sheep frames share the scenery atlas; animation requires no extra download.
-  for frame=0,2 do
-    local c=clear(5+frame*2,90,2,1)
-    c.ellipse(15,14,12,1,P.shadow)
-    c.rect(8+frame%2,10,2,4,P.woodDeep); c.rect(20-frame%2,10,2,4,P.woodDeep)
-    c.ellipse(15,7,10,6,'#f1ebd9')
-    local headY=frame==0 and 12 or 8
-    c.ellipse(24,headY,4,3,'#756f60'); c.px(26,headY-1,P.ink)
-    for _,p in ipairs({{8,6},{12,3},{17,8},{19,4}}) do c.px(p[1],p[2],'#d4cbb6') end
-  end
-
+  for frame, pose in ipairs({ 'graze', 'step1', 'step2' }) do drawSheep(clear(5 + (frame - 1) * 2, 90, 2, 1), pose) end
 end

@@ -1,9 +1,9 @@
 {
-  "tiles.png": "66976db3fd542ea6",
-  "city-tiles.png": "760230cea7e6235d",
+  "tiles.png": "e75a6eab3cf2a372",
+  "city-tiles.png": "b0bfb0e341be58aa",
   "engineer.png": "184e1278b2ab2704",
   "robots.png": "530acab925878812",
-  "villagers.png": "b1625bfd298dfa9b",
+  "villagers.png": "b88ba11b28cb3191",
   "souvenirs.png": "7ffb9ad3291e9823",
   "landmarks/cardiff.png": "d0714b618cd9d3c5",
   "landmarks/cotswolds.png": "957afa0a198ef5dc",
@@ -14,6 +14,6 @@
   "landmarks/oxford.png": "612a616c269d3d71",
   "landmarks/peak-district.png": "68dcec4acf3ceced",
   "landmarks/reading.png": "4498c42c1a7da605",
-  "poster.png": "1411ba9e68acd0e3",
-  "vehicles.png": "7ae2021272013f2d"
+  "poster.png": "3207b1ed425558ed",
+  "vehicles.png": "7c8f2ada6fefa8f4"
 }

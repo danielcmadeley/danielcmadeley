@@ -37,7 +37,7 @@ const tagStyle: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: FB.mono, fontSize: "8px", fontStyle: "500", color: FB.ink, backgroundColor: FB.card,
 };
 /** Cache key for the art: bump when the sheets change (they are cached for a week). */
-const ART = "?v=field-book-3";
+const ART = "?v=field-book-4";
 
 /** A tile-per-pixel picture of the world for the minimap, plus where each place is. */
 export interface Minimap {
@@ -53,6 +53,7 @@ const minimapColour = (ground: number, detail: number, above: number, blocked: b
   const g = ground & 0x1fffffff, d = detail & 0x1fffffff, a = above & 0x1fffffff;
   const ld = d - CITY, lg = g - CITY;
   if (d >= CITY && ld >= 1280 && ld < 1504) return 0xc75a3c; // roofs and front walls
+  if ((d >= CITY && ld >= 1680) || (a >= CITY && a - CITY >= 1680)) return 0xc75a3c; // town buildings
   if (blocked && d >= CITY && (ld < 768 || (ld >= 896 && ld < 1088))) return 0xd9532d; // older city roofs
   if (a && a < CITY && blocked === false && a >= 129 && a <= 164) return 0x578850; // treetops
   if (blocked && d && d < CITY) return d >= 161 && d <= 164 ? 0x578850 : 0xddd0b0; // trunks / stone cottages
@@ -60,7 +61,7 @@ const minimapColour = (ground: number, detail: number, above: number, blocked: b
   if (ld >= 1552 && ld < 1568) return 0xb5ab92; // dry-stone walls
   if (g >= 65 && g < 112) return 0x76acc2; // water
   if (lg === 1525 || lg === 1526 || ld === 1525 || ld === 1526) return 0x5d5650; // railway
-  if ([768, 769, 772, 775, 1132].includes(lg) || (lg >= 1520 && lg < 1532) || (lg >= 1576 && lg < 1584) || ld >= 1632) return 0x798780; // roads, runways, lanes
+  if ([768, 769, 772, 775, 1132].includes(lg) || (lg >= 1520 && lg < 1536) || (lg >= 1576 && lg < 1584) || (ld >= 1632 && ld < 1680)) return 0x798780; // roads, runways, lanes
   if (lg >= 1504 && lg < 1520) return 0xe4dac2; // pavements
   if (lg >= 1568 && lg < 1576) return [0xe2c45c, 0xd7c27a, 0x9a6d48, 0xe8d84a, 0x8fb05a, 0xa98bc9][lg - 1568]; // crops
   if (d === CITY + 803 || (g >= 17 && g < 64) || g === 737 || g === 738 || [770, 1120, 1121].includes(lg)) return 0xe4dac2;
@@ -882,7 +883,7 @@ export function createVillage(
           const d = traffic.travelled - gap;
           const at = alongRoute(vehicle.points, d, vehicle.loop);
           // Keep left of the direction of travel; fade in and out at the ends of a there-and-back route.
-          const lane = flying ? 0 : traffic.road ? laneOffset : 0;
+          const lane = flying ? 0 : traffic.road ? (vehicle.lane ?? laneOffset) : 0;
           const x = at.x + at.dy * lane, y = at.y - at.dx * lane;
           const s = vehicle.loop ? total : ((d % (total * 2)) + total * 2) % (total * 2);
           const fromEnd = vehicle.loop ? 99 : Math.min(s, Math.abs(total - s), total * 2 - s);

@@ -1,6 +1,6 @@
 -- Native pixel architecture for seven full city districts. 16 tiles wide.
 local D = dofile('scripts/art/draw.lua')
-local image = Image(256, 1680, ColorMode.RGB)
+local image = Image(256, 200 * 16, ColorMode.RGB)
 image:clear(app.pixelColor.rgba(0,0,0,0))
 local styles = {
   {'#bb8065','#d7a083','#795848','#637078','terrace'}, -- Derby brick
@@ -126,7 +126,12 @@ c=tile(804);for x=1,15,4 do c.rect(x,3,1,13,'#4f6a60') end;c.rect(0,3,16,2,'#728
 dofile('scripts/art/city-streets.lua')(image, D)
 dofile('scripts/art/country-tiles.lua')(image, D)
 dofile('scripts/art/city-blocks.lua')(image, D)
-local spr=Sprite(256,1680,ColorMode.RGB)
-spr:newCel(spr.layers[1],1,image,Point(0,0))
+-- Town buildings from row 105; the atlas is cut to the rows they use (CITY_ROWS in osm/tiles.mjs).
+local rows = 105 + dofile('scripts/art/city-houses.lua')(image, D, 105)
+local atlas = Image(256, rows * 16, ColorMode.RGB)
+for y = 0, rows * 16 - 1 do for x = 0, 255 do atlas:drawPixel(x, y, image:getPixel(x, y)) end end
+print('city atlas: ' .. rows .. ' rows')
+local spr=Sprite(256,rows*16,ColorMode.RGB)
+spr:newCel(spr.layers[1],1,atlas,Point(0,0))
 spr:saveAs('art/city-tiles.aseprite')
-image:saveAs('public/village/city-tiles.png')
+atlas:saveAs('public/village/city-tiles.png')

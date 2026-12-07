@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { canStand, findPath, readVillage } from "../../src/village/tiled.ts";
 import { souvenirs } from "../../src/village/souvenirs.ts";
 import { districts, country } from "./osm/places.mjs";
-import { C, blobIndex, mask4, village as V, city as K, ROOF, WALL, prop, hash } from "./osm/tiles.mjs";
+import { C, blobIndex, mask4, village as V, city as K, ROOF, WALL, houses, prop, hash } from "./osm/tiles.mjs";
 
 const read = path => JSON.parse(readFileSync(path, "utf8"));
 const places = read("src/village/landmarks.json");
@@ -180,13 +180,36 @@ for (const sea of seas) brush(sea.world ?? project(sea.route), sea.width, (x, y)
 // Rivers.
 const riverWidth = { "River Severn": 3.2, "River Thames": 2.6, "River Trent": 2.6, "River Wye": 2, "River Aire": 2, "River Ouse": 2.6, "River Don": 1.8, "River Avon": 1.8 };
 const riverPieces = [];
+// Douglas–Peucker: rivers keep their bends but lose the jitter that reads as a staircase.
+const simplify = (pts, eps) => {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts.at(-1)], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9;
+  let worst = 0, k = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = Math.abs((b[0] - a[0]) * (a[1] - pts[i][1]) - (a[0] - pts[i][0]) * (b[1] - a[1])) / len;
+    if (d > worst) { worst = d; k = i; }
+  }
+  return worst <= eps ? [a, b] : [...simplify(pts.slice(0, k + 1), eps).slice(0, -1), ...simplify(pts.slice(k), eps)];
+};
 for (const river of osm.rivers) {
   const line = project(river.l);
   if (length(line) < 3) continue;
   for (const piece of outside(line)) {
-    brush(piece, riverWidth[river.n] ?? 1.4, (x, y) => { terrain[at(x, y)] = "water"; });
+    brush(simplify(piece, 0.6), Math.max(2.2, riverWidth[river.n] ?? 2.2), (x, y) => { terrain[at(x, y)] = "water"; });
     riverPieces.push({ name: river.n, line: piece });
   }
+}
+// Round off river banks: fill notches, drop single-tile spurs.
+for (let pass = 0; pass < 2; pass++) {
+  const next = terrain.slice();
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    if (inArea(x, y)) continue;
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && terrain[at(x + dx, y + dy)] === "water") n++;
+    if (terrain[at(x, y)] === "grass" && n >= 6) next[at(x, y)] = "water";
+    else if (terrain[at(x, y)] === "water" && n <= 1) next[at(x, y)] = "grass";
+  }
+  terrain.splice(0, terrain.length, ...next);
 }
 // Where a district's own river reaches its edge, carry it out to the nearest country water.
 const nearestTerrain = ([x0, y0], kinds, within, test = () => true) => {
@@ -219,67 +242,139 @@ for (const id of Object.keys(regions)) for (const run of edgeRuns(id, ([x, y]) =
   brush(route, target ? Math.min(3, Math.max(1.4, run.size * 0.6)) : [Math.min(3, run.size * 0.6), 0.6], (x, y) => { terrain[at(x, y)] = "water"; });
 }
 
-// Roads: every motorway and the trunk roads that join these places.
+// Roads: every motorway and the trunk roads that join these places, squared to the grid as two-lane
+// roads with straight runs and square dog-legs (a tile-by-tile diagonal reads as a zigzag). OSM maps a
+// motorway as two carriageways; the second, running alongside the first, is left out.
 const trunks = new Set(["A38", "A52", "A40", "A34", "A6", "A470", "A48", "A61", "A64", "A46", "A43", "A419"]);
 const roadPieces = [];
 const paintRoad = (x, y) => {
   const here = terrain[at(x, y)];
   terrain[at(x, y)] = here === "water" || here === "bridge" ? "bridge" : here === "rail" ? "crossing" : "road";
 };
-for (const road of osm.roads) {
-  const motorway = road.h === "motorway" && /^M\d/.test(road.ref ?? "") || road.ref === "A1(M)";
-  if (!motorway && !(road.h === "trunk" && trunks.has(road.ref))) continue;
-  const line = project(road.l);
-  if (length(line) < 2) continue;
-  for (const piece of outside(line)) {
-    brush(piece, motorway ? 1.6 : 1.0, paintRoad);
-    roadPieces.push({ ref: road.ref, motorway, line: piece });
-  }
-}
-// A thin road on a diagonal touches only at corners; add the missing tile so it stays one walkable lane.
-for (let pass = 0; pass < 2; pass++) for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
-  const r = (xx, yy) => ["road", "bridge", "crossing"].includes(terrain[at(xx, yy)]);
-  for (const [a, b, c, d] of [[[x, y], [x + 1, y + 1], [x + 1, y], [x, y + 1]], [[x + 1, y], [x, y + 1], [x, y], [x + 1, y + 1]]]) {
-    if (!r(...a) || !r(...b) || r(...c) || r(...d)) continue;
-    const fill = [c, d].find(([xx, yy]) => terrain[at(xx, yy)] === "grass" && !inArea(xx, yy)) ?? [c, d].find(([xx, yy]) => !inArea(xx, yy));
-    if (fill) paintRoad(...fill);
-  }
-}
-// Main railway lines.
-const railPieces = [];
-const mainLines = osm.rail.map(rail => project(rail.l)).filter(line => length(line) > 14).sort((a, b) => length(b) - length(a)).slice(0, 18);
-for (const line of mainLines) {
-  for (const piece of outside(line)) {
-    brush(piece, 0.6, (x, y, alongX) => {
-      const here = terrain[at(x, y)];
-      if (here === "road" || here === "bridge") return;
-      terrain[at(x, y)] = here === "water" ? "railbridge" : "rail";
-      layers.Ground[at(x, y)] = C + (alongX ? K.railX : K.railY);
-    });
-    railPieces.push({ line: piece });
-  }
-}
-// Every district joins the road network where its own streets reach the edge.
-const streetEdge = id => edgeRuns(id, ([x, y]) => {
-  const gid = layers.Ground[at(x, y)] - C;
-  return gid === K.tarmac || gid === K.dashX || gid === K.dashY || gid === K.zebraAcrossX || gid === K.zebraAcrossY || (gid >= 17 - C && gid < 64 - C) || gid === 737 - C || gid === 738 - C || gid === K.road;
-});
+/** A two-tile lane from one tile to another with a single dog-leg; returns its corners (tile units, lane centre). */
 const link = (from, to) => {
-  // A lane with a single dog-leg: along the longer axis halfway, across, then on. Straight runs
-  // with square bends sit on the pixel grid; a tile-by-tile diagonal reads as a zigzag.
   let [x, y] = from.map(Math.floor);
-  const [tx, ty] = to;
-  // Two tiles wide: tap-to-walk routes on an 8px grid, which needs more than one tile to pass a bridge.
+  const [tx, ty] = to.map(Math.floor);
+  const corners = [[x + 1, y + 1]];
   const paint = () => { for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (inside(x + dx, y + dy) && !inArea(x + dx, y + dy)) paintRoad(x + dx, y + dy); };
   const alongX = Math.abs(tx - x) >= Math.abs(ty - y);
   const bend = alongX ? Math.round((x + tx) / 2) : Math.round((y + ty) / 2);
+  if (alongX) corners.push([bend + 1, y + 1], [bend + 1, ty + 1]); else corners.push([x + 1, bend + 1], [tx + 1, bend + 1]);
+  corners.push([tx + 1, ty + 1]);
   for (let guard = 0; guard < 600 && (x !== tx || y !== ty); guard++) {
     paint();
     if (alongX) { if (x !== bend && x !== tx) x += Math.sign(tx - x); else if (y !== ty) y += Math.sign(ty - y); else x += Math.sign(tx - x); }
     else { if (y !== bend && y !== ty) y += Math.sign(ty - y); else if (x !== tx) x += Math.sign(tx - x); else y += Math.sign(ty - y); }
   }
   paint();
+  return corners.filter((p, i, a) => !i || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
 };
+const roadNear = (x, y, r) => {
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inside(x + dx, y + dy) && ["road", "bridge", "crossing"].includes(terrain[at(x + dx, y + dy)])) return true;
+  return false;
+};
+const isMotorway = road => road.h === "motorway" && /^M\d/.test(road.ref ?? "") || road.ref === "A1(M)";
+const mainRoads = osm.roads.filter(road => isMotorway(road) || (road.h === "trunk" && trunks.has(road.ref)))
+  .map(road => ({ road, line: project(road.l) }))
+  .sort((a, b) => isMotorway(b.road) - isMotorway(a.road));
+// Every way is traced across a grid of five-tile cells; each step from one cell to the next becomes a
+// straight run of road between the cells' centres. Both carriageways of a motorway fall in the same
+// cells, so they become one road, and the network is joined up wherever the real one is.
+const CELL = 10;
+const cellsOf = (line, offset = 0) => {
+  const cells = [];
+  for (const [x, y] of dense(line)) {
+    const c = [Math.floor((x - offset) / CELL), Math.floor((y - offset) / CELL)];
+    const last = cells.at(-1);
+    if (last && last[0] === c[0] && last[1] === c[1]) continue;
+    // A diagonal step turns a corner through whichever neighbour the line came closer to.
+    if (last && last[0] !== c[0] && last[1] !== c[1]) cells.push(Math.abs(x - offset - (c[0] + 0.5) * CELL) > Math.abs(y - offset - (c[1] + 0.5) * CELL) ? [last[0], c[1]] : [c[0], last[1]]);
+    cells.push(c);
+  }
+  return cells;
+};
+const centre = ([gx, gy], offset = 0) => [gx * CELL + 4 + offset, gy * CELL + 4 + offset];
+/** Cell-to-cell steps of every line, pruned to the network worth drawing: pieces of at least `min`
+ * steps, without dead-end spurs shorter than `spur` steps (slip roads, sidings, junction stubs). */
+/** How much real line (in quarter tiles) runs through each cell. */
+const weigh = (pieces, offset) => {
+  const w = new Map();
+  for (const piece of pieces) for (const [x, y] of dense(piece)) {
+    const k = `${Math.floor((x - offset) / CELL)},${Math.floor((y - offset) / CELL)}`;
+    w.set(k, (w.get(k) ?? 0) + 1);
+  }
+  return w;
+};
+const network = (lines, offset, min, spur, weight, least) => {
+  const edges = new Map(); // "a|b" → [a, b]
+  const heavy = c => (weight.get(c.join(",")) ?? 0) >= least || nearArea(...centre(c, offset), CELL / 2);
+  for (const cells of lines) for (let i = 0; i < cells.length - 1; i++) {
+    if (!heavy(cells[i]) || !heavy(cells[i + 1])) continue;
+    const key = [cells[i], cells[i + 1]].map(c => c.join(",")).sort().join("|");
+    edges.set(key, [cells[i], cells[i + 1]]);
+  }
+  const degree = () => { const d = new Map(); for (const [a, b] of edges.values()) for (const c of [a, b]) d.set(c.join(","), (d.get(c.join(",")) ?? 0) + 1); return d; };
+  for (let pass = 0; pass < spur; pass++) {
+    const d = degree();
+    for (const [key, [a, b]] of edges) if (d.get(a.join(",")) === 1 || d.get(b.join(",")) === 1) {
+      // Keep a dead end that runs into a district: that is where its streets join.
+      const near = [a, b].some(c => nearArea(...centre(c, offset), CELL));
+      if (!near) edges.delete(key);
+    }
+  }
+  // Drop small islands.
+  const adj = new Map();
+  for (const [key, [a, b]] of edges) for (const [p, q] of [[a, b], [b, a]]) (adj.get(p.join(",")) ?? adj.set(p.join(","), []).get(p.join(","))).push([q.join(","), key]);
+  const seen = new Set();
+  for (const start of adj.keys()) {
+    if (seen.has(start)) continue;
+    const nodes = [start], keys = new Set(); seen.add(start);
+    for (let q = 0; q < nodes.length; q++) for (const [n, key] of adj.get(nodes[q])) { keys.add(key); if (!seen.has(n)) { seen.add(n); nodes.push(n); } }
+    if (keys.size < min) for (const key of keys) edges.delete(key);
+  }
+  return edges;
+};
+const roadLines = [], roadWeight = weigh(mainRoads.flatMap(r => outside(r.line)), 0);
+for (const { road, line } of mainRoads) for (const piece of outside(line)) {
+  const cells = cellsOf(piece);
+  if (cells.length < 2) continue;
+  roadLines.push(cells);
+  // Traffic follows the cell centres, on the lane centre of the two-tile road.
+  if (cells.length >= 3) roadPieces.push({ ref: road.ref, motorway: isMotorway(road), line: cells.map(c => centre(c).map(v => v + 1)), cells });
+}
+const roads = network(roadLines, 0, 3, 3, roadWeight, 44);
+for (const [a, b] of roads.values()) link(centre(a), centre(b));
+// Traffic only on routes that are drawn the whole way.
+for (let i = roadPieces.length - 1; i >= 0; i--) {
+  const { cells } = roadPieces[i];
+  const drawn = cells.slice(1).every((c, k) => roads.has([cells[k], c].map(v => v.join(",")).sort().join("|")));
+  if (!drawn) roadPieces.splice(i, 1);
+}
+// Main railway lines on the same grid, offset by half a cell so they run beside the roads, one track wide.
+const railPieces = [];
+const mainLines = osm.rail.map(rail => project(rail.l)).filter(line => length(line) > 1);
+const layRail = ([ax, ay], [bx, by]) => {
+  const alongX = ay === by, n = Math.abs(bx - ax) + Math.abs(by - ay);
+  for (let k = 0; k <= n; k++) {
+    const x = ax + Math.sign(bx - ax) * (alongX ? k : 0), y = ay + Math.sign(by - ay) * (alongX ? 0 : k);
+    if (!inside(x, y) || inArea(x, y)) continue;
+    const here = terrain[at(x, y)];
+    if (here === "road" || here === "bridge" || here === "crossing") continue;
+    terrain[at(x, y)] = here === "water" || here === "railbridge" ? "railbridge" : "rail";
+    if (!((k === 0 || k === n) && here === "rail")) layers.Ground[at(x, y)] = C + (alongX ? K.railX : K.railY);
+  }
+};
+const railLines = mainLines.map(line => outside(line).map(piece => cellsOf(piece, 3))).flat().filter(c => c.length >= 2);
+const rails = network(railLines, 3, 6, 2, weigh(mainLines.flatMap(outside), 3), 90);
+for (const [a, b] of rails.values()) layRail(centre(a, 3), centre(b, 3));
+// Trains run the longest stretches of track that are drawn the whole way.
+const railRuns = railLines.filter(cells => cells.length >= 4 && cells.slice(1).every((c, k) => rails.has([cells[k], c].map(v => v.join(",")).sort().join("|"))));
+for (const cells of railRuns.sort((a, b) => b.length - a.length).slice(0, 7)) railPieces.push({ line: cells.map(c => centre(c, 3).map(v => v + 0.5)) });
+// Every district joins the road network where its own streets reach the edge.
+const streetEdge = id => edgeRuns(id, ([x, y]) => {
+  const gid = layers.Ground[at(x, y)] - C;
+  return gid === K.tarmac || gid === K.laneS || gid === K.laneN || gid === K.laneE || gid === K.laneW || gid === K.dashX || gid === K.dashY || gid === K.zebraAcrossX || gid === K.zebraAcrossY || (gid >= 17 - C && gid < 64 - C) || gid === 737 - C || gid === 738 - C || gid === K.road;
+});
 for (const id of Object.keys(regions)) {
   const runs = streetEdge(id).filter(r => r.size >= 1).sort((a, b) => b.size - a.size);
   const sides = new Set();
@@ -314,7 +409,7 @@ for (const airport of country.airports) {
   const alongX = airport.heading === 0;
   const [rw, rh] = alongX ? [16, 2] : [2, 16];
   const box = alongX ? [rw + 6, rh + 10] : [rw + 10, rh + 6];
-  const found = findSpot([cx, cy], box[0], box[1], 0, 60);
+  const found = findSpot([cx, cy], box[0], box[1], 0, 90);
   const spot = found && [found[0] + 3, found[1] + 4];
   if (!spot) { console.warn(`no room for ${airport.name}`); continue; }
   const [x, y] = spot;
@@ -375,84 +470,149 @@ for (const stop of stops) {
   reserve(stop.at[0] - 1, stop.at[1] - 1, 20, 14);
 }
 
-// Towns and cities between the districts, drawn as real-sized clusters of streets and buildings.
+// Towns and cities between the districts: a main street with a back street behind it, joined at
+// both ends, each lined on its north side with front-facing houses in the local building stone, and
+// shops and a pub in the middle of the main street. Houses are the stamps the city districts use.
 const skip = /^(Derby|Nottingham|Leeds|Cardiff|Reading|London|City of London|City of Westminster|Oxford)$/;
-const regionStyle = (lon, lat) => lon < -2.6 ? [[WALL.render, ROOF.slate], [WALL.stone, ROOF.slate]]
-  : lat > 53.2 ? [[WALL.stone, ROOF.slate], [WALL.brick, ROOF.slate]]
-  : lon > -2.3 && lon < -1.55 && lat < 52.15 && lat > 51.55 ? [[WALL.stone, ROOF.slate], [WALL.stone, ROOF.clay]]
-  : lat > 52.3 ? [[WALL.brick, ROOF.slate], [WALL.brick, ROOF.clay]] : [[WALL.brick, ROOF.clay], [WALL.render, ROOF.slate]];
+const regionStyle = (lon, lat) => lon < -2.6 ? ["cream", "pink", "blue", "stone"]
+  : lat > 53.2 ? ["darkstone", "redbrick", "darkstone"]
+  : lon > -2.3 && lon < -1.55 && lat < 52.15 && lat > 51.55 ? ["stone"]
+  : lat > 52.3 ? ["redbrick", "bluebrick", "redbrick-clay"] : ["redbrick-clay", "yellowbrick", "cream"];
+const stampsOf = (kind, style) => houses.filter(h => h.kind === kind && (!style || h.style === style));
+let lit = 0, smoking = 0;
+const putBuilding = (s, x, y) => {
+  for (let dy = 0; dy < s.h; dy++) for (let dx = 0; dx < s.w; dx++) terrain[at(x + dx, y + dy)] = "built";
+  stamp("Above", x, y, [s.col, s.row], s.w, 1, C); stamp("Detail", x, y + 1, [s.col, s.row + 1], s.w, s.h - 1, C);
+  if (lit < 160 && hash(x, y, 21) % 3 === 0) {
+    const [px, py] = s.lights[0];
+    objects.push({ id: nextId++, name: "Window", point: true, x: x * 16 + px, y: y * 16 + py, width: 0, height: 0, rotation: 0, visible: true, properties: [prop("light", 12), prop("color", "#ffb86c")] });
+    lit++;
+  }
+  if (smoking < 30 && s.smoke.length && hash(x, y, 22) % 7 === 0) {
+    const [px, py] = s.smoke[0];
+    objects.push({ id: nextId++, name: "Chimney", point: true, x: x * 16 + px + 1, y: y * 16 + py + 2, width: 0, height: 0, rotation: 0, visible: true, properties: [prop("smoke", true)] });
+    smoking++;
+  }
+};
+/** A row of buildings whose fronts stand on row `front`, from x0 to x1 inclusive. */
+const terraceRow = (x0, x1, front, styles, seed, high = false) => {
+  const style = styles[seed % styles.length];
+  const pool = stampsOf("house", style), narrow = stampsOf("narrow", style);
+  const can = (x, w, h) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) { const xx = x + dx, yy = front - h + 1 + dy; if (!inside(xx, yy) || inArea(xx, yy) || terrain[at(xx, yy)] !== "grass") return false; } return true; };
+  let n = 0;
+  for (let x = x0; x <= x1;) {
+    const rest = x1 - x + 1;
+    const options = [];
+    if (high && Math.abs(x - (x0 + x1) / 2) < 6) options.push(n % 3 === 1 ? stampsOf("pub")[seed % 2] : stampsOf("shop")[(seed + n) % stampsOf("shop").length]);
+    options.push(pool[n % pool.length], ...narrow);
+    const s = options.find(o => o && o.w <= rest && (rest - o.w === 0 || rest - o.w >= 2) && can(x, o.w, o.h)) ?? options.find(o => o && o.w <= rest && can(x, o.w, o.h));
+    if (s) { putBuilding(s, x, front - s.h + 1); x += s.w; n++; } else x++;
+  }
+};
 const towns = [];
 const candidates = osm.places.filter(p => !skip.test(p.n)).map(p => ({ ...p, size: p.k === "city" || p.pop > 180000 ? 4 : p.pop > 60000 ? 3 : 2 }))
   .sort((a, b) => b.size - a.size || b.pop - a.pop);
-const built = new Int16Array(W * H).fill(-1);
 for (const town of candidates) {
-  if (towns.length >= 46) break;
-  const [cx, cy] = P(town.p);
-  const rx = town.size * 2 + 1, ry = town.size + 1;
-  if (cx < rx + 2 || cy < ry + 2 || cx > W - rx - 2 || cy > H - ry - 2) continue;
-  if (towns.some(t => Math.hypot(t.c[0] - cx, (t.c[1] - cy) * 1.6) < t.rx + rx + 3)) continue;
+  if (towns.length >= 40) break;
+  let [cx, cy] = P(town.p);
+  cx = Math.floor(cx); cy = Math.floor(cy);
+  const rx = town.size * 3 + 2, top = cy - 5, bottom = cy + 7;
+  if (cx - rx < 3 || top < 3 || cx + rx > W - 4 || bottom > H - 4) continue;
+  if (towns.some(t => Math.abs(t.c[0] - cx) < t.rx + rx + 4 && Math.abs(t.c[1] - cy) < 16)) continue;
   let blocked = 0;
-  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
-    if (!inside(x, y) || inArea(x, y) || reserved[at(x, y)] || nearArea(x, y, 2)) blocked++;
+  for (let y = top - 1; y <= bottom + 1; y++) for (let x = cx - rx - 1; x <= cx + rx + 1; x++)
+    if (!inside(x, y) || inArea(x, y) || reserved[at(x, y)] || nearArea(x, y, 2) || terrain[at(x, y)] !== "grass") blocked++;
   if (blocked) continue;
-  const style = regionStyle(...town.p);
-  const index = towns.length;
-  // Streets on a loose grid, with the main street through the middle.
+  const styles = regionStyle(...town.p);
   const streets = [];
-  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
-    if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1) continue;
-    const street = (y - Math.floor(cy)) % 4 === 0 || (x - Math.floor(cx)) % 6 === 0;
-    if (terrain[at(x, y)] !== "grass") continue;
-    if (street) { terrain[at(x, y)] = "road"; streets.push([x, y]); continue; }
-    if (hash(x >> 2, y >> 2, index) % 7 === 0) continue; // a green or a churchyard
-    terrain[at(x, y)] = "built"; built[at(x, y)] = index;
+  // Main street (two tiles) and back street (one), joined by lanes at either end.
+  for (let x = cx - rx; x <= cx + rx; x++) {
+    for (const y of [cy, cy + 1, cy + 6]) { terrain[at(x, y)] = "road"; streets.push([x, y]); }
   }
-  towns.push({ name: town.n, c: [cx, cy], rx, ry, style, size: town.size, streets, index });
-  reserve(Math.floor(cx - rx - 1), Math.floor(cy - ry - 1), rx * 2 + 3, ry * 2 + 3);
+  for (const x of [cx - rx, cx + rx]) for (let y = cy + 2; y < cy + 6; y++) terrain[at(x, y)] = "road";
+  terraceRow(cx - rx + 1, cx + rx - 1, cy - 1, styles, towns.length, town.size >= 3);
+  terraceRow(cx - rx + 1, cx + rx - 1, cy + 5, styles, towns.length + 1);
+  towns.push({ name: town.n, c: [cx, cy], rx, ry: 7, size: town.size, streets });
+  reserve(cx - rx - 1, top - 1, rx * 2 + 3, bottom - top + 3);
 }
-// Suburbs: no city stops at its centre. Around each city district, streets of semi-detached houses with
-// front and back gardens thin out into the fields. Each house gets its own id so roofs stay separate.
-const house = new Int32Array(W * H).fill(-1);
-let houses = 0;
+// Suburbs: around each city district, streets of semi-detached houses with front gardens thin out into
+// the fields. Streets every six rows and every twelve columns, counted from the district so they meet
+// its edge; a pair of houses and a single one stand in each block, facing the street to the south.
 for (const id of ["derby", "nottingham", "leeds", "cardiff", "reading", "london", "oxford"]) {
   const [ox, oy] = regions[id].at, [lon, lat] = centres[id];
-  const index = towns.length;
-  towns.push({ name: id, c: [ox + AW / 2, oy + AH / 2], rx: 0, ry: 0, style: regionStyle(lon, lat), size: 1, streets: [], index, suburb: true });
-  const band = 8;
+  const styles = regionStyle(lon, lat);
+  const band = 9;
   const dist = (x, y) => Math.max(ox - x, x - (ox + AW - 1), oy - y, y - (oy + AH - 1));
   const free = (x, y) => inside(x, y) && !inArea(x, y) && !reserved[at(x, y)] && terrain[at(x, y)] === "grass";
-  // Streets every five rows and every twelve columns, counted from the district so they meet its edge.
   for (let y = oy - band; y < oy + AH + band; y++) for (let x = ox - band; x < ox + AW + band; x++) {
     const d = dist(x, y);
     if (d < 1 || d > band || !free(x, y)) continue;
-    const row = (((y - oy) % 5) + 5) % 5, col = (((x - ox) % 12) + 12) % 12;
+    const row = (((y - oy) % 6) + 6) % 6, col = (((x - ox) % 12) + 12) % 12;
     if ((row === 0 || col === 0) && d <= band - 2) terrain[at(x, y)] = "road";
   }
-  // Houses in pairs, two wide and two deep, behind a garden row; fewer the further out.
   for (let y = oy - band; y < oy + AH + band; y++) for (let x = ox - band; x < ox + AW + band; x++) {
-    const row = (((y - oy) % 5) + 5) % 5, col = (((x - ox) % 12) + 12) % 12;
-    if (row !== 2 || col % 3 !== 1) continue; // top-left of each house plot
-    const d = dist(x, y);
-    if (d < 2 || d > band - 1 || hash(x, y, 77) % 100 > 100 - d * 11) continue;
-    const plot = [[0, 0], [1, 0], [0, 1], [1, 1]];
-    if (!plot.every(([dx, dy]) => free(x + dx, y + dy))) continue;
-    for (const [dx, dy] of plot) { const i = at(x + dx, y + dy); terrain[i] = "built"; built[i] = index; house[i] = houses; }
-    houses++;
-    // Front and back gardens.
-    for (const dx of [0, 1]) for (const dy of [-1, 2]) if (free(x + dx, y + dy)) terrain[at(x + dx, y + dy)] = "garden";
+    const row = (((y - oy) % 6) + 6) % 6, col = (((x - ox) % 12) + 12) % 12;
+    if (row !== 1 || ![1, 4, 8].includes(col)) continue; // top-left of each house plot
+    const d = Math.max(dist(x, y), dist(x + 2, y + 4));
+    if (d < 2 || d > band - 1 || hash(x, y, 77) % 100 > 100 - d * 9) continue;
+    // The house on rows 1–4 (its front on row 4), a front garden on row 5, the street on the next row 0.
+    if (!inside(x + 1, y + 5) || terrain[at(x + 1, y + 5)] !== "road") continue;
+    const style = styles[hash(Math.floor((x - ox) / 12), Math.floor((y - oy) / 6), 3) % styles.length];
+    const s = stampsOf("house", style)[col === 4 ? 1 : 0];
+    if (![0, 1, 2, 3].every(dy => [0, 1, 2].every(dx => free(x + dx, y + dy)))) continue;
+    putBuilding(s, x, y);
+    for (let dx = 0; dx < 3; dx++) if (free(x + dx, y + 4)) terrain[at(x + dx, y + 4)] = "garden";
   }
 }
 // Join each town's main street to the nearest road.
 for (const town of towns.filter(t => !t.suburb)) {
   const [cx, cy] = town.c.map(Math.floor);
-  const target = nearestTerrain([cx, cy], ["road", "bridge"], 40, (x, y) => !(Math.abs(x - cx) <= town.rx && Math.abs(y - cy) <= town.ry) && !nearArea(x, y, 1));
-  if (target) link([cx, cy], target);
+  // From the end of the main street nearer the road network.
+  const target = nearestTerrain([cx, cy], ["road", "bridge"], 70, (x, y) => !(Math.abs(x - cx) <= town.rx + 1 && y >= cy - 6 && y <= cy + 8) && !nearArea(x, y, 1));
+  if (target) link([target[0] < cx ? cx - town.rx - 1 : cx + town.rx + 1, cy], target);
 }
 // And each country stop to the nearest road.
 for (const stop of stops.filter(s => s.at)) {
   const [sx, sy] = stop.at;
   const target = nearestTerrain([sx + 8, sy + 12], ["road", "bridge"], 60, (x, y) => !(x >= sx && x < sx + 18 && y >= sy && y < sy + 12) && !nearArea(x, y, 1));
   if (target) link([sx + 8, sy + 11], target);
+}
+
+// Every road joins up: a stretch of road cut off from the rest (by an estuary, or by pruning) is linked to
+// the nearest road of the main network, with a bridge where it crosses water.
+{
+  const roadish = i => ["road", "bridge", "crossing"].includes(terrain[i]) || inArea(i % W, Math.floor(i / W));
+  const label = () => {
+    const comp = new Int32Array(W * H).fill(-1), sizes = [];
+    for (let i = 0; i < W * H; i++) {
+      if (comp[i] >= 0 || !roadish(i)) continue;
+      const id = sizes.length, stack = [i]; comp[i] = id; let n = 0;
+      while (stack.length) {
+        const j = stack.pop(), x = j % W, y = Math.floor(j / W); n++;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const k = (y + dy) * W + x + dx;
+          if (inside(x + dx, y + dy) && comp[k] < 0 && roadish(k)) { comp[k] = id; stack.push(k); }
+        }
+      }
+      sizes.push(n);
+    }
+    return { comp, sizes };
+  };
+  for (let round = 0; round < 40; round++) {
+    const { comp, sizes } = label();
+    const main = sizes.indexOf(Math.max(...sizes));
+    const lone = sizes.findIndex((n, id) => id !== main && n >= 4);
+    if (lone < 0) break;
+    const mine = [], theirs = [];
+    for (let i = 0; i < W * H; i++) if (!inArea(i % W, Math.floor(i / W))) { if (comp[i] === lone) mine.push(i); else if (comp[i] === main) theirs.push(i); }
+    let best = null, d = Infinity;
+    for (let a = 0; a < mine.length; a += 2) for (let b = 0; b < theirs.length; b += 2) {
+      const dd = Math.abs(mine[a] % W - theirs[b] % W) + Math.abs(Math.floor(mine[a] / W) - Math.floor(theirs[b] / W));
+      if (dd < d) { d = dd; best = [mine[a], theirs[b]]; }
+    }
+    if (!best) break;
+    link([best[0] % W, Math.floor(best[0] / W)], [best[1] % W, Math.floor(best[1] / W)]);
+  }
 }
 
 // Ground: grass and moorland, water as blob tiles, lanes over the grass.
@@ -462,7 +622,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   if (kind === "water") layers.Ground[i] = V.water + blobIndex((dx, dy) => !inside(x + dx, y + dy) || ["water", "bridge", "railbridge"].includes(terrain[at(x + dx, y + dy)]) || inArea(x + dx, y + dy) && terrain[at(x + dx, y + dy)] === "water");
   else if (kind === "rail" || kind === "railbridge" || kind === "airport") { /* painted already */ }
   else if (kind === "bridge") { layers.Ground[i] = C + K.pave; one("Detail", x, y, C + K.deck); }
-  else if (kind === "garden") layers.Ground[i] = n < 10 ? V.flowers(n) : n < 55 ? C + K.lawn : V.grass(n);
+  else if (kind === "garden") layers.Ground[i] = n < 14 ? V.flowers(n) : V.grass(n);
   else {
     const moor = biome(x, y) === "moor" || biome(x, y) === "hills";
     layers.Ground[i] = moor && patch(x, y) > 0.58 ? C + K.heather + ((x * 7 + y * 3) % 2) : n < 6 ? V.flowers(n) : V.grass(n);
@@ -472,29 +632,6 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     one("Detail", x, y, C + K.lane(blobIndex(roadish)));
   }
 }
-// Town buildings: roofs that join, a front wall along each block's southern edge.
-const front = i => built[i] >= 0 && (Math.floor(i / W) === H - 1 || built[i + W] !== built[i] || house[i + W] !== house[i]);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-  const i = at(x, y);
-  if (built[i] < 0) continue;
-  const town = towns[built[i]];
-  const [wall, roof] = town.style[hash(x >> 2, y >> 2, 3) % town.style.length];
-  const civic = town.size >= 3 && Math.hypot(x - town.c[0], y - town.c[1]) < 2;
-  if (front(i)) {
-    const same = dx => inside(x + dx, y) && front(at(x + dx, y));
-    const l = !same(-1), r = !same(1);
-    const variant = l && r ? 0 : l ? 1 : r ? 6 : civic ? 7 : hash(x, y, 9) % 4 === 0 ? 4 : hash(x, y, 2) % 5 === 0 ? 5 : 2 + (x % 2);
-    one("Detail", x, y, C + K.wall(civic ? WALL.stone : wall, variant));
-    // Lit windows on the wall itself, rather than one glow floating over the town.
-    if ((variant === 2 || variant === 3 || variant === 5) && hash(x, y, 21) % 3 === 0)
-      objects.push({ id: nextId++, name: "Window", point: true, x: x * 16 + 8, y: y * 16 + 8, width: 0, height: 0, rotation: 0, visible: true, properties: [prop("light", 12), prop("color", "#ffb86c")] });
-  } else one("Detail", x, y, C + K.roof(civic ? ROOF.copper : roof, blobIndex((dx, dy) => inside(x + dx, y + dy) && built[at(x + dx, y + dy)] === built[i] && house[at(x + dx, y + dy)] === house[i] && !front(at(x + dx, y + dy)))));
-}
-for (const town of towns) {
-  const chimney = town.streets.length ? town.streets[0] : null;
-  if (chimney && town.size >= 3) objects.push({ id: nextId++, name: "Chimney", point: true, x: town.c[0] * 16 - 24, y: (town.c[1] - 1) * 16, width: 0, height: 0, rotation: 0, visible: true, properties: [prop("smoke", true)] });
-}
-
 // Fields, hedgerows, woods and orchards in the open country.
 const open = (x, y) => inside(x, y) && !inArea(x, y) && !reserved[at(x, y)] && terrain[at(x, y)] === "grass" && !layers.Detail[at(x, y)] && !layers.Above[at(x, y)];
 const nearLane = (x, y, d) => { for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
@@ -699,13 +836,13 @@ for (const r of [...roadPieces].sort((a, b) => b.motorway - a.motorway || length
   if (traffic >= 26 || length(r.line) < 10) continue;
   const models = ["car", "van", "lorry", "car", "coach"];
   for (const side of [1, -1]) {
-    vehicle(`${r.ref} traffic`, thin(r.line), [prop("vehicle", models[(traffic + (side > 0 ? 0 : 2)) % models.length]), prop("speed", r.motorway ? 52 : 40),
+    vehicle(`${r.ref} traffic`, r.line, [prop("lane", 8), prop("vehicle", models[(traffic + (side > 0 ? 0 : 2)) % models.length]), prop("speed", r.motorway ? 52 : 40),
       prop("start", ((hash(traffic, 3, 4) % 50) / 100 + (side < 0 ? 0.5 : 0)) % 1)]);
     traffic++;
   }
 }
 for (const r of [...railPieces].sort((a, b) => length(b.line) - length(a.line)).slice(0, 7))
-  vehicle("Train", thin(r.line), [prop("vehicle", "train"), prop("speed", 60), prop("start", (hash(r.line.length, 1, 1) % 100) / 100)]);
+  vehicle("Train", r.line, [prop("vehicle", "train"), prop("speed", 60), prop("start", (hash(r.line.length, 1, 1) % 100) / 100)]);
 const flights = [["Heathrow", "Leeds Bradford Airport"], ["East Midlands Airport", "Cardiff Airport"], ["Birmingham Airport", "Heathrow"], ["Leeds Bradford Airport", "Cardiff Airport"]];
 for (const [a, b] of flights) {
   const from = airports.find(x => x.name === a), to = airports.find(x => x.name === b);

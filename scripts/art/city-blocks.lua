@@ -178,6 +178,12 @@ return function(image, D)
   -- 1530 / 1531: motorway lanes along x / along y (lane dashes either side).
   c = at(10, 95); road(c); for x = 0, 15, 8 do c.rect(x, 0, 4, 1, '#efe8d0'); c.rect(x + 4, 15, 4, 1, '#efe8d0') end
   c = at(11, 95); road(c); for y = 0, 15, 8 do c.rect(0, y, 1, 4, '#efe8d0'); c.rect(15, y + 4, 1, 4, '#efe8d0') end
+  -- 1532–1535: two-lane town roads. Each lane tile carries half of the dashed centre line on the
+  -- edge it shares with the other lane: south edge, north edge, east edge, west edge.
+  c = at(12, 95); road(c); c.rect(3, 15, 9, 1, '#efe8d0')
+  c = at(13, 95); road(c); c.rect(3, 0, 9, 1, '#efe8d0')
+  c = at(14, 95); road(c); c.rect(15, 3, 1, 9, '#efe8d0')
+  c = at(15, 95); road(c); c.rect(0, 3, 1, 9, '#efe8d0')
 
   ------------------------------------------------------------------ Hedges and stone walls, rows 96–97
   -- 4-bit masks of joined neighbours: N=1, E=2, S=4, W=8. A hedge is a rounded run of bushes.

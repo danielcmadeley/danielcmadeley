@@ -85,6 +85,8 @@ export interface Vehicle {
   loop: boolean;
   /** How far along the route it starts, 0–1. */
   start: number;
+  /** Pixels left of the route's centre line it keeps to; two-lane town roads set 8. */
+  lane?: number;
 }
 export interface Light {
   x: number;
@@ -222,6 +224,7 @@ export function readVillage(map: TiledMap): Village {
         speed: Number(property(object, "speed") ?? 30),
         loop: property(object, "loop") === true,
         start: Number(property(object, "start") ?? 0),
+        ...(typeof property(object, "lane") === "number" && { lane: Number(property(object, "lane")) }),
       }];
     }),
     actors: objects.flatMap((object): Actor[] => {
