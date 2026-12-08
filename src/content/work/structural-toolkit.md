@@ -1,22 +1,22 @@
 ---
-title: A structural engineering toolkit
-summary: "Six connected tools I designed and built, solo, for a structural engineering team: scheme carbon, standards, calculations, frame analysis, load takedown and pad foundations."
-description: "Six connected structural engineering tools, designed and built solo: scheme carbon, standards, calculations, frame analysis, load takedown and pads."
+title: Abacus
+summary: "A structural engineering toolkit I designed and built, solo: six connected tools for scheme carbon, standards, calculations, frame analysis, load takedown and pad foundations."
+description: "Abacus, a structural engineering toolkit I designed and built solo: scheme carbon, standards, calculations, frame analysis, load takedown and pads."
 category: Engineering software
 tags: [Product design, Structural engineering, Full-stack]
 order: 0
 status: approved
 visual: frame
-visualCaption: "Concept sketch: repeated portal frames, the kind of structure the toolkit's tools model, check and take down to the ground."
+visualCaption: "Concept sketch: repeated portal frames, the kind of structure Abacus's tools model, check and take down to the ground."
 ---
 ## What I built
 
-While employed at an engineering consultancy, I designed and built an internal toolkit for its structural engineering team, as its sole designer and developer. It brings six tools together: a scheme designer that compares embodied carbon and cost, a knowledge base of the design standards, a library of calculations, 2D frame analysis, a load takedown and pad foundation sizing. I'm not naming the consultancy or the toolkit here.
+While employed at an engineering consultancy, I designed and built Abacus, an internal toolkit for its structural engineering team, as its sole designer and developer. It brings six tools together: a scheme designer that compares embodied carbon and cost, a knowledge base of the design standards, a library of calculations, 2D frame analysis, a load takedown and pad foundation sizing. I'm not naming the consultancy here.
 
 Several of the tools are in beta or internal use, and their methods await engineering sign-off. The software says so wherever their results appear, and so does this page.
 
 <figure>
-  <img src="/work/structural-toolkit/toolkit.webp" width="2000" height="1188" loading="lazy" decoding="async" alt="The toolkit's tool page: six tools, each with a drawing, a short description and its status." />
+  <img src="/work/structural-toolkit/toolkit.webp" width="2000" height="1188" loading="lazy" decoding="async" alt="The Abacus tools page: six tools, each with a drawing, a short description and its status." />
   <figcaption>The six tools, each with its status stated plainly. Captured on invented demo data.</figcaption>
 </figure>
 
@@ -49,8 +49,8 @@ The load takedown lets an engineer draw columns and slabs level by level and fol
 
 ## What I did, and what I didn't
 
-I designed the toolkit, its information architecture and its interface, and built the software across all six tools. The engineering judgement belongs to the engineers who use it: the tools support their review, they don't replace it. I'm not claiming any project outcome or saving for them.
+I designed Abacus, its information architecture and its interface, and built the software across all six tools. The engineering judgement belongs to the engineers who use it: the tools support their review, they don't replace it. I'm not claiming any project outcome or saving for them.
 
 ## The full case studies
 
-Each tool has a longer case study, with screen recordings, on [Madeley Design Studio](https://madeleydesignstudio.com/work/): [Stage 2 Carbon](https://madeleydesignstudio.com/work/stage-2-carbon), [Frame 2D](https://madeleydesignstudio.com/work/frame-2d-analysis), [calculation sheets](https://madeleydesignstudio.com/work/calculation-sheets), [load takedown and pad foundations](https://madeleydesignstudio.com/work/load-takedown-and-pad-foundations) and [the toolkit as a whole](https://madeleydesignstudio.com/work/structural-toolkit).
+Each tool has a longer case study, with screen recordings, on [Madeley Design Studio](https://madeleydesignstudio.com/work/): [Stage 2 Carbon](https://madeleydesignstudio.com/work/stage-2-carbon), [Frame 2D](https://madeleydesignstudio.com/work/frame-2d-analysis), [calculation sheets](https://madeleydesignstudio.com/work/calculation-sheets), [load takedown and pad foundations](https://madeleydesignstudio.com/work/load-takedown-and-pad-foundations) and [Abacus as a whole](https://madeleydesignstudio.com/work/structural-toolkit).
