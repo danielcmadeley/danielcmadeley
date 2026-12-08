@@ -1,0 +1,21 @@
+scripts/site-headers.mjs
+  s_762a573ec8d383::t_d5d435c3008c96 11-13
+src/components/SeoHead.astro
+  s_762a573ec8d383::t_fadc767c298c24 88-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0069042a4acac967eb1ca80e5d7148abfcec6d62",
+  "prompts": {},
+  "sessions": {
+    "s_762a573ec8d383": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b97195a-3cfd-402b-9b80-511129d946e8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
