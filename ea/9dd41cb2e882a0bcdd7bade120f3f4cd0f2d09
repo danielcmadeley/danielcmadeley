@@ -1,0 +1,19 @@
+src/content/work/structural-toolkit.md
+  s_7b3af1b8a8f5c8::t_2c280c21c8bd52 2-4,10,14,19,52,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ea9dd41cb2e882a0bcdd7bade120f3f4cd0f2d09",
+  "prompts": {},
+  "sessions": {
+    "s_7b3af1b8a8f5c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aa878e73-6aad-4aa3-ad08-41730f0642a1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
