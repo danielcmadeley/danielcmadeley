@@ -9,7 +9,9 @@ const files = readdirSync("dist", { recursive: true }).filter((p) =>
 );
 const read = (file) => readFileSync(join("dist", file), "utf8");
 
-// Twelve fixed pages (including the Making Structures index), plus one per published article.
+// Nine fixed pages (including the Making Structures index), plus one per case
+// study and one per published article.
+const caseStudies = readdirSync("src/content/work").filter((name) => name.endsWith(".md")).length;
 const publishedPosts = readdirSync("src/content/writing").filter(
   (name) =>
     name.endsWith(".md") &&
@@ -17,7 +19,7 @@ const publishedPosts = readdirSync("src/content/writing").filter(
 ).length;
 
 test("every page has initial HTML content and unique metadata", () => {
-  assert.equal(files.length, 12 + publishedPosts);
+  assert.equal(files.length, 9 + caseStudies + publishedPosts);
   const titles = new Set();
   for (const file of files) {
     const html = read(file);
@@ -126,8 +128,16 @@ test("every local HTML link and fragment resolves in the build", () => {
 test("draft pages and default build consistently prevent indexing", () => {
   for (const file of files)
     assert.match(read(file), /name="robots" content="noindex, nofollow"/, file);
+  // Drafts carry the notice; approved studies say so instead.
   for (const file of files.filter((f) => /^work\/.+\/index.html$/.test(f))) {
-    assert.match(read(file), /Not approved for publication/, file);
+    const slug = file.split("/")[1];
+    const source = readFileSync(`src/content/work/${slug}.md`, "utf8");
+    const approved = /^status:\s*approved\s*$/m.test(source);
+    assert.match(
+      read(file),
+      approved ? /Status:<\/dt><dd>Approved/ : /Not approved for publication/,
+      file,
+    );
   }
   assert.match(readFileSync("dist/robots.txt", "utf8"), /Disallow: \//);
   assert.match(
