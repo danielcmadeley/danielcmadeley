@@ -8,8 +8,9 @@ const SECURITY = [
   "Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=()",
   "Cross-Origin-Opener-Policy: same-origin",
   "Cross-Origin-Resource-Policy: same-origin",
-  // Same-origin fonts + Astro CSS. No third-party script/style hosts.
-  "Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; media-src 'self'; upgrade-insecure-requests",
+  // Same-origin fonts + Astro CSS. The one third-party host is Cloudflare Web Analytics
+  // (cookieless beacon script, and the endpoint it reports to).
+  "Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; media-src 'self'; upgrade-insecure-requests",
 ];
 
 const ASSET_TYPES = `

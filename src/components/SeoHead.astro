@@ -85,3 +85,16 @@ const ld = JSON.stringify(graph(...schema)).replace(/</g, '\\u003c');
 {profile.linkedin && <link rel="me" href={profile.linkedin} />}
 <link rel="me" href={xUrl} />
 <script type="application/ld+json" set:html={ld} />
+{
+  /* Cloudflare Web Analytics: cookieless, no personal data. Added by hand because the
+     dashboard's automatic setup only injects on Pages, not on a Worker's static assets.
+     Production only (`site` is set for the prod stage alone), so previews send nothing. */
+  site && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "a16c7a294898464f84b36aba2c483a04"}'
+    />
+  )
+}
