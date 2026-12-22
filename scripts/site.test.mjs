@@ -9,7 +9,7 @@ const files = readdirSync("dist", { recursive: true }).filter((p) =>
 );
 const read = (file) => readFileSync(join("dist", file), "utf8");
 
-// Nine fixed pages (including the Making Structures index), plus one per case
+// Ten fixed pages (including the Making Structures index), plus one per case
 // study and one per published article.
 const caseStudies = readdirSync("src/content/work").filter((name) => name.endsWith(".md")).length;
 const publishedPosts = readdirSync("src/content/writing").filter(
@@ -19,7 +19,7 @@ const publishedPosts = readdirSync("src/content/writing").filter(
 ).length;
 
 test("every page has initial HTML content and unique metadata", () => {
-  assert.equal(files.length, 9 + caseStudies + publishedPosts);
+  assert.equal(files.length, 10 + caseStudies + publishedPosts);
   const titles = new Set();
   for (const file of files) {
     const html = read(file);
@@ -147,8 +147,8 @@ test("draft pages and default build consistently prevent indexing", () => {
   assert.throws(assertReleaseReady, /Release blocked/);
 });
 
-test("homepage is the field book: named work, chapters, an index and a way into the village", () => {
-  const html = read("index.html");
+test("About preserves the original Field Book, work, and personal sections", () => {
+  const html = read("about/index.html");
   assert.match(html, /<h1 id="fb-hero-title"[^>]*>Show the <em[^>]*>workings\.<\/em><\/h1>/);
   assert.match(html, /id="manifesto"/);
   assert.match(html, /data-fb-watch[^>]*hidden|hidden[^>]*data-fb-watch/, "Watch only appears once the film can play");
@@ -163,6 +163,52 @@ test("homepage is the field book: named work, chapters, an index and a way into 
   assert.doesNotMatch(html, /id="village-overlay"/);
   assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:game\.|phaser)/i);
   assert.doesNotMatch(html, /<script(?![^>]*(?:src=|type="application\/ld\+json"))[^>]*>[^<]/, "no inline executable scripts");
+});
+
+test("home tells the history with six floors and a statically readable solution", () => {
+  const html = read("index.html");
+  assert.match(html, /<h1[^>]*>Going <em[^>]*>down\.<\/em><\/h1>/);
+  assert.match(html, /pulls 12\.0 kN\. Yours is 24 m wide and pulls 14\.4 kN/);
+  assert.match(html, /href="\/about\/"/);
+  assert.match(html, /data-watch[^>]*hidden|hidden[^>]*data-watch/, "Watch only appears once it can play");
+  assert.match(html, /data-search-open[^>]*hidden|hidden[^>]*data-search-open/, "search only appears once it can open");
+  assert.doesNotMatch(html, /hero-duo|id="village-overlay"|(?:src|href)="[^"]*(?:game\.|phaser)/i);
+  const chapters = ["forces", "analysis", "constraints", "spreadsheet", "fabrication", "check"];
+  let previous = -1;
+  for (const id of chapters) {
+    const current = html.indexOf(`id="${id}"`);
+    assert.ok(current > previous, id);
+    assert.equal(html.split(`id="${id}"`).length, 2, id);
+    assert.ok(html.includes(`href="#${id}"`), id);
+    previous = current;
+  }
+  for (let n = 1; n <= 7; n++) assert.ok(html.includes(`id="source-${n}"`));
+  const text = html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  const deep = JSON.parse(read("search-index.json"));
+  const floors = deep.sections.filter(section => section.parent === "/");
+  assert.deepEqual(floors.map(section => section.href), chapters.map(id => `/#${id}`));
+  for (const floor of floors) assert.ok(text.includes(floor.title), `search names a floor as the page does: ${floor.title}`);
+});
+
+test("home publishes no local comparison and keeps its old links working", () => {
+  const html = read("index.html");
+  assert.ok(!existsSync("dist/previews"), "previews stay local");
+  assert.doesNotMatch(html, /\/previews\/|Compare homepages/);
+  for (const id of ["manifesto", "methods", "work", "field-notes", "village", "contact"])
+    assert.match(html, new RegExp(`id="${id}"[^>]*>This section has moved to <a href="/about/#${id}"`), id);
+  assert.match(html, /id="lineage"/);
+});
+
+test("home paints every floor from local artwork, and the Index reuses it", () => {
+  const html = read("index.html");
+  const root = "/field-book/history/house/";
+  for (const id of ["forces", "analysis", "constraints", "spreadsheet", "fabrication", "check", "hall"])
+    assert.ok(html.includes(`${root}${id}-840.webp 840w, ${root}${id}.webp 1500w`), id);
+  for (const id of ["forces", "analysis", "constraints", "spreadsheet", "fabrication", "check"])
+    assert.ok(html.includes(`src="${root}${id}-840.webp"`), `Index ${id}`);
+  const used = new Set(html.match(/\/field-book\/history\/house\/[\w-]+\.webp/g));
+  assert.ok(used.size > 20);
+  for (const path of used) assert.ok(existsSync(join("dist", path)), path);
 });
 
 test("the village lives at /village/, and the studio welcome lives with the content pages", () => {
@@ -182,7 +228,7 @@ test("the village lives at /village/, and the studio welcome lives with the cont
   assert.doesNotMatch(html, /Welcome to/);
   assert.doesNotMatch(html, /Engineering ideas/);
   assert.doesNotMatch(html, /aria-label="Main navigation"/);
-  assert.doesNotMatch(html, /href="\/about\/"/);
+  assert.match(html, /href="\/about\/"/);
   assert.match(html, /href="\/studio\/"/);
 
   const studio = read("studio/index.html");
@@ -232,4 +278,19 @@ test("the search panel fills a phone screen instead of keeping the desktop centr
   const phone = css.match(/\.command-dialog\.search-panel\{--search-gap:\.9rem[^}]*\}/);
   assert.ok(phone, "the phone rule for the search panel is in the built CSS");
   assert.match(phone[0], /transform:(none|translate\(0(px)?,\s*0(px)?\))/, "the phone rule resets transform");
+});
+
+test('checks and builds never share the dev server\'s dependency cache', () => {
+  const config = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8');
+  assert.match(config, /cacheDir: `node_modules\/\.vite\/\$\{process\.env\.NODE_ENV/);
+});
+
+test('dev pre-bundles every library the lazily loaded search imports', () => {
+  // A library missing here is only found when search first opens, and dev then answers 504 (Outdated Optimize Dep).
+  const config = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8');
+  const include = config.match(/optimizeDeps:\s*{\s*include:\s*\[([^\]]*)\]/)?.[1] ?? '';
+  const menu = readFileSync(new URL('../src/components/CommandMenu.tsx', import.meta.url), 'utf8');
+  const libraries = [...menu.matchAll(/^import .* from '([^'.][^']*)';$/gm)].map(match => match[1]);
+  assert.ok(libraries.length >= 4);
+  for (const library of libraries) assert.ok(include.includes(`"${library}"`), `${library} is missing from optimizeDeps.include`);
 });

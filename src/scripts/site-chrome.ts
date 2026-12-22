@@ -195,8 +195,9 @@ export function mountSiteChrome() {
     name, aliases, group: "Navigate", summary, run: () => go(href, label),
   });
   const commands: Command[] = [
-    page("home", "/", "the Field Book", "The front page", ["start", "~"]),
-    page("studio", "/studio/", "the studio", "Who I am and how I work", ["about"]),
+    page("home", "/", "the Field Book", "A history of computational design", ["start", "~"]),
+    page("about", "/about/", "About Daniel Madeley", "Background, work and writing", ["daniel"]),
+    page("studio", "/studio/", "the studio", "Practice and working methods"),
     page("work", "/work/", "the workshop", "Case studies and tools  [W]", ["w", "workshop"]),
     page("writing", "/writing/", "the library", "Notes and chapters  [R]", ["r", "library", "blog"]),
     page("village", "/village/", "the village", "The places I’ve lived, in pixels  [V]", ["v"]),

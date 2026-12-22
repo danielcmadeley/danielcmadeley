@@ -28,7 +28,11 @@ test("every page publishes one graph that names the same Person, Studio and WebS
 
 test("pages describe themselves with the right schema type", () => {
   const types = (file) => graphOf(read(file)).flatMap((node) => [node["@type"]].flat());
-  assert.ok(types("studio/index.html").includes("ProfilePage"));
+  assert.ok(types("about/index.html").includes("ProfilePage"));
+  assert.ok(types("studio/index.html").includes("WebPage"));
+  const homepage = graphOf(read("index.html"));
+  assert.match(homepage.find(node => node["@type"] === "WebPage").about.name, /Computational design/);
+  assert.match(homepage.find(node => node["@type"] === "Person").mainEntityOfPage, /\/about\/$/);
   assert.ok(types("contact/index.html").includes("ContactPage"));
   assert.ok(types("writing/index.html").includes("Blog"));
   assert.ok(types("village/index.html").includes("VideoGame"));

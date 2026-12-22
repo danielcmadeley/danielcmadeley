@@ -29,7 +29,15 @@ const pageArt = (path) => {
   } catch { return ""; }
 };
 
-const card = ({ kicker, title, text, route = "#dced94", art = "", hero = false }) => `<!doctype html><meta charset="utf-8"><style>
+// The history card uses the homepage's own roof, with the ball drawn where the script hangs it.
+const houseArt = () => {
+  const roof = readFileSync(join(root, "dist/index.html"), "utf8").match(/<div class="roofline"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/)?.[1];
+  if (!roof) throw new Error("Run `npm run build` first: the history card is drawn from the built homepage.");
+  const ball = '<image href="/field-book/history/house/ball.webp" x="715" y="240" width="100" height="100"/><text x="765" y="306">24</text>';
+  return roof.replace("</svg>", `${ball}</svg>`).replaceAll('"/field-book/', `"file://${join(root, "public/field-book")}/`);
+};
+
+const card = ({ kicker, title, text, route = "#dced94", art = "", hero = false, house = false }) => `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Plex; src: ${font("ibm-plex-sans-latin-400-normal.woff2")}; }
 @font-face { font-family: Plex; font-weight: 500; src: ${font("ibm-plex-sans-latin-500-normal.woff2")}; }
 @font-face { font-family: Plex; font-weight: 600; src: ${font("ibm-plex-sans-latin-600-normal.woff2")}; }
@@ -49,6 +57,16 @@ p { margin-top: 24px; max-width: 30ch; font-size: 26px; line-height: 1.4; displa
 .band > .art { grid-column: 2; }
 footer { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; background: #102921; color: #f5efde; font: 20px PlexMono; letter-spacing: .08em; text-transform: uppercase; border-top: 2px solid #12291f; }
 footer b { font: 600 22px Plex; letter-spacing: 0; text-transform: none; padding: 10px 16px; border-radius: 4px; background: #fff8e8; color: #12291f; }
+${house ? `
+.band { grid-template-columns: 480px 1fr; background: url("file://${join(root, "public/field-book/history/plaster.webp")}") 0 0 / 640px, #a5d2d6; background-blend-mode: soft-light, normal; }
+.band h1 { font-size: 60px; }
+.band p { max-width: 26ch; }
+.band > .art { position: absolute; right: 44px; bottom: 0; width: 640px; }
+.art svg { display: block; overflow: visible; }
+.art .thread { fill: none; stroke: #5e4a35; stroke-width: 2.4; }
+.art .lids { display: none; }
+.art text { font: 500 47px PlexMono; letter-spacing: -.04em; text-anchor: middle; fill: #2a2018; }
+` : ""}
 </style>
 <section class="band">
   ${hero ? '<div class="hero"></div>' : ""}
@@ -72,14 +90,22 @@ const render = (name, html) => {
   console.log(`public/og/${name}.png`);
 };
 
-render("default", card({
+if (process.argv[2] !== "history") render("default", card({
   hero: true,
   kicker: "Computational engineer · England",
   title: "Build. Check.<br><em>Repeat.</em>",
   text: "Software for structural engineering that you can check, with notes on how it is built.",
 }));
+render("history", card({
+  kicker: "Field Book",
+  title: "A history of computational design",
+  text: "One roof, from pencil drawings to parametric models and AI.",
+  art: houseArt(),
+  house: true,
+}));
+
 const notes = join(root, "src/content/writing");
-for (const file of readdirSync(notes).filter((f) => f.endsWith(".md"))) {
+for (const file of process.argv[2] === "history" ? [] : readdirSync(notes).filter((f) => f.endsWith(".md"))) {
   const data = frontmatter(join(notes, file));
   if (data.status !== "published") continue;
   const date = new Date(data.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });

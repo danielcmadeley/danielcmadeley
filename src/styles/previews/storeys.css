@@ -1,0 +1,52 @@
+/* C. Six storeys: its drawn rooms and ball. The layout is in building.css. */
+.storey:nth-of-type(1) .room::before { background:repeating-linear-gradient(90deg,#fff6db 0 3px,transparent 3px 34px); }
+.storey:nth-of-type(2) .room::before { background:radial-gradient(circle,#fff6db 0 4px,transparent 5px) 0 0/44px 44px; }
+.storey:nth-of-type(3) .room::before { background:conic-gradient(from 45deg at 50% 50%,#fff6db 90deg,transparent 0) 0 0/40px 40px; opacity:.12; }
+.storey:nth-of-type(4) .room::before { background:linear-gradient(#12291f 1px,transparent 1px) 0 0/100% 30px,linear-gradient(90deg,#12291f 1px,transparent 1px) 0 0/76px 100%; opacity:.14; }
+.storey:nth-of-type(5) .room::before { background:repeating-linear-gradient(0deg,#12291f 0 2px,transparent 2px 46px); opacity:.18; }
+.storey:nth-of-type(6) .room::before { background:radial-gradient(circle at 50% 0,transparent 15px,#fff6db 16px 19px,transparent 20px) 0 0/52px 30px; opacity:.4; }
+.trial-nav[data-for=storeys]:not([data-theme=solid]) .tools { background:var(--sky,#cbe6ea); border-radius:40px; padding:4px 4px 4px 16px; margin-block:-4px; }
+/* A small poster palette, inked by hand */
+.storeys svg :is(path,circle,rect) { vector-effect:none; }
+.storeys svg :is(.cream,.paper,.pale,.gold,.wood,.deep,.tomato,.brick,.tiles,.timber,.offcut,.screen,.pipe) { stroke:var(--line); stroke-width:4; }
+.storeys svg .cream { fill:#f4e4bd; } .storeys svg .paper { fill:#fffaeb; } .storeys svg .pale { fill:#d5ebe6; }
+.storeys svg .gold { fill:#f4bd3c; } .storeys svg .wood { fill:#c98444; } .storeys svg .deep { fill:#1f6d68; }
+.storeys svg .tomato { fill:#e5432a; } .storeys svg .brick { fill:var(--brick); } .storeys svg .tiles { fill:#87331f; }
+.storeys svg :is(.timber,.offcut) { fill:#edbb6d; } .storeys svg .screen { fill:#0c3526; } .storeys svg .pipe { fill:#fff6db88; }
+.storeys svg .ink { fill:var(--line); }
+.storeys svg .line { fill:none; stroke:var(--line); stroke-width:4; }
+.storeys svg .pale-line { stroke:#f4e4bd; } .storeys svg .thin { stroke-width:2.6; } .storeys svg .faint { stroke-width:2; opacity:.2; }
+.storeys svg .red { fill:none; stroke:#e5432a; stroke-width:7; } .storeys svg .thick { stroke-width:12; }
+.storeys svg .clouds { fill:#fff; }
+.storeys svg .lamp { fill:#0d3f3c; stroke:var(--line); stroke-width:3; } .storeys svg .lamp.on { fill:#ffd75c; }
+.storeys svg .glow { fill:none; stroke:#7dffa8; stroke-width:5; } .storeys svg .glow.faint { stroke-width:1.4; opacity:.22; }
+.storeys svg .dash { stroke-dasharray:3 11; stroke-width:3; } .storeys svg .glow-dot { fill:#7dffa8; }
+.storeys svg .cell { fill:#7dffa8; opacity:0; fill-opacity:.4; } .storeys svg .link { stroke:#e5432a; opacity:.9; }
+.storeys svg .rafters { fill:none; stroke:#edbb6d; stroke-width:24; paint-order:stroke; filter:drop-shadow(0 3px 0 var(--line)); }
+.storeys svg .flags { fill:#e5432a; } .storeys svg .flags path { stroke:none; }
+.storeys svg .hatch { fill:#fff6db; stroke:var(--line); stroke-width:4; }
+.storeys svg .face { fill:#7dffa8; } .storeys svg .face path { fill:none; stroke:#7dffa8; stroke-width:7; }
+.storeys svg :is(.ball-new,.ball-old) { fill:#e5432a; stroke:var(--line); stroke-width:4; } .storeys svg .ball-old { fill:#8b9b98; }
+.storeys svg .mono { font:500 23px var(--mono); letter-spacing:-.03em; } .storeys svg .small { font-size:17px; } .storeys svg .big { font-size:46px; letter-spacing:-.07em; }
+.storeys svg .green { fill:#7dffa8; } .storeys svg .stamp { font-size:26px; fill:#a82a14; } .storeys svg [data-says].wrong { fill:#c02f18; }
+.cat-body,.cat-tail { fill:#1a2422; } .cat .cat-tail { fill:none; stroke:#1a2422; stroke-width:11; }
+.cat-eye { fill:#ffd75c; } .cat-nose { fill:#f3a3c7; }
+.ball { position:absolute; left:0; top:0; z-index:4; display:grid; place-items:center; border-radius:50%; background:#d1361f; border:2px solid var(--ink); box-shadow:inset -.35em -.35em 0 #0003; color:#fff; font:500 22px var(--mono); pointer-events:none; will-change:transform; }
+.ball[hidden] { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .cat-tail { transform-box:fill-box; transform-origin:0 100%; animation:swish 3.4s ease-in-out infinite; }
+  .cat-eye { transform-box:fill-box; transform-origin:center; animation:blink 5.2s infinite; }
+  .clouds path { animation:drift 26s ease-in-out infinite alternate; }
+  .clouds path+path { animation-duration:38s; animation-direction:alternate-reverse; }
+}
+@keyframes swish { 50% { transform:rotate(17deg); } }
+@keyframes blink { 0%,94%,100% { transform:none; } 97% { transform:scaleY(.08); } }
+@keyframes drift { to { transform:translateX(90px); } }
+@media (max-width:899px) {
+  .ball { border-width:1.5px; }
+}
+@media (max-width:700px) {
+  .trial-nav[data-for=storeys]:not([data-theme=solid]) .tools { background:none; padding:0; margin:0 0 0 auto; }
+  .storeys svg .mono { font-size:27px; } .storeys svg .small { font-size:20px; } .storeys svg .big { font-size:50px; }
+  .storeys [data-row] .mono { font-size:25px; }
+}

@@ -1,0 +1,154 @@
+---
+import FieldBookLayout from '../../../layouts/FieldBookLayout.astro';
+import FieldIndex from '../../../components/FieldIndex.astro';
+import Icon from '../../../components/Icon.astro';
+import HallModel from '../../../components/history/HallModel.astro';
+import Exercise from '../../../components/history/Exercise.astro';
+import ForcePlate from '../../../components/history/ForcePlate.astro';
+import { chapters, historyTitle, historyDescription, oldAboutAnchors, sources } from '../../../lib/history';
+import { hall, revisionA, revisionB, force } from '../../../lib/hall';
+import { webPage, ids, site } from '../../../lib/seo';
+import '../../../styles/history.css';
+
+// The homepage before the painted house. Local only, never generated for the public site.
+export function getStaticPaths() { return import.meta.env.DEV ? [{ params: { page: undefined } }] : []; }
+
+const a = hall(revisionA);
+const b = hall(revisionB);
+const increase = Math.round((b.tie / a.tie - 1) * 100);
+const image = '/og/history.png';
+const schema = [webPage('/', 'WebPage', historyTitle, historyDescription, {
+  about: { '@type': 'Thing', name: 'Computational design in architecture, engineering and construction' },
+  primaryImageOfPage: { '@type': 'ImageObject', url: site + image, width: 1200, height: 630 },
+  citation: sources.map(source => source.url),
+  author: { '@id': ids.person },
+})];
+---
+<FieldBookLayout variant="history" noindex canonical={false} title={historyTitle} description={historyDescription} image={image}
+  imageAlt="A history of computational design, illustrated with a small timber hall model in an orange workshop" schema={schema}>
+  <Fragment slot="chrome">
+    <header class="history-nav" data-history-mast>
+      <div class="history-nav-row">
+        <a class="history-nav-brand" href="#start" aria-label="Field Book home">
+          <img src="/field-book/masthead-book.webp" alt="" width="225" height="240"/>
+          <span>Field Book</span>
+        </a>
+        <p class="history-crumb" data-history-crumb aria-hidden="true"><b></b><span>Cover</span></p>
+        <div class="history-actions">
+          <button type="button" class="history-watch" data-history-watch aria-pressed="false" hidden>Watch</button>
+          <button type="button" class="history-search" data-search-open aria-label="Search the site" hidden><Icon name="search"/></button>
+          <a class="history-index" href="#chapters" data-fb-index-open>Index <Icon name="index"/></a>
+        </div>
+      </div>
+    </header>
+  </Fragment>
+
+  <section class="history-cover" id="start" aria-labelledby="history-title" data-history-scene data-label="Cover">
+    <div class="history-opening">
+      <div class="history-cover-stage">
+        <div class="history-cover-copy">
+          <p class="history-label">A history of computational design</p>
+          <h1 id="history-title" tabindex="-1"><span>Can we</span> <span>lose that</span> <em>column?</em></h1>
+          <p class="history-cover-intro">An architect wants twenty metres of clear floor. One plank, one post, and we’re stuck. How would an engineer solve this in 1866?</p>
+          <div class="fb-actions">
+            <a class="fb-btn fb-btn--ink" href="#forces" data-story-start>Start the story <Icon name="arrow-right" class="fb-rot90"/></a>
+            <a class="fb-btn" href="#chapters" data-fb-index-open>Choose a chapter</a>
+          </div>
+          <p class="history-byline">By <a href="/about/">Daniel Madeley</a></p>
+        </div>
+        <HallModel/>
+        <span class="history-cue" aria-hidden="true">scroll</span>
+      </div>
+      <div class="history-contents">
+        <p>Before a computer could draw a roof, <em>a drawing could do the sums.</em></p>
+        <svg viewBox="0 0 520 132" aria-hidden="true"><path pathLength="1" d="M15 117L260 15 505 117 15 117"/></svg>
+      </div>
+    </div>
+  </section>
+  <noscript>
+    <nav id="chapters" aria-label="Chapters" tabindex="-1">
+      <p class="history-label">Chapters</p>
+      <ol>{chapters.map(chapter => <li><a href={`#${chapter.id}`}>{chapter.short} <small>{chapter.era}</small></a></li>)}</ol>
+    </nav>
+  </noscript>
+
+  <div class="history-chapters">
+    {chapters.map((chapter, i) => (
+      <section class:list={['history-scene', `history-scene--${chapter.id}`]} id={chapter.id} style={`--history-wall:${chapter.colour}`}
+        aria-labelledby={`${chapter.id}-title`} data-history-scene data-era={chapter.era} data-label={chapter.title.replace(/\.$/, '')}>
+        <div class="history-scene-stage">
+          <div class="history-scene-copy">
+            <p class="history-label"><strong>{chapter.era}</strong><span>{String(i+1).padStart(2, '0')} / 06</span></p>
+            <h2 id={`${chapter.id}-title`} tabindex="-1">{chapter.title.slice(0, -chapter.accent.length)}<em>{chapter.accent}</em></h2>
+            <p class="history-intro">{chapter.intro}</p>
+            <div class="history-note">
+              <p>{chapter.note.slice(0, chapter.note.lastIndexOf(' '))} <span class="history-cite">{chapter.note.slice(chapter.note.lastIndexOf(' ') + 1)}{chapter.sourceIds.map(n => <a class="history-source" href={`#source-${n}`} aria-label={`Source ${n}, ${sources[n-1].name}`}>{n}</a>)}</span></p>
+            </div>
+            <a class="history-try" href={`#${chapter.id}-study`} data-action={chapter.action}
+              data-next={chapters[i + 1]?.id ?? 'solution'} data-next-label={chapters[i + 1]?.title ?? 'See the answer'}>
+              <span>{chapter.action}</span> <Icon name="arrow-right" class="fb-rot90"/>
+            </a>
+          </div>
+          <div class="history-bench" id={`${chapter.id}-study`} tabindex="-1">
+            <Exercise id={chapter.id}/>
+          </div>
+          <img class="history-prop" src={`/field-book/history/${chapter.id}.webp`} alt="" width="840" height="840" loading="lazy" decoding="async"/>
+          <div class="history-mat" aria-hidden="true"></div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="history-solution" id="solution" data-history-scene data-label="The check" style="--history-wall:#fce1eb" aria-labelledby="solution-title">
+    <div>
+      <p class="history-label">The worked check</p>
+      <h2 id="solution-title" tabindex="-1">Right sum. <em>Wrong roof.</em></h2>
+      <p>The assistant used the old 20 m drawing. Spread the walls to 24 m and the rafters lie flatter. The same load now pushes their feet apart with more force. The pull in the tie rises from <strong>{force(a.tie)} to {force(b.tie)} kN</strong>.</p>
+      <p>Put the two pencil lines side by side. The second is {increase}% longer.</p>
+      <a class="history-inline-link" href="#workings">Read the workings ↓</a>
+    </div>
+    <figure class="history-paper"><ForcePlate compare/><figcaption>The pull in the tie. Same scale, two revisions.</figcaption></figure>
+  </section>
+
+  <section class="history-cover history-ending" id="ending" data-history-scene data-label="Ending" aria-labelledby="ending-title">
+    <div class="history-cover-stage">
+      <div class="history-cover-copy">
+        <p class="history-label">Hall study · Revision B</p>
+        <h2 id="ending-title" tabindex="-1">Room to <em>move.</em></h2>
+        <p class="history-cover-intro">The plank makes it through. The architect gets a clear floor. And the last tool I reach for, after a century and a half of invention, is a pencil.</p>
+        <div class="fb-actions"><a class="fb-btn fb-btn--ink" href="/writing/making-structures/">Read Making Structures</a><a class="fb-btn" href="/about/">About Daniel</a></div>
+      </div>
+      <HallModel clear/>
+    </div>
+  </section>
+
+  <div id="references" class="history-reference" data-history-scene data-label="Sources">
+    <section id="workings" aria-labelledby="workings-title">
+      <h2 id="workings-title" tabindex="-1">The workings</h2>
+      <p>The hall is an illustrative model. Its three bars meet at pinned joints. We apply one 12 kN downward load at the ridge and omit self-weight. The two supports each react upwards with 6 kN.</p>
+      <p>At the left joint, the rafter runs half the hall’s span for every 5 m it rises. Its horizontal and vertical forces follow the same ratio. The horizontal tie balances the rafter’s horizontal force.</p>
+      <dl class="history-equations"><div><dt>Revision A</dt><dd>6 × (20 ÷ 2) ÷ 5 = <strong>12.0 kN</strong></dd></div><div><dt>Revision B</dt><dd>6 × (24 ÷ 2) ÷ 5 = <strong>14.4 kN</strong></dd></div></dl>
+      <p>The exercise demonstrates equilibrium. A roof design also needs checks for other loads, deflection, buckling, connections and stability. <a href="https://engineeringstatics.org/pdf/statics.pdf#page=206">Read about the method of joints</a>.</p>
+    </section>
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" tabindex="-1">Sources</h2>
+      <ol>{sources.map(source => (
+        <li id={`source-${source.id}`} tabindex="-1">
+          <a href={source.url}>{source.name}</a>
+          <p>{source.note}</p>
+          {chapters.filter(chapter => chapter.sourceIds.some(id => id === source.id)).map(chapter => <a class="history-return" href={`#${chapter.id}`}>Return to {chapter.short.toLowerCase()} ↑</a>)}
+        </li>
+      ))}</ol>
+    </section>
+  </div>
+
+  <aside class="history-legacy" aria-label="Moved sections">
+    {oldAboutAnchors.map(id => <p id={id}>This section has moved to <a href={`/about/#${id}`}>About Daniel Madeley</a>.</p>)}
+    <p id="lineage">The history now starts at <a href="#forces">Draw the forces</a>.</p>
+  </aside>
+  <FieldIndex variant="history"/>
+</FieldBookLayout>
+<script>
+  import { setupHistory } from '../../../scripts/history';
+  setupHistory();
+</script>

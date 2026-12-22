@@ -30,7 +30,7 @@ const { village = false, section, mastheadContext, paint, ...seo } = Astro.props
 
 const routes = { home: '#b4d9b1', studio: '#b4d9b1', work: '#b8d5f5', writing: '#dced94', village: '#d6bdf8', contact: '#f0aaa6' } as const;
 const route = section ? routes[section] : '#f2d9ae';
-const indexCurrent = section === 'home' ? 'studio' : section ?? 'none';
+const indexCurrent = section === 'home' ? 'start' : section ?? 'none';
 const hasMasthead = Astro.slots.has('masthead');
 // The masthead sits on the head band at the top of the page, so it takes the band's colour there.
 const wall = paint ? `;--wall:${paints[paint].wall};--floor:${paints[paint].floor}` : '';

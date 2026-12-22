@@ -1,0 +1,17 @@
+---
+// A painted robot in movable layers. house.ts turns each layer about its joint.
+import { puppets, type Part } from '../../lib/puppets';
+interface Props { room: string }
+const { room } = Astro.props;
+const { parts, body, eyes } = puppets[room];
+const at = ({ name, box: [x, y, width, height] }: Part) => ({ href: `/field-book/history/house/${room}-${name}.webp`, x: x / 1.5, y: y / 1.5, width: width / 1.5, height: height / 1.5 });
+// The dancer's far arm and leg are behind the body.
+const behind = body ? parts.slice(0, 2) : [], front = body ? parts.slice(2) : parts;
+---
+<g class="puppet" data-part={body && 'body'}>
+  {behind.map(part => <g data-part={part.name}><image {...at(part)}/></g>)}
+  {body && <image {...at(body)}/>}
+  {front.map(part => <g data-part={part.name}><image {...at(part)}/>
+    {part.name === 'head' && <g class="lids">{eyes.map(([x, y]) => <ellipse cx={x} cy={y} rx={room === 'roof' ? 6 : 7.5} ry={room === 'roof' ? 8 : 10.5}/>)}</g>}
+  </g>)}
+</g>

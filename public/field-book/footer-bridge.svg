@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M0 30V0H30" stroke="#719381" stroke-width=".8"/>
+    </pattern>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white" stop-opacity=".6"/><stop offset=".96" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="wash"><rect width="1440" height="210" fill="url(#fade)"/></mask>
+    <pattern id="rail" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 7L4 0 8 7" stroke="#ff8654" stroke-width=".9"/>
+    </pattern>
+    <pattern id="trestle" width="74" height="70" x="53" y="113" patternUnits="userSpaceOnUse">
+      <path d="M0 0L37 11 74 0M37 11V66M31 11L27 64H47L43 11ZM31 11L45 31 28 49 46 63M43 11L29 31 46 49 28 63" stroke="#fa7141" stroke-width="1.6"/>
+      <path d="M24 70V64H50V70" stroke="#becab1" fill="#16362c"/>
+    </pattern>
+    <pattern id="water" width="194" height="23" patternUnits="userSpaceOnUse">
+      <path d="M1 1H72M80 1H124M145 1H184M22 6H51M54 6H85M100 6H111M118 6H159M0 13H16M134 13H188M85 13H97M43 19H74M7 19H23" stroke="#8db4a2" stroke-width=".9"/>
+    </pattern>
+    <g id="arm" stroke="#ff683a">
+      <path d="M26 19 176 101V113L145 116 111 124 75 137 43 154Z" stroke-width="4.5"/>
+      <path d="M26 19 75 137 64 40 111 124 103 61 145 116 140 81 176 113M26 19 43 154M28 23 175 104" stroke-width="2.3"/>
+      <path d="M44 150 64 40 34 84 69 89 103 61 69 89 111 124 140 81 143 98 107 95 140 81M64 40 107 95 145 116" stroke-width="1.3"/>
+      <path d="M35 85 69 89 107 95 143 98 175 106M36 87 70 91 108 97 144 100" stroke="#ff986b" stroke-width=".8"/>
+      <path d="M31 160H55L59 183H27Z" stroke="#d4d3b6" stroke-width="1.5" fill="#234339"/>
+      <path d="M35 160V154H51V160M30 165H56M28 176H58M38 166V176M48 166V176" stroke="#d4d3b6" stroke-width="1.4"/>
+      <path d="M26 18V9M22 19H31M21 16H31" stroke-width="2"/>
+      <g fill="#ffab75" stroke-width="1.4">
+        <circle cx="26" cy="19" r="3"/><circle cx="64" cy="40" r="2"/><circle cx="103" cy="61" r="2"/>
+        <circle cx="140" cy="81" r="2"/><circle cx="75" cy="137" r="2"/><circle cx="111" cy="124" r="2"/>
+      </g>
+    </g>
+    <g id="tower">
+      <use href="#arm"/><use href="#arm" transform="scale(-1 1)"/>
+      <path d="M-26 19H26L-43 154H43L-26 19M-34 85H34" stroke="#ff683a" stroke-width="3.8"/>
+      <path d="M-27 23H27M-27 19 34 85 -43 154M27 19 -34 85 43 154M-42 150H42" stroke="#ff895f" stroke-width="1.4"/>
+      <path d="M-26 13H26M-22 13V18M-12 13V18M-2 13V18M8 13V18M18 13V18" stroke="#ff9667"/>
+    </g>
+    <g id="link" stroke="#ff683a">
+      <path d="M-35 113V101L-18 96H18L35 101V113M-35 101 -18 113V96L0 113 18 96V113L35 101" stroke-width="2.4"/>
+    </g>
+  </defs>
+  <rect width="1440" height="210" fill="url(#grid)" mask="url(#wash)"/>
+  <path d="M0 124 44 132 72 143 144 150 182 146 225 154 260 167 315 164 354 169 428 156 481 164 556 162 642 172 723 164 763 168 822 159 852 165 949 146 1054 157 1120 153 1190 138 1210 141 1272 127 1353 123 1440 99V182H0Z" fill="#214338"/>
+  <path d="M0 151 79 166 159 162 214 176 330 174 468 178 615 176 780 181 890 175 1096 171 1210 165 1260 154 1300 159 1380 136 1440 121V183H0Z" fill="#17352c"/>
+  <path d="M0 113H127V183H0ZM1313 113H1440V183H1313Z" fill="url(#trestle)"/>
+  <use href="#tower" x="298"/><use href="#tower" x="720"/><use href="#tower" x="1142"/>
+  <use href="#link" x="509"/><use href="#link" x="931"/>
+  <path d="M0 105H1440V113H0Z" stroke="#ff723f" stroke-width="2" fill="url(#rail)"/>
+  <path d="M0 103H1440M0 116H1440" stroke="#ffab75" stroke-width="1"/>
+  <path d="M0 183H1440" stroke="#8db4a2" stroke-width="1.4"/>
+  <rect y="184" width="1440" height="21" fill="url(#water)" opacity=".72"/>
+</svg>

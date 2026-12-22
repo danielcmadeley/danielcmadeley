@@ -1,0 +1,4 @@
+---
+interface Props { ids: readonly number[] }
+---
+{Astro.props.ids.map(id => <sup><a href={'#source-'+id} aria-label={'Source '+id}>{id}</a></sup>)}

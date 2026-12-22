@@ -1,0 +1,16 @@
+---
+// The live hall, placed on a painted surface. `cx` and `cy` say where, in the painting's 1000 by 1000 space.
+import { projectRoof } from '../../lib/preview-roof';
+interface Props { cx: number; cy: number; k: number; span?: number; spread?: number; forces?: boolean; joints?: boolean; grip?: boolean; mark?: boolean; bar?: string }
+const { cx, cy, k, span = 24, spread = 0, forces, joints, grip, mark, bar } = Astro.props;
+const roof = projectRoof(span, .65, spread);
+const at = (point: number[]) => `translate(${point.join(' ')})`;
+const parts = ['feet', 'lattice', 'steel', 'roof', 'front', 'rafter', 'rafter2', 'tie', 'dimension', ...(forces ? ['forces'] : []), ...(grip ? ['centre'] : [])] as const;
+---
+<g class="hall" data-hall={`${cx},${cy},${k}`} data-bar={bar} transform={`translate(${cx} ${cy}) scale(${k}) translate(-390 -340)`}>
+  {parts.map(id => <path data-path={id} d={roof.paths[id as keyof typeof roof.paths]}/>)}
+  {joints && roof.nodes.map((node, i) => <g class="joint" data-at={`node${i}`} transform={at(node)}><circle r="19"/><text y="10">{i + 1}</text></g>)}
+  {mark && <g class="mark" data-at="rafter" transform={at(roof.marks.rafter)}><path d="M0 0L-34-52"/><text x="-50" y="-66">R-01</text></g>}
+  <g class="metres" data-at="label" transform={at(roof.label)}><rect x="-58" y="-24" width="116" height="48"/><text y="13" data-metres>{span} m</text></g>
+  {grip && <g class="grip" data-grip data-at="node2" transform={at(roof.nodes[2])}><circle r="62"/><circle r="29"/><path d="M-9-9-18 0l9 9M9-9 18 0 9 9"/></g>}
+</g>

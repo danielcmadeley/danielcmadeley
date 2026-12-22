@@ -8,10 +8,11 @@ interface Props {
   console?: boolean;
 }
 const { section, title, context, console = true } = Astro.props;
-const current = section === 'home' ? 'studio' : section;
+const current = section;
 
 // Single-key shortcuts stay available (aria-keyshortcuts); the keys themselves are not shown.
 const links = [
+  { id: 'about', label: 'About', href: '/about/', route: '#ed702f', folio: '' },
   { id: 'studio', label: 'Studio', href: '/studio/', route: '#b4d9b1', folio: '02' },
   { id: 'work', key: 'W', label: 'Work', href: '/work/', route: '#b8d5f5', folio: '03' },
   { id: 'writing', key: 'R', label: 'Writing', href: '/writing/', route: '#dced94', folio: '04' },

@@ -4,15 +4,19 @@ import type { SearchEntry } from './CommandMenu';
 import landmarks from '../village/landmarks.json';
 import { readingStats } from '../lib/markdown';
 import '../styles/site-search.css';
+import { historyTitle, historyDescription } from '../lib/history';
+import { floors } from '../lib/house';
 
 const pages: SearchEntry[] = [
-  { title: 'Home', description: 'The field book: work, writing and how I check things', href: '/', group: 'Destinations', icon: 'home', keywords: ['home', 'start', 'field book', 'landing'] },
+  { title: historyTitle, description: historyDescription, href: '/', group: 'Destinations', icon: 'home', keywords: ['home', 'start', 'field book', 'history', 'AEC'],
+    outline: floors.map(floor => ({ slug: floor.id, text: floor.title })) },
+  { title: 'About Daniel Madeley', description: 'Daniel’s background, engineering methods, work and writing', href: '/about/', group: 'Destinations', icon: 'studio', keywords: ['about', 'daniel', 'portfolio', 'profile'] },
   { title: 'Village', description: 'Explore the places I have lived, in pixels', href: '/village/', group: 'Destinations', icon: 'world', keywords: ['game', 'map'] },
   { title: 'Work', description: 'Selected work, case studies and engineering tools', href: '/work/', group: 'Destinations', icon: 'work', keywords: ['workshop', 'projects', 'portfolio'] },
   { title: 'Writing', description: 'Field notes and illustrated chapters on how buildings work', href: '/writing/', group: 'Destinations', icon: 'book', keywords: ['library', 'articles', 'blog'] },
   { title: 'Making Structures', description: 'An illustrated guide to how buildings stand up', href: '/writing/making-structures/', group: 'Writing', icon: 'book', keywords: ['chapters', 'house', 'design', 'structures'] },
   { title: 'Contact', description: 'Get in touch or discuss a project', href: '/contact/', group: 'Destinations', icon: 'mail', keywords: ['post office', 'email'] },
-  { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'studio', keywords: ['about', 'daniel', 'design engineering', 'profile'] },
+  { title: 'Studio', description: 'Daniel Madeley’s computational engineering and software practice', href: '/studio/', group: 'Destinations', icon: 'studio', keywords: ['practice', 'design engineering', 'methods'] },
   { title: 'Colophon', description: 'How this site is made, and the work it borrows from', href: '/colophon/', group: 'Destinations', icon: 'book', keywords: ['design', 'inspiration', 'type', 'stack'] },
 ];
 const outline = (headings: { depth: number; slug: string; text: string }[]) =>

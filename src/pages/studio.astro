@@ -24,17 +24,16 @@ const formatDate = (date: Date) =>
 const city = (id: string) => landmarks.find((place) => place.id === id);
 
 const description =
-  'About Daniel Madeley, a computational engineer writing checkable structural engineering software: frame editors, carbon tools and National Grid exports.';
+  'Explore Daniel Madeley’s engineering software practice, the tools he builds and how he makes their results easier to check.';
 const schema = [
-  webPage('/studio/', 'ProfilePage', `About ${profile.name}`, description, {
+  webPage('/studio/', 'WebPage', 'Studio and working methods', description, {
     about: { '@id': ids.person },
-    mainEntity: { '@id': ids.person },
     breadcrumb: { '@id': `${profile.site}/studio/#breadcrumb` },
   }),
   breadcrumbs('/studio/', [['Studio', '/studio/']]),
 ];
 ---
-<Layout title="About Daniel Madeley — computational engineer & software designer" section="studio" paint="studio" description={description} ogType="profile" schema={schema}>
+<Layout title="Studio and working methods" section="studio" paint="studio" description={description} schema={schema}>
   <div class="page column studio">
     <header class="page-head home-intro has-paint">
       <p class="eyebrow">02 / Studio — How I work</p>

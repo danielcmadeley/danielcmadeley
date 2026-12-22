@@ -1,0 +1,156 @@
+---
+import { hall, revisionA, revisionB, length, force } from '../../lib/hall';
+import { chapters } from '../../lib/history';
+import Elevation from './Elevation.astro';
+import ForcePlate from './ForcePlate.astro';
+type Props = { id: (typeof chapters)[number]['id'] };
+const { id } = Astro.props;
+const a = hall(revisionA);
+const b = hall(revisionB);
+const sheet = [
+  { cell: 'B2', name: 'Span', key: 'spanM', unit: 'm', print: String },
+  { cell: 'B3', name: 'Rise', key: 'riseM', unit: 'm', print: String },
+  { cell: 'B4', name: 'Ridge load', key: 'loadKN', unit: 'kN', print: String },
+  { cell: 'B5', name: 'Rafter length', key: 'rafter', unit: 'm', print: length },
+  { cell: 'B6', name: 'Tie tension', key: 'tie', unit: 'kN', print: force },
+] as const;
+const change = (key: 'spanM' | 'riseM' | 'loadKN' | 'rafter' | 'tie') => a[key] !== b[key];
+---
+{id === 'forces' && (
+  <div class="history-paper history-force-sheet" data-exercise="forces">
+    <p class="history-label">Hall study · Revision A</p>
+    <div class="history-diagrams">
+      <figure><Elevation input={revisionA} label="20 metre hall with a 12 kilonewton load at the ridge and a horizontal tie" selected="03"/><figcaption>The roof. The red tie holds its feet together.</figcaption></figure>
+      <figure><ForcePlate/><figcaption>The forces at joint 1. The red line is the pull in the tie.</figcaption></figure>
+    </div>
+    <div class="history-exercise-bar">
+      <p class="history-answer" data-force-answer aria-live="polite" aria-atomic="true"><strong>12 kN</strong><span>6 divisions × 2 kN, in tension</span></p>
+      <button class="fb-btn fb-btn--ink" type="button" data-measure hidden>Measure the tie force</button>
+    </div>
+    <p class="history-sheet-note">kN means kilonewtons, a measure of force.</p>
+  </div>
+)}
+{id === 'analysis' && (
+  <div class="history-paper" data-exercise="analysis">
+    <p class="history-label">Hall study · Pick a bar</p>
+    <div class="history-diagrams">
+      <table>
+        <thead><tr><th scope="col">Member</th><th scope="col">From</th><th scope="col">To</th></tr></thead>
+        <tbody>
+          {a.schedule.map(member => <tr data-member-row={member.id} class:list={{ 'is-selected': member.id === '03' }}>
+            <th scope="row"><span data-static-member>{member.id} · {member.name}</span><button data-member-choice={member.id} type="button" aria-pressed={member.id === '03' ? 'true' : 'false'} hidden>{member.id} · {member.name}</button></th>
+            {member.ends.map(end => <td><span class="history-joint">{end}</span></td>)}
+          </tr>)}
+        </tbody>
+      </table>
+      <figure>
+        <Elevation input={revisionA} nodes label="Hall revision A. Member 01 joins joints 1 and 2, 02 joins 2 and 3, and 03 joins 1 and 3." selected="03"/>
+      </figure>
+    </div>
+    <div class="history-exercise-bar">
+      <p class="history-answer" data-member-caption aria-live="polite" aria-atomic="true"><strong>1 to 3</strong><span>Tie, {length(a.spanM)} m long</span></p>
+    </div>
+    <p class="history-sheet-note">With the connections, loads, supports and material properties, a program can work out how a structure responds.</p>
+  </div>
+)}
+{id === 'constraints' && (
+  <figure class="history-screen" data-exercise="constraints">
+    <p class="history-label">Hall study · Move the right wall</p>
+    <Elevation input={revisionA} fit={28} halves label="A 20 metre hall with an outline showing a 24 metre variation. The ridge stays centred and 5 metres above the supports." preview drag/>
+    <figcaption>
+      <output class="history-answer" id="hall-width-readout" for="hall-width" aria-live="off"><strong>{a.run} + {a.run} = {a.spanM} m</strong><span>The ridge stays in the middle</span></output>
+      <div class="history-range" data-width-controls hidden>
+        <label for="hall-width">Hall width</label>
+        <input type="range" id="hall-width" min="16" max="28" step="1" value="20" aria-describedby="hall-width-readout"/>
+        <button type="button" class="fb-btn" data-reset-width>Reset to 20 m</button>
+      </div>
+      <p class="history-sheet-note" data-preview-note>Left wall fixed. Ridge height 5 m. Dashed outline shows 24 m.</p>
+    </figcaption>
+  </figure>
+)}
+{id === 'spreadsheet' && (
+  <div class="history-paper history-spreadsheet" data-exercise="spreadsheet">
+    <div class="history-sheet-head">
+      <p class="history-label">Hall study · Calculation sheet</p>
+      <fieldset class="history-options" data-revision-controls hidden>
+        <legend class="sr">Compare revisions</legend>
+        <label><input type="radio" name="revision" value="A" checked/><span>A · 20 m</span></label>
+        <label><input type="radio" name="revision" value="B"/><span>B · 24 m</span></label>
+      </fieldset>
+    </div>
+    <table>
+      <thead>
+        <tr class="history-columns" aria-hidden="true"><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+        <tr><td class="history-row-number" aria-hidden="true">1</td><th scope="col">Input or result</th><th scope="col" data-sheet-heading>Rev A</th><th scope="col">Unit</th><th scope="col" data-sheet-change>Rev B</th></tr>
+      </thead>
+      <tbody>
+        {sheet.map(row => <tr data-sheet-row={row.key} class:list={{ 'history-changed': change(row.key) }}>
+          <td class="history-row-number" aria-hidden="true">{row.cell.slice(1)}</td>
+          <th scope="row">{row.name}</th>
+          <td><strong data-sheet-value>{row.print(a[row.key])}</strong></td><td>{row.unit}</td>
+          <td data-sheet-delta>{row.print(b[row.key])}</td>
+        </tr>)}
+      </tbody>
+    </table>
+    <p class="history-formula"><span>B5</span><code>=SQRT((B2/2)^2+B3^2)</code></p>
+    <p class="history-formula"><span>B6</span><code>=B4*B2/(4*B3)</code> <span data-substitution>Rev A · 12.0 kN. Rev B · 14.4 kN.</span></p>
+    <p class="history-verdict" data-spreadsheet-feedback aria-live="polite">The architect chooses B. The hall will span 24 m.</p>
+  </div>
+)}
+{id === 'fabrication' && (
+  <div class="history-paper history-fabrication" data-exercise="fabrication">
+    <div class="history-sheet-head">
+      <p class="history-label" data-profile-title>Hall study · Revision B</p>
+      <p data-static-profiles>Rafter studies · {[4, 5, 6].map(riseM => `${riseM} m rise / ${length(hall({ ...revisionB, riseM }).rafter)} m`).join(' · ')}</p>
+      <fieldset class="history-options history-profiles" data-profile-controls hidden>
+        <legend class="sr">Compare roof rises</legend>
+        <span aria-hidden="true">Rise</span>
+        {[4, 5, 6].map(rise => <label>
+          <input type="radio" name="profile" value={rise} checked={rise === b.riseM}/>
+          <span><svg viewBox="0 0 48 18" aria-hidden="true"><path d={`M2 16 24 ${16-rise*2} 46 16Z`}/></svg>{rise} m</span>
+        </label>)}
+      </fieldset>
+    </div>
+    <div class="history-diagrams">
+      <figure><Elevation input={revisionB} label="Revision B, 24 metre span and 5 metre rise. R-01 marks the left rafter." marks/><figcaption>A higher ridge means longer rafters. The tie stays the same length.</figcaption></figure>
+      <table>
+        <caption>Parts schedule</caption>
+        <thead><tr><th scope="col">Mark</th><th scope="col">Qty</th><th scope="col">Length</th></tr></thead>
+        <tbody>
+          {b.schedule.map(member => <tr data-part={member.mark}><th scope="row">{member.mark}<small>{member.name}</small></th><td>1</td><td data-part-length>{length(member.length)} m</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <div class="history-exercise-bar">
+      <p class="history-answer"><strong data-rafter-length>{length(b.rafter)} m</strong><span>R-01, the left rafter</span></p>
+      <button type="button" class="fb-btn fb-btn--ink" data-find-rafter aria-pressed="false" hidden>Find R-01</button>
+    </div>
+    <p class="history-sheet-note">Building information modelling (BIM) links each part to its mark and revision. These are centreline lengths. Check joints and allowances before cutting.</p>
+    <p class="sr" data-profile-feedback aria-live="polite"></p>
+  </div>
+)}
+{id === 'check' && (
+  <div class="history-check" data-exercise="check">
+    <div class="history-check-sheets">
+      <div class="history-paper">
+        <p class="history-label">Current brief · B</p>
+        <Elevation input={revisionB} fit={24} bare label="The current hall, 24 metres across."/>
+        <dl><div><dt>Span</dt><dd>{b.spanM} m</dd></div><div><dt>Rise</dt><dd>{b.riseM} m</dd></div><div><dt>Ridge load</dt><dd>{b.loadKN} kN</dd></div><div><dt>Tie tension</dt><dd>To check</dd></div></dl>
+      </div>
+      <div class="history-paper">
+        <p class="history-label">Simulated AI draft</p>
+        <Elevation input={revisionA} fit={24} bare label="The hall in the draft, 20 metres across."/>
+        <dl><div data-stale><dt>Span</dt><dd>{a.spanM} m</dd></div><div><dt>Rise</dt><dd>{b.riseM} m</dd></div><div><dt>Ridge load</dt><dd>{b.loadKN} kN</dd></div><div data-stale-result><dt>Tie tension</dt><dd>{force(a.tie)} kN</dd></div></dl>
+      </div>
+    </div>
+    <div class="history-quiz-row">
+      <fieldset class="history-options history-quiz" data-check-options hidden>
+        <legend>Which input needs checking?</legend>
+        {['Span', 'Rise', 'Load'].map(option => <button type="button" class="fb-btn" data-check-input={option} aria-pressed="false">{option}</button>)}
+        <button type="button" class="fb-btn fb-btn--quiet" data-check-reset hidden>Try again</button>
+      </fieldset>
+      <p class="history-verdict" data-check-feedback aria-live="polite"></p>
+    </div>
+    <a class="history-inline-link" href="#solution">Show the check ↓</a>
+  </div>
+)}

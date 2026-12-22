@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection, render } from "astro:content";
+import { floors } from '../lib/house';
 import { markdownSections } from "../lib/search-text";
 
 export const prerender = true;
@@ -25,6 +26,10 @@ export const GET: APIRoute = async () => {
       if (part.slug) sections.push({ href: `${href}#${part.slug}`, parent: href, title: part.heading, text: part.text });
     }
   }
+  for (const floor of floors) {
+    sections.push({ href: `/#${floor.id}`, parent: '/', title: floor.title, text: `${floor.era} · ${floor.tool} · ${floor.text} ${floor.note}${floor.id === 'fabrication' ? ' Building information modelling (BIM).' : ''}` });
+  }
+  docs['/'] = sections.filter(section => section.parent === '/').map(section => section.text).join(' ');
   return new Response(JSON.stringify({ docs, sections }), {
     headers: { "Content-Type": "application/json; charset=utf-8" },
   });

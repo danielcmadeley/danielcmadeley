@@ -1,0 +1,11 @@
+---
+interface Props { x: number; y: number; flip?: boolean }
+const { x, y, flip } = Astro.props;
+---
+<g class="cat" data-cat={`${x},${y - 72}`} transform={`translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}`}>
+  <path class="cat-tail" d="M24-8C62 0 66-34 48-44"/>
+  <path class="cat-body" d="M-30 0C-34-30-22-50-22-62L-26-98-8-86H10L27-98 24-62C24-48 36-30 32 0Z"/>
+  <circle class="cat-eye" cx="-10" cy="-70" r="7"/><circle class="cat-eye" cx="11" cy="-70" r="7"/>
+  <g data-pupils><circle cx="-10" cy="-70" r="3"/><circle cx="11" cy="-70" r="3"/></g>
+  <path class="cat-nose" d="M-3-58H4L.5-54Z"/>
+</g>

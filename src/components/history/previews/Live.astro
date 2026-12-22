@@ -1,0 +1,22 @@
+---
+// B's small controls. Each one changes the large drawing directly.
+import { before, after } from '../../../lib/previews';
+import { force, length, members } from '../../../lib/hall';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+{id === 'forces' && <div class="live live-static"><p><span>Load on the ridge</span><b>{before.loadKN} kN</b></p><p><span>Each wall pushes up</span><b>{before.reaction} kN</b></p><p class="hot"><span>The tie pulls</span><b>{force(before.tie)} kN</b></p></div>}
+{id === 'analysis' && <fieldset class="live" data-live="analysis" hidden><legend>Pick a bar</legend>
+  {members.map(member => <label><input type="radio" name="live-bar" value={member.id} checked={member.id === '03'}/><span><b>{member.ends.join('–')}</b> {member.name}</span></label>)}
+</fieldset>}
+{id === 'constraints' && <div class="live" data-live="constraints" hidden><label class="wide"><span>Move the wall, or drag it in the drawing</span><input type="range" min="16" max="28" step="1" value="20" data-wall aria-valuetext="20 metres"/></label><output data-wall-out><b>10 + 10</b> = 20 m</output></div>}
+{id === 'spreadsheet' && <div class="live live-cells" data-live="spreadsheet" hidden><fieldset><legend>Span</legend>
+  <label><input type="radio" name="live-span" value="20"/><span><b>20 m</b></span></label><label><input type="radio" name="live-span" value="24" checked/><span><b>24 m</b></span></label></fieldset>
+  <p><span>Rafter</span><b data-cell-rafter>{length(after.rafter)} m</b></p><p class="hot"><span>Tie pulls</span><b data-cell-tie>{force(after.tie)} kN</b></p><p class="sr" data-cell-say aria-live="polite"></p></div>}
+{id === 'fabrication' && <fieldset class="live" data-live="fabrication" hidden><legend>Pick a part</legend>
+  {after.schedule.map(member => <label><input type="radio" name="live-part" value={member.id} checked={member.id === '01'}/><span><b>{member.mark}</b> {length(member.length)} m</span></label>)}
+</fieldset>}
+{id === 'check' && <fieldset class="live" data-live="check" hidden><legend>Which roof gives 12.0 kN?</legend>
+  <label><input type="radio" name="live-check" value="20"/><span><b>20 m</b> dashed</span></label><label><input type="radio" name="live-check" value="24"/><span><b>24 m</b> solid</span></label>
+  <p class="verdict" data-check-say aria-live="polite"></p>
+</fieldset>}

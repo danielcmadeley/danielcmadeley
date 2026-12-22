@@ -4,14 +4,21 @@ interface Props {
   /** Which tag carries "You are here" when the page loads (the homepage updates it as you scroll). */
   current?: 'start' | 'studio' | 'work' | 'writing' | 'village' | 'contact' | 'none';
   /** On the homepage the chapter links stay in-page. */
-  home?: boolean;
+  variant?: 'site' | 'about' | 'history';
   console?: boolean;
 }
-const { current = 'start', home = false, console = true } = Astro.props;
+const { current = 'start', variant = 'site', console = true } = Astro.props;
+import { chapters } from '../lib/history';
+const home = variant === 'about';
+const historical = variant === 'history';
 import MobileSiteLinks from './MobileSiteLinks.astro';
 const at = (hash: string, page: string) => (home ? hash : page);
-const tags = [
-  { n: '01', name: 'Start', sub: 'Landing / introduction', href: at('#start', '/'), key: 'start', img: '/field-book/paper-bridge-800.webp' },
+const tags = historical ? chapters.map((chapter, i) => ({
+  n: String(i + 1).padStart(2, '0'), name: chapter.short, sub: chapter.era,
+  href: '#' + chapter.id, key: chapter.id, img: '/field-book/history/' + chapter.id + '.webp',
+  colour: chapter.colour,
+})) : [
+  { n: '01', name: home ? 'About' : 'Home', sub: home ? 'Daniel Madeley' : 'A history of computational design', href: at('#start', '/'), key: 'start', img: '/field-book/paper-bridge-800.webp' },
   { n: '02', name: 'Studio', sub: 'Methods & checks', href: at('#methods', '/studio/'), key: 'studio', img: '/field-book/prop-studio-800.webp' },
   { n: '03', name: 'Work', sub: 'Models & case studies', href: at('#work', '/work/'), key: 'work', img: '/field-book/prop-work-800.webp' },
   { n: '04', name: 'Writing', sub: 'Writing & experiments', href: at('#field-notes', '/writing/'), key: 'writing', img: '/field-book/prop-writing-800.webp' },
@@ -20,7 +27,7 @@ const tags = [
 ];
 import Icon from './Icon.astro';
 ---
-<dialog class="fb-index" id="fb-index" aria-labelledby="fb-index-title" data-fb-index data-current={current} data-lenis-prevent>
+<dialog class="fb-index" id="fb-index" aria-labelledby="fb-index-title" data-fb-index data-index-mode={variant} data-current={current} data-lenis-prevent>
   <div class="fb-index-inner">
     <div class="fb-index-head">
       {home ? (
@@ -31,12 +38,12 @@ import Icon from './Icon.astro';
       <p class="fb-index-mobile-title">Site index</p>
       <button type="button" class="fb-pill" data-fb-index-close>Close <Icon name="close" /></button>
     </div>
-    <p class="fb-eyebrow">Contents / six routes through the site</p>
-    <h2 id="fb-index-title">Find your way.</h2>
+    <p class="fb-eyebrow">{historical ? 'Field Book / six chapters' : 'Contents / six routes through the site'}</p>
+    <h2 id="fb-index-title">{historical ? 'Choose a chapter.' : 'Find your way.'}</h2>
     <p class="fb-index-lede">Pick a specimen tag to jump to a chapter.</p>
     <ol class="fb-tags">
       {tags.map((t, i) => (
-        <li class:list={['fb-tag', { 'fb-tag--away': home && t.key === 'village' }]} style={`--i:${i}`} data-tag={t.key}>
+        <li class:list={['fb-tag', { 'fb-tag--away': home && t.key === 'village' }]} style={`--i:${i};--tag-colour:${'colour' in t ? t.colour : 'var(--fb-paper)'}`} data-tag={t.key}>
           <a href={t.href} data-cursor={home && t.key === 'village' ? 'Leave' : 'Go'}>
             <span class="fb-hole" aria-hidden="true"></span>
             <span class="fb-tag-art" aria-hidden="true"><img src={t.img} alt="" loading="lazy" width="800" height={t.key === 'start' ? 600 : 450} /></span>
@@ -49,6 +56,9 @@ import Icon from './Icon.astro';
       ))}
     </ol>
     <p class="fb-index-hint" aria-hidden="true">Tab to move / Enter to open / Esc to return</p>
+    <nav class="fb-index-elsewhere" aria-label="Elsewhere">
+      {historical ? <><a href="#start">Cover</a><a href="#sources">Sources</a><a href="/about/">About</a><a href="/studio/">Studio</a><a href="/work/">Work</a><a href="/writing/">Writing</a><a href="/writing/making-structures/">Making Structures</a><a href="/village/">Village</a><a href="/contact/">Contact</a></> : <a href={home ? '/' : '/about/'}>{home ? 'A history of computational design' : 'About Daniel Madeley'}</a>}
+    </nav>
     <MobileSiteLinks console={console} />
   </div>
 </dialog>

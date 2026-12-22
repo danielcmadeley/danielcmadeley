@@ -1,0 +1,37 @@
+---
+import { projectRoof } from '../../../lib/preview-roof';
+import { chapters } from '../../../lib/history';
+import { force } from '../../../lib/hall';
+import { before } from '../../../lib/previews';
+const roof = projectRoof(20,.65,0);
+const at = (point: number[]) => `translate(${point.join(' ')})`;
+---
+<div class="draft">
+  <div class="model" data-era="start">
+    <svg viewBox="0 0 780 660" role="img" aria-label="A three-dimensional drawing of a hall. The orange triangle at the front is one roof frame, the part being worked out." fill="none" stroke="currentColor" stroke-linejoin="round">
+      {Object.entries(roof.paths).map(([id,d])=><path data-path={id} d={d}/>)}
+      <g data-callout transform={at(roof.marks.rafter)}><path d="M0 0L-30 -78"/><text x="-176" y="-118">One roof frame.</text><text x="-176" y="-92">The rest repeat it.</text></g>
+      <g data-label="load" transform={at(roof.marks.load)}><text y="-12">{before.loadKN} kN</text></g>
+      <g data-label="left" transform={at(roof.marks.left)}><text x="-42" y="6">{before.reaction} kN</text></g>
+      <g data-label="right" transform={at(roof.marks.right)}><text x="42" y="6">{before.reaction} kN</text></g>
+      <g data-label="tie" transform={at(roof.marks.tie)}><rect x="-52" y="-17" width="104" height="34"/><text y="7">{force(before.tie)} kN</text></g>
+      <g data-label="mark" transform={at(roof.marks.rafter)}><path d="M0 0L-34 -52"/><rect x="-122" y="-88" width="112" height="36"/><text x="-66" y="-63">R-01</text></g>
+      {roof.nodes.map(([x,y],i)=><g data-node transform={`translate(${x} ${y})`}>
+        <circle r="6"/><text x="0" y="-18">{i+1}</text>
+      </g>)}
+      <g data-dimension transform={`translate(${roof.label.join(' ')})`}>
+        <rect x="-42" y="-16" width="84" height="32"/>
+        <text y="7">20 m</text>
+      </g>
+      <g data-grip transform={at(roof.nodes[2])}><circle r="34"/><circle r="17"/><path d="M-5-5-10 0l5 5M5-5 10 0 5 5"/></g>
+    </svg>
+    <label class="spin" hidden>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 6C-2 8 0 16 12 16S26 8 17 6M7 3V9L2 7M12 2V22"/></svg>
+      Rotate <input type="range" min="17" max="66" value="37" aria-label="Rotate the hall"/>
+    </label>
+    <p class="micro model-label">Hall study <span> / </span> <b>Rev A</b></p>
+  </div>
+  <nav aria-label="Timeline" class="scale">
+    {chapters.map(chapter=><a href={'#'+chapter.id}>{chapter.era}</a>)}
+  </nav>
+</div>

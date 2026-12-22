@@ -238,3 +238,6 @@ a:hover > .icon-arrow-left { translate: -2px 0; }
 .content-body .command-dialog .icon-line,
 .fb .command-dialog .icon-line { display: block; }
 .fb-btag-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; }
+
+.fb-index-elsewhere { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1rem; }
+.fb-index-elsewhere a { display: inline-flex; align-items: center; min-height: 34px; text-decoration: underline; text-underline-offset: 4px; }

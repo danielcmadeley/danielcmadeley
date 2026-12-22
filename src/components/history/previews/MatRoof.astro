@@ -1,0 +1,20 @@
+---
+// A's small roof on the cutting mat. The same function draws it on the server and as the camera moves.
+import { matNotes, matRoof, matStates } from '../../../lib/previews';
+interface Props { era?: number }
+const { era } = Astro.props;
+const state = matStates[era ?? 0];
+const roof = matRoof(state);
+const show = (value: number) => `opacity:${value}`;
+---
+<svg class="mat-roof" viewBox={era === undefined ? '0 0 720 164' : '0 0 472 164'} fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path data-mat="ghost" d={roof.ghost} style={show(state.ghost)}/>
+  <path data-mat="rule" d={roof.rule} style={show(state.rule)}/>
+  <path data-mat="post" d={roof.post} style={show(state.post)}/>
+  {['left','right'].map(side => <><path class="timber-edge" data-mat={side} d={roof[side as 'left'|'right']}/><path class="timber" data-mat={side} d={roof[side as 'left'|'right']}/></>)}
+  <path data-mat="tie" d={roof.tie}/>
+  {roof.nodes.map((node, i) => <g data-mat-node transform={`translate(${node.join(' ')}) scale(${state.nodes})`}><circle r="13"/><text y="6">{i + 1}</text></g>)}
+  <g data-mat-tag transform={`translate(${roof.tag.join(' ')})`} style={show(state.lift)}><rect x="-88" y="-30" width="62" height="25" rx="3"/><text x="-57" y="-12">R-01</text></g>
+  {matNotes.map(([figure, text], i) => era === undefined && <g data-mat-note style={show(i === 0 ? 1 : 0)}><text x="470" y="78">{figure}</text><foreignObject x="470" y="88" width="250" height="60"><p>{text}</p></foreignObject></g>)}
+</svg>
+{era !== undefined && <p class="mat-note"><b>{matNotes[era][0]}</b> {matNotes[era][1]}</p>}

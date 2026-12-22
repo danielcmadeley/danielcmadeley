@@ -1,0 +1,120 @@
+---
+// A and B: the same six eras told by the builder or by the drawing.
+import Icon from '../../Icon.astro';
+import { chapters, historyTitle } from '../../../lib/history';
+import { force } from '../../../lib/hall';
+import { after, before, images, pad, tools } from '../../../lib/previews';
+import Cite from '../Cite.astro';
+import Drawing from './Drawing.astro';
+import Live from './Live.astro';
+import MatRoof from './MatRoof.astro';
+interface Props { bench: boolean }
+const { bench } = Astro.props;
+const scenes = [
+  { line: 'A pencil that', accent: 'calculates.',
+    story: 'Out comes the post. Now the walls want to slide apart, so our builder ties their tops together with one long bar. How hard does that tie pull? Draw it and measure.',
+    drawing: 'Take one frame. The load pushes the two sloping rafters apart. The bottom bar, the tie, pulls them back. Draw those forces to scale and you can measure the pull.' },
+  { line: 'Give every joint', accent: 'a number.',
+    story: 'One triangle is fine. A whole roof? Our builder is going to need a bigger pencil. Or a machine that can read a list of numbers.',
+    drawing: 'Give each joint a number and two numbers describe a bar. The tie runs from 1 to 3. A computer can store the whole roof this way.' },
+  { line: 'What if the wall', accent: 'moves?',
+    story: 'The architect nudges a wall. Our builder has only just finished the drawing. Could the roof redraw itself?',
+    drawing: 'Tell the drawing to keep the ridge halfway between the walls. Now move a wall. You changed one thing and the ridge followed. That rule is called a constraint.' },
+  { line: 'One cell.', accent: 'Four more metres.',
+    story: 'Here comes a note. “Love the hall. Could we have four more metres?” Our builder changes 20 to 24. The roof gets flatter and the tie has to work harder.',
+    drawing: 'The architect wants 24 m instead of 20 m, with the ridge still 5 m high. Change that one cell and the other answers change with it.' },
+  { line: 'Which piece', accent: 'do I cut?',
+    story: 'There are two lengths on the desk and one very expensive piece of timber. Our builder follows the left rafter, marked R‑01, from the drawing to the saw.',
+    drawing: 'Pull the roof apart. Every piece has a mark that links the model to a row on the cutting list. The left rafter is R‑01.' },
+  { line: 'Right sum.', accent: 'Wrong roof?',
+    story: '“Twelve kilonewtons,” says the AI assistant. Our builder remembers that number from the first drawing. What did the assistant miss?',
+    drawing: 'The assistant says the tie pulls 12 kN. There are two roofs on the board, before and after the change. Which one was it looking at?' },
+];
+const next = (i: number) => '#' + (chapters[i+1]?.id ?? 'solution');
+---
+<div class="tour">
+  {bench ? (
+    <div class="set" aria-hidden="true">
+      <div class="table"></div>
+      {chapters.map((chapter,i) => (
+        <div class="actor" data-act={chapter.id}>
+          <img src={images+chapter.id+'.webp'} width="840" height="840" alt=""/>
+          <svg class="gesture" viewBox="0 0 100 100" fill="none" stroke="#12291f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <path pathLength="1" d={[
+              'M5 88Q11 83 15 81M4 80L12 77M10 70L15 74',
+              'M16 40h4v-9h6v9h5v-9h6v9h4',
+              'M82 13L87 5M86 18L97 14M88 23L96 25',
+              'M18 19Q13 16 11 10M26 16L25 5M33 18L39 10',
+              'M8 26L2 23M11 20L5 14M91 25L98 19M89 19L93 10',
+              'M78 11C79 2 93 5 88 11Q83 14 83 17M82 21L82 21.5'
+            ][i]}/>
+          </svg>
+        </div>
+      ))}
+      <MatRoof/>
+      <div class="ruler"></div>
+    </div>
+  ) : <Drawing/>}
+
+  <section id="start" class="trial-cover" data-stop data-free={bench ? '' : undefined}>
+    <div class="copy">
+      <p class="micro subject">{historyTitle}</p>
+      {bench ? (
+        <h1>One roof. <em>Six eras.<svg viewBox="0 0 490 34" aria-hidden="true"><path pathLength="1" d="M6 26Q229 -7 481 15Q363 11 283 28"/></svg></em></h1>
+      ) : (
+        <h1>From <br/>pencil <em>to code.</em></h1>
+      )}
+      <p class="lead">{bench ? 'A little robot has a hall to build and a post in the way. Take a trip from the drawing board to AI.' : 'How did a drawing become a set of instructions? Follow one roof through 160 years of design tools.'}</p>
+      <a class="go" href={bench ? '#problem' : '#forces'}>{bench ? 'Meet the post' : 'Begin in 1866'} <Icon name="arrow-right"/></a>
+      {!bench && <p class="author">By <a href="/about/">Daniel Madeley</a></p>}
+    </div>
+    {bench && <p class="author">By <a href="/about/">Daniel Madeley</a></p>}
+    {bench && <nav class="cast" aria-label="Jump to an era">
+      {chapters.map((chapter,i) => <a href={'#'+chapter.id} aria-label={chapter.era + ' · ' + tools[i]}>
+        <img src={images+chapter.id+'.webp'} alt="" width="840" height="840"/>
+        <span>{chapter.era}</span>
+      </a>)}
+    </nav>}
+  </section>
+
+  {bench && <section id="problem" class="problem" data-stop data-free data-equivalent="start" aria-labelledby="problem-name">
+    <img src={images+'start-1200.webp'} srcset={`${images}start-1200.webp 1200w, ${images}start-2000.webp 2000w`} sizes="100vw" width="1200" height="670" alt="The robot carries a long plank into a timber hall. A red post in the middle blocks the way."/>
+    <div class="copy">
+      <p class="micro">The problem</p>
+      <h2 id="problem-name">Bonk.</h2>
+      <p class="lead">Someone put a post in the middle of the hall. It holds the roof up. It also gets in the way of everything else.</p>
+      <p class="lead">Can we take it out?</p>
+      <a class="go" href="#forces">Pick up a pencil <Icon name="arrow-right"/></a>
+    </div>
+  </section>}
+
+  {chapters.map((chapter,i) => (
+    <section id={chapter.id} data-stop data-colour={chapter.colour} class="era" style={`--wall:${chapter.colour}`} aria-labelledby={chapter.id+'-name'}>
+      <div class="copy">
+        <p class="micro kicker">{pad(i+1)} / 06 <span>{tools[i]}</span></p>
+        <h2 id={chapter.id+'-name'}>
+          {bench ? <>{scenes[i].line} <em>{scenes[i].accent}</em></> : <>{chapter.era}<span>.</span></>}
+        </h2>
+        {bench && <div class="small-stage"><img class="small-actor" src={images+chapter.id+'.webp'} alt="" width="840" height="840" loading="lazy"/><MatRoof era={i}/></div>}
+        <p class="fact">{bench && <b>{chapter.era} · </b>}{chapter.note.replace(' in 1866.', '.').replace(' in 1979.', '.')}<Cite ids={chapter.sourceIds}/></p>
+        <p class="story">{bench ? scenes[i].story : scenes[i].drawing}</p>
+        {!bench && <Live id={chapter.id}/>}
+        <div class="actions">
+          <a class="go" href={'#'+chapter.id+'-study'} data-open>{bench ? chapter.action : 'See the working'} <Icon name="arrow-up-right"/></a>
+          <a class="next" href={next(i)}>{chapters[i+1]?.era ?? 'The answer'} <Icon name="arrow-right"/></a>
+        </div>
+      </div>
+    </section>
+  ))}
+</div>
+
+<section class="answer" id="solution" data-stop>
+  <div class="copy">
+    <p class="micro">Hall study · Revision B</p>
+    <h2>Room to <em>move.</em></h2>
+    <p class="lead">The assistant used the old 20 m span. Widen the hall to 24 m and the rafters lie flatter. The pull in the tie rises from {force(before.tie)} to {force(after.tie)} kN. That’s <strong>20% more</strong>.</p>
+    <slot name="maths"/>
+    <div class="actions"><a class="go" href="/writing/making-structures/">Making Structures <Icon name="arrow-right"/></a><a class="next" href="#start">Replay ↑</a></div>
+  </div>
+  <img src={images+'ending-1200.webp'} srcset={`${images}ending-1200.webp 1200w, ${images}ending-2000.webp 2000w`} sizes="100vw" width="1200" height="670" alt="The robot carries the plank straight through the finished hall." loading="lazy"/>
+</section>

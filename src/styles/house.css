@@ -1,0 +1,108 @@
+/* The painted house. Layout comes from building.css. This file adds the paintings and what is drawn on them. */
+.storeys.house { --sky:#a5d2d6; --brick:#a03f1f; --wide:min(57vw,104svh); --slab:30px; background:url('/field-book/history/plaster.webp') 0 0/640px,var(--sky); background-blend-mode:soft-light; }
+.house :is(.sky,.storey) { min-height:min(100svh,calc(var(--wide)*1.13)); }
+.house .sky { min-height:100svh; }
+.house h1 { font-size:min(12vw,24svh); }
+.house h1 em, .house h2 em { color:#8f2f15; }
+.house .roofline svg { overflow:visible; }
+.house .roofline::after { height:var(--slab); bottom:calc(var(--slab)*-1 + 1px); background:url('/field-book/history/house/beam.webp') 0 0/auto 100%; box-shadow:0 5px 9px #2b120066; }
+.house .room { border:0; padding:0 26px var(--slab); overflow:clip; }
+.house .room::before { display:none; }
+/* Walls and floors are strips of the same paintings. */
+.house .room::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:2;
+  background:url('/field-book/history/house/beam.webp') 0 100%/auto var(--slab) repeat-x, url('/field-book/history/house/brick.webp') 0 0/84px auto repeat-y, url('/field-book/history/house/brick.webp') 100% 0/84px auto repeat-y;
+  clip-path:polygon(0 0,26px 0,26px calc(100% - var(--slab)),calc(100% - 26px) calc(100% - var(--slab)),calc(100% - 26px) 0,100% 0,100% 100%,0 100%); }
+.house .room { box-shadow:inset 0 14px 18px -8px #2b120088; }
+.house .painting { position:absolute; inset:0 26px var(--slab); width:calc(100% - 52px); height:calc(100% - var(--slab)); object-fit:cover; object-position:50% 100%; }
+.house .room svg { position:absolute; inset:0 26px var(--slab); width:calc(100% - 52px); height:calc(100% - var(--slab)); overflow:hidden; }
+.house .ground { background:linear-gradient(transparent calc(100% - var(--slab)),#6d8f57 0); }
+.house .year { z-index:1; left:7%; color:#1b1a12; }
+.house .storey:nth-of-type(even):not(.ground) .year { left:7%; }
+.house #analysis .year { left:27%; }
+.house #fabrication .year { left:22%; }
+.house #check .year { left:28%; }
+.house #spreadsheet .year { left:7%; }
+.trial-nav[data-for=house]:not([data-theme=solid]) .tools { background:#a5d2d6; border-radius:40px; padding:4px 4px 4px 16px; margin-block:-4px; }
+
+.chips { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+.chips input { position:absolute; opacity:0; }
+.chips span { display:flex; align-items:center; min-height:44px; padding:0 16px; border:2px solid var(--ink); font:500 16px var(--mono); cursor:pointer; }
+.chips :checked+span { background:var(--ink); color:#fff6db; }
+.chips :focus-visible+span { outline:3px solid var(--ink); outline-offset:3px; }
+.house .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.turn { display:flex; align-items:center; gap:10px; min-height:44px; font-size:15px; font-weight:600; }
+.turn input { width:96px; accent-color:var(--ink); }
+
+/* Drawn on the paintings. One hall, five media. */
+.house svg text { font:500 30px var(--mono); letter-spacing:-.04em; }
+.house svg .big { font-size:54px; letter-spacing:-.07em; }
+.house .thread { fill:none; stroke:#5e4a35; stroke-width:2.4; }
+.house .hole ellipse { fill:#1a0f08; } .house .hole path { fill:none; stroke:#c08a35; stroke-width:6; }
+.house .hall { --pen:#2a2620; --hot:#c5321a; --paper:#efe6d2; cursor:grab; touch-action:pan-y; pointer-events:bounding-box; }
+.house .hall:active { cursor:grabbing; }
+.house .hall path { fill:none; stroke:var(--pen); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+.house .hall [data-path=lattice] { stroke-width:1.6; opacity:.38; }
+.house .hall [data-path=roof] { opacity:.62; }
+.house .hall [data-path=front] { stroke-width:6; }
+.house .hall :is([data-path=rafter],[data-path=rafter2],[data-path=tie]) { stroke:var(--hot); stroke-width:12; opacity:0; transition:opacity .25s; }
+.house .hall[data-bar='01'] [data-path=rafter], .house .hall[data-bar='02'] [data-path=rafter2], .house .hall[data-bar='03'] [data-path=tie] { opacity:1; }
+.house .metres rect { fill:var(--paper); } .house .hall text { fill:var(--pen); font-size:42px; text-anchor:middle; }
+.house .on-paper { fill:#2a2620; }
+.house .on-paper .hall { --paper:#f3ece0; }
+.house #forces .hall [data-path=tie] { opacity:1; }
+.house .hall [data-path=forces] { stroke:#7d2a16; stroke-width:4; }
+.house .pull { fill:none; stroke:#c5321a; stroke-width:13; stroke-linecap:round; }
+.house .rule { fill:#e3ab3f; stroke:#6b431b; stroke-width:2.5; } .house .tick path { stroke:#3b2511; stroke-width:2.5; }
+.house .tick text { font-size:24px; text-anchor:middle; fill:#3b2511; }
+.house .plotted .hall { --pen:#1e4f58; --paper:#efe4cb; } .house .plotted { fill:#1e4f58; }
+.house .feed { fill:none; stroke:#0c4a52; stroke-width:9; stroke-linecap:round; stroke-dasharray:0 22; opacity:.45; }
+.house .joint circle { fill:#efe4cb; stroke:var(--pen); stroke-width:3; } .house .hall .joint text { font-size:28px; }
+.house .on-scope { filter:drop-shadow(0 0 5px #59ff96aa); }
+.house .on-scope .hall { --pen:#8dffb0; --paper:#0c2a1b; }
+.house .graph { stroke:#59ff96; opacity:.17; stroke-width:1.5; fill:none; }
+.house .hall [data-path=centre] { stroke-dasharray:3 12; stroke-width:4; }
+.house .grip { cursor:ew-resize; touch-action:none; } .house .grip circle { fill:#59ff96; opacity:.18; } .house .grip circle+circle { opacity:1; } .house .hall .grip path { stroke:#06291a; stroke-width:6; }
+.house .on-sheet text { fill:#8dffb0; font-size:43px; } .house .on-sheet rect { fill:#8dffb0; fill-opacity:.36; opacity:0; }
+.house .on-blueprint .hall { --pen:#e9f1f5; --hot:#ffb23e; --paper:#17509a; } .house .on-blueprint .big { fill:#e9f1f5; }
+.house .kerf { fill:#4b2a10; } .house .stamp { fill:#8f2412; font-size:29px; text-anchor:middle; }
+.house .steel { fill:#b9b6aa; stroke:#3c3a35; stroke-width:2.5; } .house [data-teeth] circle { fill:#3c3a35; }
+.house .on-display .hall { --pen:#a9e8ff; --paper:#0c0f16; } .house .on-display .big { fill:#a9e8ff; } .house .on-display .big.wrong { fill:#ffb23e; }
+.house .number { fill:#2a2018; font-size:47px; text-anchor:middle; } .house .stale { filter:grayscale(1) brightness(.72); }
+.house .glint { fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; opacity:.5; }
+.house .built rect { fill:#dd9a45; } .house .built rect+text+.size+rect { fill:#ecc08d; }
+.house .built .big { text-anchor:middle; fill:#3a1d0a; } .house .built .size { fill:none; stroke:#3a1d0a; stroke-width:3; }
+.house .puppet { pointer-events:none; }
+.house .lids ellipse { fill:#15110e; opacity:0; }
+.painted-ball { position:absolute; left:0; top:0; z-index:4; pointer-events:none; will-change:transform; }
+.painted-ball[hidden] { display:none; }
+.painted-ball div { position:relative; width:100%; height:100%; display:grid; place-items:center; }
+.painted-ball img { position:absolute; inset:0; width:100%; height:100%; }
+.painted-ball span { position:relative; font:500 1em/1 var(--mono); letter-spacing:-.06em; color:#2a2018; }
+@media (prefers-reduced-motion:no-preference) {
+  .house .lids ellipse { animation:lids 5.3s steps(1) infinite; }
+  .house .storey:nth-of-type(even) .lids ellipse { animation-delay:-2.1s; }
+}
+@keyframes lids { 0%,95% { opacity:0; } 96%,98% { opacity:1; } 99% { opacity:0; } }
+
+@media (max-width:899px) {
+  .house :is(.sky,.storey) { min-height:0; }
+  .house h1 { font-size:min(25vw,170px); }
+  .house .roofline { margin-top:10px; }
+  /* Extra wall above each painting keeps the ball clear of the fixed navigation. */
+  .house .room { width:100%; aspect-ratio:1/1.17; padding:0; }
+  .storeys.house .ground { background:#f8efd8; }
+  .house .room::after { clip-path:polygon(0 0,10px 0,10px calc(100% - var(--slab)),calc(100% - 10px) calc(100% - var(--slab)),calc(100% - 10px) 0,100% 0,100% 100%,0 100%); }
+  .house :is(.painting,.room svg) { inset:auto 10px var(--slab); width:calc(100% - 20px); height:auto; aspect-ratio:1; }
+  .house .painting { mask-image:linear-gradient(transparent,#000 13%); }
+  .house .room svg { overflow:visible; }
+  .storeys.house { --slab:20px; }
+}
+@media (max-width:700px) {
+  .trial-nav[data-for=house]:not([data-theme=solid]) .tools { background:none; padding:0; margin:0 0 0 auto; }
+  .house svg .big { font-size:64px; } .house svg .narrow { font-size:56px; } .house .built rect { x:366px; width:268px; } .house .built .size+rect { x:414px; width:172px; } .house .hall text { font-size:58px; } .house .hall .joint text { font-size:34px; } .house .joint circle { r:24px; }
+  .house .tick:nth-of-type(even) text { display:none; } .house .tick text { font-size:30px; }
+  .house .stamp { font-size:32px; } .house .metres rect { transform:scale(1.35); }
+}
+@media (max-width:700px) {
+  .trial-nav[data-for=house] [data-search-open] { display:inline-flex; }
+}

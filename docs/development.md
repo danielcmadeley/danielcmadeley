@@ -1,6 +1,6 @@
 # Developing danielcmadeley.com
 
-An Astro site whose homepage is an explorable Phaser world containing Derby, Nottingham, Leeds, Cardiff, Reading, London, Oxford and the Cotswolds. Each place occupies a full 64 × 36 tile district, with its own streets, architecture, residents and landmarks. Enter the Workshop for work, the Library for writing, and the Post office for contact. Content pages stay as ordinary HTML with a Back to village link. Construction technology runs through village life: survey drones, material robots, and a robot maintenance bench. Content is draft; public release remains blocked.
+An Astro site with an illustrated history of computational design on the homepage, Daniel’s original Field Book on About and an explorable Phaser world at `/village/` containing Derby, Nottingham, Leeds, Cardiff, Reading, London, Oxford and the Cotswolds. Each place occupies a full 64 × 36 tile district, with its own streets, architecture, residents and landmarks. Enter the Workshop for work, the Library for writing, and the Post office for contact. Content pages stay as ordinary HTML with a Back to village link. Construction technology runs through village life: survey drones, material robots, and a robot maintenance bench. Content is draft; public release remains blocked.
 
 ## Run
 
@@ -29,11 +29,11 @@ Deploy uses Alchemy (`alchemy.run.ts`) to Cloudflare Workers Assets. See [docs/d
 
 ## Architecture
 
-- `src/pages/`: `/` is the village; `/work/`, `/writing/`, `/contact/` are content.
+- `src/pages/`: `/` is the computational design history (`House.astro`, `src/scripts/house.ts`, `src/lib/house.ts`, and `story.css`, `building.css` and `house.css`), `/about/` is the personal Field Book and `/village/` is the game. `/previews/*` holds earlier homepage designs. They load on the development server and are never built. `/work/`, `/writing/`, `/contact/` are content.
 - `src/layouts/`: village shell vs content pages (Back to village only).
 - `src/content/work/`: schema-validated Markdown case studies, all currently drafts.
 - `src/components/`: project cards and village overlay.
-- `src/village/bootstrap.ts`: homepage village boot, loading/error fallback.
+- `src/village/bootstrap.ts`: village boot, loading/error fallback.
 - `src/village/game.ts`: walkable Phaser world, three building interiors, villagers, grazing sheep, stream ripples, day/night lighting, resize/pause/cleanup and reduced-motion support.
 - `src/lib/destinations.ts`: shared HTML destination routes and workshop case-study route.
 - `scripts/art/cotswolds.lua`: native pixel-art architecture and scenery; applied by the tileset generator. Regional scenery uses rows 63–90; sheep animation frames are read directly from the tileset.
@@ -42,10 +42,10 @@ Deploy uses Alchemy (`alchemy.run.ts`) to Cloudflare Workers Assets. See [docs/d
 - `public/village/interiors/*.tmj`: Workshop, Library and Post office. Rectangles with a `link` open that page; the `exit` rectangle on the door mat leads back outside. Village building rectangles carry an `interior` naming the map to enter. The design studio cottage is scenery only.
 - Villagers: polylines with `npc` (a character in `villagers.png`), `speed` and `lines` (what they say, separated by `|`).
 - `public/village/village.tmj`: the Tiled map (open it in Tiled; the tileset is embedded). `collides`/`walkable` tile properties drive movement, the `Objects` layer holds the spawn point, destination rectangles and construction-site workers (polylines with an `actor` property: `rover`, `welder`, `drone`, `cargo` or `crane`, plus `speed` and optional `loop`/`drop`), and the Path/Water terrain sets autotile. Re-run `npm run art:export` after editing so the poster matches.
-- Day/night: the village is lit from the real sun position for the visitor's local time, with location estimated from their time zone (no permission prompt). Tiles and point objects with a `light` radius and `color` glow from dusk. Preview any time with `/?time=23:00`.
+- Day/night: the village is lit from the real sun position for the visitor's local time, with location estimated from their time zone (no permission prompt). Tiles and point objects with a `light` radius and `color` glow from dusk. Preview any time with `/village/?time=23:00`.
 - `npm run art:generate` re-creates the first drafts from `scripts/art/` and refuses to overwrite existing sources.
 
-Content destinations are available as ordinary links without JavaScript (homepage fallback and HUD). The homepage is the village. Workshop, Library and Post office have enterable interiors; the design studio, church, inn and residential cottages are scenery. Leaving a content page returns via Back to village. Standard document navigation; no client router.
+Content destinations are available as ordinary links without JavaScript (homepage fallback and HUD). The playable map lives at `/village/`. Workshop, Library and Post office have enterable interiors; the design studio, church, inn and residential cottages are scenery. Leaving a content page returns via Back to village. Standard document navigation; no client router.
 
 ## City areas
 

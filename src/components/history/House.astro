@@ -1,0 +1,130 @@
+---
+// The homepage. A building in section, a falling ball, and one live drawing on every painted surface.
+// Rooms are painted by Magnific. Numbers, drawings and moving parts are HTML and SVG on top.
+// Everything is rendered finished for a 24 m hall, so the page reads without JavaScript.
+import Icon from '../Icon.astro';
+import { chapters, historyTitle } from '../../lib/history';
+import { force, length } from '../../lib/hall';
+import { after, before, house, rooms, spans, tools } from '../../lib/house';
+import Cite from './Cite.astro';
+import Hall from './Hall.astro';
+import Maths from './Maths.astro';
+import Puppet from './Puppet.astro';
+const art = '/field-book/history/house/';
+const L = length(after.rafter), tie = force(after.tie);
+const pull = house.ruler.x + after.tie * house.ruler.k, cut = house.bench.x + after.rafter * house.bench.k;
+const outs: Record<string, string> = { forces: `The tie pulls ${tie} kN`, constraints: '12 + 12 = 24 m', spreadsheet: `Rafter ${L} m. Tie ${tie} kN`, check: 'It says 12.0 kN. Your ball is still outside.' };
+---
+<section id="start" class="sky" data-stop>
+  <div class="copy">
+    <p class="micro">{historyTitle}</p>
+    <h1>Going <em>down.</em></h1>
+    <p class="lead">Six floors of design tools, stacked on top of one hall. Drop a number down the chimney and watch the same drawing go from pencil to code.</p>
+    <fieldset class="picker" data-picker>
+      <legend>The old hall was 20 metres wide. Make it</legend>
+      {spans.map(span => <label><input type="radio" name="span" value={span} checked={span === 24}/><span>{span}</span></label>)}
+      <span aria-hidden="true">metres</span>
+    </fieldset>
+    <a class="go" href="#forces">Drop it down the chimney <Icon name="arrow-right"/></a>
+    <p class="author">By <a href="/about/">Daniel Madeley</a></p>
+  </div>
+  <div class="roofline">
+    <svg viewBox="10 60 980 794" data-room role="img" aria-label="A little robot sits on a tiled roof with a fishing rod, dangling a numbered ball over the chimney. A black cat watches.">
+      <image href={art+'roof.webp'} width="1000" height="1000"/>
+      <path class="thread" data-thread d="M765 136V262"/>
+      <Puppet room="roof"/>
+    </svg>
+  </div>
+</section>
+
+<div class="building">
+  {chapters.map((chapter, i) => (
+    <section id={chapter.id} class="storey" data-stop aria-labelledby={chapter.id+'-name'} style={`--wall:${rooms[i].wall}`}>
+      <div class="copy">
+        <p class="micro">{rooms[i].floor} <span>{tools[i]}</span></p>
+        <h2 id={chapter.id+'-name'}>{rooms[i].title} <em>{rooms[i].accent}</em></h2>
+        <p class="fact"><b>{chapter.era} · </b>{chapter.note.replace(' in 1866.', '.').replace(' in 1979.', '.')}<Cite ids={chapter.sourceIds}/></p>
+        <p class="story">{rooms[i].text}</p>
+        {outs[chapter.id] && <p class="out" data-out={chapter.id}>{outs[chapter.id]}</p>}
+        {chapter.id === 'analysis' && <fieldset class="chips" data-bars><legend class="sr">Pick a bar</legend>
+          {after.schedule.map(bar => <label><input type="radio" name="house-bar" value={bar.id} checked={bar.id === '03'}/><span>Bar {bar.ends.join('–')}</span></label>)}</fieldset>}
+        {chapter.id === 'fabrication' && <fieldset class="chips" data-parts><legend class="sr">Pick a part</legend>
+          {after.schedule.map(bar => <label><input type="radio" name="house-part" value={bar.id} checked={bar.id === '01'}/><span>{bar.mark}</span></label>)}</fieldset>}
+        <div class="actions" data-controls hidden>
+          <div class="stepper" role="group" aria-label="Hall width">
+            <button type="button" data-step="-1" aria-label="Narrower">−</button><b data-span>24 m</b><button type="button" data-step="1" aria-label="Wider">+</button>
+          </div>
+          {i === 5 ? <button type="button" class="go" data-clear>Take out the old ball</button> : <button type="button" class="again" data-again>Run it again</button>}
+          {i !== 3 && i !== 5 && <label class="turn">Turn the hall <input type="range" min="17" max="66" value="37" data-turn aria-label="Turn the hall"/></label>}
+        </div>
+      </div>
+      <div class="room">
+        <img class="painting" src={`${art}${chapter.id}.webp`} srcset={`${art}${chapter.id}-840.webp 840w, ${art}${chapter.id}.webp 1500w`} sizes="(max-width:899px) 100vw, 57vw" width="1500" height="1500" alt="" loading="lazy" decoding="async"/>
+        <p class="year" aria-hidden="true">{chapter.era}</p>
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" data-room role="img" aria-label={rooms[i].alt}>
+          <image href={art+'pipe.webp'} x={rooms[i].pipe - 55} y="-337" width="110" height="437"/>
+          <g class="hole"><ellipse cx={rooms[i].hole} cy="968" rx="58" ry="15"/><path d={`M${rooms[i].hole - 58} 968a58 15 0 0 0 116 0`}/></g>
+          <Puppet room={chapter.id}/>
+          {i === 0 && <g class="on-paper">
+            <clipPath id="pencilled"><rect x="298" y="236" width="587" height="419" data-reveal/></clipPath>
+            <g clip-path="url(#pencilled)"><Hall cx={595} cy={385} k={.5} forces/></g>
+            <text class="big" x={house.ruler.x} y="572" data-read>{tie} kN</text>
+            <path class="pull" data-pull d={`M${house.ruler.x} 590H${pull}`}/>
+            <path class="rule" d="M312 599H872V645H312Z"/>
+            {Array.from({ length: 10 }, (_, n) => <g class="tick"><path d={`M${house.ruler.x + n * 2 * house.ruler.k} 599v12`}/><text x={house.ruler.x + n * 2 * house.ruler.k} y="637">{n * 2}</text></g>)}
+            <path class="thread" data-string d={`M${pull + 105} 200V476`}/>
+            <image href={art+'pencil.webp'} data-pencil x="-3" y="-120" width="120" height="121" transform={`translate(${pull} 590)`}/>
+          </g>}
+          {i === 1 && <g class="on-paper plotted">
+            {[[134,551],[224,551]].map(([x, y], n) => <g transform={`translate(${x} ${y})`}><image data-reel href={`${art}reel-${n + 1}.webp`} x="-40" y="-40" width="80" height="80"/></g>)}
+            <clipPath id="printed"><rect x="362" y="250" width="568" height="440" data-reveal/></clipPath>
+            <g clip-path="url(#printed)"><path class="feed" d="M378 262V640M914 262V600"/><text class="big narrow" x="402" y="316" data-bar-line>Bar 1–3 24.00 m</text><Hall cx={640} cy={470} k={.53} joints bar="03"/></g>
+          </g>}
+          {i === 2 && <g class="on-scope">
+            <path class="graph" d="M400 480H772M376 560H796M400 640H772M500 366V750M586 350V766M672 366V750"/>
+            <Hall cx={586} cy={562} k={.52} grip/>
+          </g>}
+          {i === 3 && <g class="on-sheet">
+            {[['SPAN','24 m','span'],['RISE','5 m','rise'],['LOAD','12 kN','load'],['RAFTER',L+' m','rafter'],['TIE',tie+' kN','tie']].map(([name, value, key], n) => <g data-row={key}>
+              <rect data-hot x="302" y={312 + n * 68} width="452" height="60"/><text x="316" y={356 + n * 68}>B{n + 2} {name}</text><text x="740" y={356 + n * 68} text-anchor="end" data-value>{value}</text></g>)}
+          </g>}
+          {i === 4 && <g class="on-blueprint">
+            <text class="big" x="190" y="215" data-part-line>R-01 {L} m</text>
+            <Hall cx={505} cy={400} k={.62} spread={1} mark bar="01"/>
+            <g data-kerf><path class="kerf" d={`M${cut} 656H730V687H${cut}Z`}/><clipPath id="offcut"><rect data-offcut-clip x={cut} y="640" width={740 - cut} height="60"/></clipPath>
+              <g data-offcut transform="translate(9 0)"><g clip-path="url(#offcut)"><image href={art+'plank.webp'} x="571.3" y="655.8" width="161" height="32.2"/></g></g></g>
+            <text class="stamp" data-stamp x="330" y="684">R-01</text>
+            <g data-blade transform={`translate(${cut} 560)`}><g data-teeth><path class="steel" d="M0-52 12-44 26-45 32-32 45-26 44-12 52 0 44 12 45 26 32 32 26 45 12 44 0 52-12 44-26 45-32 32-45 26-44 12-52 0-44-12-45-26-32-32-26-45-12-44Z"/><circle r="9"/></g></g>
+          </g>}
+          {i === 5 && <g class="on-display">
+            <text class="big" x="334" y="292" data-says>{force(before.tie)} kN</text>
+            <Hall cx={520} cy={395} k={.46} span={20}/>
+            <g data-new><image href={art+'ball.webp'} x="441" y="596" width="116" height="116"/><text class="number" x="499" y="670" data-new-text>24</text></g>
+            <g data-old transform="translate(499 654)"><image class="stale" href={art+'ball.webp'} x="-58" y="-58" width="116" height="116"/><text class="number" y="16">20</text></g>
+            <path class="glint" d="M438 632A66 66 0 0 1 482 590"/>
+          </g>}
+        </svg>
+      </div>
+    </section>
+  ))}
+
+  <section id="solution" class="storey ground" data-stop aria-labelledby="solution-name" style="--wall:#e95814">
+    <div class="copy">
+      <p class="micro">Ground floor <span>The hall</span></p>
+      <h2 id="solution-name">Room to <em>dance.</em></h2>
+      <p class="lead" data-verdict>The assistant had yesterday’s number. A 20 m roof pulls 12.0 kN. Yours is 24 m wide and pulls 14.4 kN, <strong>20% more</strong>. The sum was fine. The number going in was old.</p>
+      <Maths/>
+      <div class="actions"><a class="go" href="/writing/making-structures/">Making Structures <Icon name="arrow-right"/></a><a class="next" href="#start">Back to the roof ↑</a></div>
+    </div>
+    <div class="room">
+      <img class="painting" src={art+'hall.webp'} srcset={`${art}hall-840.webp 840w, ${art}hall.webp 1500w`} sizes="(max-width:899px) 100vw, 57vw" width="1500" height="1500" alt="" loading="lazy" decoding="async"/>
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" data-room role="img" aria-label="The finished timber hall. The robot dances and the cat looks on. There is no post in the middle, and the ball rolls across a clear floor.">
+        <image href={art+'pipe.webp'} x="195" y="-337" width="110" height="437"/>
+        <Puppet room="hall"/>
+        <g class="built"><path class="pull" d="M132 452H868"/><rect x="386" y="421" width="228" height="62"/><text class="big" x="500" y="468" data-hall-pull>{tie} kN</text>
+          <path class="size" d="M106 958H898M106 944V972M898 944V972"/><rect x="430" y="932" width="140" height="52"/><text class="big" x="500" y="973" data-span>24 m</text></g>
+      </svg>
+    </div>
+  </section>
+  <div class="painted-ball" data-ball aria-hidden="true" hidden><div><img src={art+'ball.webp'} alt="" width="240" height="240"/><span>24</span></div></div>
+</div>

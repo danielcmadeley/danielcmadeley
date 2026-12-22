@@ -25,7 +25,7 @@ export function postMarkdown(post: CollectionEntry<"writing">) {
     "",
     `> ${post.data.summary}`,
     "",
-    `- Author: ${profile.name}, ${profile.role.toLowerCase()} (${profile.site}/studio/)`,
+    `- Author: ${profile.name}, ${profile.role.toLowerCase()} (${profile.site}/about/)`,
     `- Published: ${iso(post.data.date)}`,
     ...(post.data.updated ? [`- Updated: ${iso(post.data.updated)}`] : []),
     `- Topics: ${post.data.tags.join(", ")}`,
@@ -35,7 +35,7 @@ export function postMarkdown(post: CollectionEntry<"writing">) {
     "",
     "---",
     "",
-    `${profile.name} is a computational engineer building software for structural engineering and construction. More at ${profile.site}/studio/ or get in touch at ${profile.site}/contact/.`,
+    `${profile.name} is a computational engineer building software for structural engineering and construction. More at ${profile.site}/about/ or get in touch at ${profile.site}/contact/.`,
     "",
   ];
   return lines.join("\n");

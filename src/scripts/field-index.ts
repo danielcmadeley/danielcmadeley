@@ -6,6 +6,7 @@ export interface IndexHooks {
   getCurrent?: () => string;
   /** Scrolls to a same-page target. The homepage passes Lenis; by default the browser scrolls. */
   jump?: (target: HTMLElement) => void;
+  navigate?: (target: HTMLElement) => void;
   onOpen?: () => void;
   onClose?: () => void;
 }
@@ -16,17 +17,21 @@ const CLOSE = 280;
 
 /** Wires the Index dialog. Accepts hooks, or (as before) just a getCurrent function. */
 export function setupIndex(hooks: IndexHooks | (() => string) = {}) {
-  const { getCurrent, jump, onOpen, onClose } = typeof hooks === 'function' ? { getCurrent: hooks } as IndexHooks : hooks;
+  const { getCurrent, jump, navigate, onOpen, onClose } = typeof hooks === 'function' ? { getCurrent: hooks } as IndexHooks : hooks;
   const dialog = document.querySelector<HTMLDialogElement>('[data-fb-index]');
-  const opener = document.querySelector<HTMLButtonElement>('[data-fb-index-open]');
-  if (!dialog || !opener) return;
+  const openers = [...document.querySelectorAll<HTMLElement>('[data-fb-index-open]')];
+  if (!dialog || !openers.length || !dialog.showModal) return;
+  let opener = openers[0];
 
   lean(dialog);
   let timer = 0;
   let jumped = false;
   const later = (fn: () => void, ms: number) => { window.clearTimeout(timer); timer = window.setTimeout(fn, ms); };
 
-  const open = () => {
+  const open = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    opener = event.currentTarget as HTMLElement;
     window.clearTimeout(timer);
     const here = getCurrent?.() ?? dialog.dataset.current ?? 'start';
     dialog.querySelectorAll<HTMLElement>('.fb-tag').forEach((t) => {
@@ -59,9 +64,13 @@ export function setupIndex(hooks: IndexHooks | (() => string) = {}) {
     later(() => { if (dialog.open) dialog.close(); }, CLOSE);
   };
 
-  opener.addEventListener('click', open);
+  for (const control of openers) {
+    control.addEventListener('click', open as EventListener);
+    control.setAttribute('aria-haspopup', 'dialog');
+    control.setAttribute('aria-controls', dialog.id);
+    control.setAttribute('aria-expanded', 'false');
+  }
   dialog.querySelector('[data-fb-index-close]')?.addEventListener('click', close);
-  opener.setAttribute('aria-expanded', 'false');
   // Escape would close instantly. Keep the short reverse, then close.
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
@@ -84,8 +93,9 @@ export function setupIndex(hooks: IndexHooks | (() => string) = {}) {
   });
 
   // Same-page jumps: the chosen tag lifts off, the others drop, then the page travels.
-  dialog.querySelectorAll<HTMLAnchorElement>('.fb-tag a[href^="#"]').forEach((a) => {
+  dialog.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       if (dialog.classList.contains('is-departing')) return;
       const id = a.getAttribute('href')!.slice(1);
@@ -94,7 +104,8 @@ export function setupIndex(hooks: IndexHooks | (() => string) = {}) {
       const go = () => {
         if (dialog.open) dialog.close();
         const target = document.getElementById(id);
-        history.pushState(null, '', `#${id}`);
+        if (target && navigate) { navigate(target); return; }
+        if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
         if (target && jump) jump(target);
         else target?.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' });
         (target?.querySelector<HTMLElement>('h1, h2') ?? target)?.focus({ preventScroll: true });

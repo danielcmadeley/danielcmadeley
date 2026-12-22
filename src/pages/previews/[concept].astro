@@ -1,0 +1,95 @@
+---
+import FieldBookLayout from '../../layouts/FieldBookLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { chapters, sources, historyDescription } from '../../lib/history';
+import { concepts, images, tools, type Concept } from '../../lib/previews';
+import Exercise from '../../components/history/Exercise.astro';
+import Maths from '../../components/history/Maths.astro';
+import Tour from '../../components/history/previews/Tour.astro';
+import Storeys from '../../components/history/previews/Storeys.astro';
+import SmallChange from '../../components/history/previews/SmallChange.astro';
+import '../../styles/history.css';
+import '../../styles/story.css';
+import '../../styles/history-preview.css';
+import '../../styles/building.css';
+import '../../styles/previews/storeys.css';
+import '../../styles/previews/change.css';
+
+// Local comparisons only. E became the homepage. None of these URLs is generated for the public site.
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? ['bench', 'drawing', 'storeys', 'change'].map(concept => ({ params: { concept } }))
+    : [];
+}
+
+const slug = Astro.params.concept as Concept;
+const concept = concepts.find(option => option.slug === slug)!;
+const studies = slug === 'bench' || slug === 'drawing';
+const tower = slug === 'storeys';
+const next = (i: number) => '#' + (chapters[i+1]?.id ?? 'solution');
+---
+<FieldBookLayout variant="history" title={concept.title} description={historyDescription} noindex canonical={false}>
+  <header slot="chrome" class="trial-nav" data-theme={concept.theme} data-for={slug}>
+    <a class="trial-brand" href="#start"><img src="/field-book/masthead-book.webp" alt="" width="225" height="240"/><span>Field Book</span></a>
+    <nav class="variants" aria-label="Compare homepages">
+      {concepts.map(option => <a href={option.slug === 'house' ? '/' : `/previews/${option.slug}/`} aria-label={`${option.letter} · ${option.name}`} title={option.name} aria-current={option.slug === slug ? 'page' : undefined}>{option.letter}</a>)}
+    </nav>
+    <div class="tools">
+      <button type="button" data-watch aria-pressed="false" hidden>Watch</button>
+      <button type="button" data-search-open aria-label="Search the site" hidden><Icon name="search"/></button>
+      <a href="#contents" data-open class="index-link">Index <Icon name="index"/></a>
+    </div>
+  </header>
+
+  <div class:list={['history-trial', slug]} data-concept={slug}>
+    {slug === 'bench' && <Tour bench><Maths slot="maths"/></Tour>}
+    {slug === 'drawing' && <Tour bench={false}><Maths slot="maths"/></Tour>}
+    {slug === 'storeys' && <Storeys/>}
+    {slug === 'change' && <SmallChange/>}
+
+    <section class="bibliography" id="sources">
+      <h2>{tower ? 'Sources, in the basement' : 'Sources'}</h2>
+      <p>{slug === 'change' ? 'The hall, the messages and the assistant are fictional.' : 'The hall is fictional and the AI answer is staged.'} These are the people, projects and tools behind the story.</p>
+      <ol>{sources.map(source => <li id={'source-'+source.id}><a href={source.url}>{source.name} ↗</a> <span>{source.note}</span></li>)}</ol>
+    </section>
+
+    <div class="extras">
+      <nav id="contents" class:list={['contents', { 'contents--plain': !studies }]} aria-label="Story index">
+        <h2>{tower ? 'Which floor?' : 'Choose an era.'}</h2>
+        <div class="plates">{chapters.map((chapter,i) => (
+          <a href={'#'+chapter.id} style={`--wall:${chapter.colour};--tilt:${studies ? (i%2 ? 1.6 : -1.6) : 0}deg`}>
+            {studies && <img src={images+chapter.id+'.webp'} width="840" height="840" alt=""/>}
+            <span>{chapter.era}</span>{tools[i]}
+          </a>
+        ))}</div>
+        <div class="destinations">
+          <a href="#start">Cover</a><a href="#solution">The answer</a><a href="#sources">Sources</a>
+          <a href="/about/">About Daniel</a><a href="/work/">Work</a><a href="/writing/">Writing</a><a href="/contact/">Contact</a>
+        </div>
+      </nav>
+      {studies && chapters.map((chapter,i) => (
+        <article class="study" id={chapter.id+'-study'}>
+          <p class="micro">{chapter.era} · {tools[i]}</p>
+          <h2>{chapter.action}</h2>
+          <p>{chapter.intro}</p>
+          <Exercise id={chapter.id}/>
+          {i<5 && <a href={next(i)} class="next">Next · {tools[i+1]} <Icon name="arrow-right"/></a>}
+        </article>
+      ))}
+    </div>
+    <dialog class="trial-modal" aria-labelledby="panel-heading">
+      <form method="dialog"><button aria-label="Close"><Icon name="close"/></button></form>
+    </dialog>
+  </div>
+</FieldBookLayout>
+<script>
+  // Each study loads its own motion. An unknown study gets none, rather than somebody else's.
+  const root = document.querySelector<HTMLElement>('.history-trial')!;
+  const load: Record<string, () => Promise<unknown>> = {
+    bench: () => import('../../scripts/previews/bench').then(({ setupBench }) => setupBench(root)),
+    drawing: () => import('../../scripts/previews/drawing').then(({ setupDrawing }) => setupDrawing(root)),
+    storeys: () => import('../../scripts/previews/storeys').then(({ setupStoreys }) => setupStoreys(root)),
+    change: () => import('../../scripts/previews/change').then(({ setupChange }) => setupChange(root)),
+  };
+  void load[root.dataset.concept!]?.();
+</script>

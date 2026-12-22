@@ -1,0 +1,194 @@
+---
+// C. A building in section. A numbered ball falls through six floors of design tools and lands in the hall.
+// Every room is drawn finished, for a 24 m hall, so the page reads without JavaScript.
+import Icon from '../../Icon.astro';
+import { chapters, historyTitle } from '../../../lib/history';
+import { force, length } from '../../../lib/hall';
+import { after, spans, tools } from '../../../lib/previews';
+import Cat from './Cat.astro';
+import Cite from '../Cite.astro';
+import Maths from '../Maths.astro';
+const rooms = [
+  { floor: 'Sixth floor', title: 'The pencil', accent: 'does the sum.', out: 'The tie pulls 14.4 kN',
+    text: 'Your ball drops into the cup and drags a pencil across the board. The red line is the pull in the tie, the bar that stops the roof spreading. Lay a ruler under it and read off the answer.',
+    alt: 'An attic. A ball in a cup pulls a pencil on a string, drawing a red force line above a ruler.' },
+  { floor: 'Fifth floor', title: 'Three cards', accent: 'hold a roof.', out: 'Bar 1–3 is 24 m long',
+    text: 'A computer can’t see a triangle. It can read a list. Bar one joins joint 1 to joint 2, and so on. Feed in your number and out comes the roof, one bar to a card.',
+    alt: 'A computer the size of a wardrobe swallows the ball and prints three punched cards, one for each bar.' },
+  { floor: 'Fourth floor', title: 'Move a wall.', accent: 'The ridge follows.', out: '12 + 12 = 24 m',
+    text: 'Someone gave this drawing a rule: keep the ridge halfway between the walls. The ball moves one wall. Nobody has to redraw the top.',
+    alt: 'A round screen shows a glowing green hall. As the right wall moves, the ridge stays in the middle.' },
+  { floor: 'Third floor', title: 'Type it once.', accent: 'Watch it bounce.', out: 'One change in, two answers out',
+    text: 'The first bounce types your span. The rafter and the tie both depend on it, so they change too. The rise and the load don’t, so they stay put.',
+    alt: 'The ball bounces along a keyboard. Each bounce updates a row on the spreadsheet.' },
+  { floor: 'Second floor', title: 'The drawing', accent: 'finds the saw.', out: 'Cut R-01 at 13.00 m',
+    text: 'The model already knows how long the new rafter is. It gives the length to the saw and a name to the piece. Someone still has to check the joints before cutting.',
+    alt: 'A workshop. The saw moves to the rafter’s new length, cuts it and stamps it R-01.' },
+  { floor: 'First floor', title: 'Quick answer.', accent: 'Old number?', out: 'It says 12.0 kN. Your ball is still outside.',
+    text: 'The assistant answered before your ball went in. Look through its window. Which number is it using?',
+    alt: 'A smiling machine gives an answer. Through its window you can see an old ball marked 20. The new ball waits outside.' },
+];
+const L = after.rafter, saw = 220 + L * 30, pull = 310 + after.tie * 20;
+const lamps = [0,1,2,3,4,5];
+---
+<section id="start" class="sky" data-stop>
+  <div class="copy">
+    <p class="micro">{historyTitle}</p>
+    <h1>Six <em>storeys.</em></h1>
+    <p class="lead">Six floors of design tools, stacked on top of one hall. Pick a width for the hall, drop it down the chimney and see what each floor does with it.</p>
+    <fieldset class="picker" data-picker>
+      <legend>The old hall was 20 metres wide. Make it</legend>
+      {spans.map(span => <label><input type="radio" name="span" value={span} checked={span === 24}/><span>{span}</span></label>)}
+      <span aria-hidden="true">metres</span>
+    </fieldset>
+    <a class="go" href="#forces">Drop it down the chimney <Icon name="arrow-right"/></a>
+    <p class="author">By <a href="/about/">Daniel Madeley</a></p>
+  </div>
+  <div class="roofline" data-room>
+    <svg viewBox="0 0 800 640" role="img" aria-label="A crane holds a numbered ball above the chimney of a tall brick house.">
+      <g class="clouds"><path d="M90 330q8-40 48-32 22-36 60-10 40-6 42 42Z"/><path d="M420 70q6-28 34-22 16-26 44-8 28-4 30 30Z"/></g>
+      <path class="line thin" d="M640 -8V96"/>
+      <path class="ink" d="M250 0H1300V-8H250ZM250-44H1300V-36H250Z"/>
+      <path class="line thin" d="M254-4V-40l36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36 36-36 36 36"/>
+      <g class="hook" data-hook><path class="line" d="M640 92v14m-14 0h28l8 18m-44 0 8-18"/></g>
+      <path class="brick" d="M590 560V300H690V640Z"/><path class="ink" d="M578 280H702V306H578Z"/>
+      <path class="tiles" d="M-30 640 400 330 830 640Z"/><path class="line" d="M-30 640 400 330 830 640"/>
+      <path class="line faint" d="M80 594H720M160 540H642M240 484H562M320 430H480"/>
+      <circle class="paper" cx="400" cy="500" r="44"/><path class="line" d="M400 456v88M356 500h88"/>
+      <Cat x={250} y={452}/>
+    </svg>
+  </div>
+</section>
+
+<div class="building">
+  {chapters.map((chapter, i) => (
+    <section id={chapter.id} class="storey" data-stop aria-labelledby={chapter.id+'-name'} style={`--wall:${['#e9a93f','#58b0a4','#8199f2','#c5db74','#f08b4b','#f3a3c7'][i]}`}>
+      <div class="copy">
+        <p class="micro">{rooms[i].floor} <span>{tools[i]}</span></p>
+        <h2 id={chapter.id+'-name'}>{rooms[i].title} <em>{rooms[i].accent}</em></h2>
+        <p class="fact"><b>{chapter.era} · </b>{chapter.note.replace(' in 1866.', '.').replace(' in 1979.', '.')}<Cite ids={chapter.sourceIds}/></p>
+        <p class="story">{rooms[i].text}</p>
+        <p class="out" data-out>{rooms[i].out}</p>
+        <div class="actions" data-controls hidden>
+          <div class="stepper" role="group" aria-label="Hall width">
+            <button type="button" data-step="-1" aria-label="Narrower">−</button><b data-span>24 m</b><button type="button" data-step="1" aria-label="Wider">+</button>
+          </div>
+          {i === 5 ? <button type="button" class="go" data-clear>Take out the old ball</button> : <button type="button" class="again" data-again>Run it again</button>}
+        </div>
+      </div>
+      <div class="room" data-room>
+        <p class="year" aria-hidden="true">{chapter.era}</p>
+        <svg viewBox="0 0 800 640" role="img" aria-label={rooms[i].alt}>
+          <path class="pipe" d={i % 2 ? 'M124-400H196V18H124Z' : 'M604-400H676V18H604Z'}/><path class="ink" d={i % 2 ? 'M114 8H206V30H114Z' : 'M594 8H686V30H594Z'}/>
+          {i === 0 && <>
+            <path class="line thin" data-string d={`M160 300V84Q160 52 192 52L${pull + 96} 424`}/>
+            <circle class="cream" cx="160" cy="68" r="22"/><circle class="ink" cx="160" cy="68" r="5"/>
+            <path class="wood" d="M690 146 212 216V230L690 160Z"/>
+            <path class="paper" d="M262 262H774V606H262Z"/><path class="wood" d="M250 600H786V620H250Z"/>
+            <path class="line faint" d="M262 320H774M262 380H774M262 440H774M262 500H774M340 262V606M420 262V606M500 262V606M580 262V606M660 262V606M740 262V606"/>
+            <g data-mini><path class="line" data-mini-roof d="M492 356 600 311 708 356"/><path class="red" data-mini-tie d="M492 356H708"/><text class="mono" x="600" y="382" text-anchor="middle" data-mini-span>24 m</text></g>
+            <path class="line" data-force d={`M310 520V400L${pull} 520`}/>
+            <text class="mono small" x="300" y="466" text-anchor="end">6</text>
+            <path class="red thick" data-pull d={`M310 520H${pull}`}/>
+            <path class="gold" d="M296 532H744V572H296Z"/>
+            {Array.from({length: 10}, (_, k) => <g><path class="line thin" d={`M${310 + k*40} 532v10`}/><text class="mono small" x={310 + k*40} y="562" text-anchor="middle">{k*2}</text></g>)}
+            <text class="mono big" x="284" y="334" data-read>{force(after.tie)} kN</text>
+            <g data-pencil transform={`translate(${pull} 520)`}><path class="paper" d="M0 0 8-26 28-14Z"/><path class="ink" d="M0 0 3-9 9-6Z"/><path class="tomato" d="M8-26 84-128 106-114 28-14Z"/></g>
+            <g data-cup transform="translate(160 440)"><path class="gold" d="M-38-34H38L28 26H-28Z"/><path class="line thin" d="M-38-34 0-110 38-34"/></g>
+            <Cat x={736} y={262}/>
+          </>}
+          {i === 1 && <>
+            <path class="cream" d="M498 62H748V206H498Z"/><path class="pale" d="M512 76H734V192H512Z"/>
+            <path class="cream" d="M528 176Q540 108 596 96 590 140 606 176ZM592 176Q600 124 648 108 644 146 658 176ZM646 176Q654 138 690 124 688 154 700 176Z"/><path class="line thin" d="M520 176H726"/>
+            <path class="gold" d="M112 176H208L188 252H132Z"/>
+            <path class="deep" d="M56 250H424V620H56Z"/><path class="cream" d="M80 276H400V416H80Z"/>
+            {[160,320].map(x => <g data-reel transform={`translate(${x} 346)`}><circle class="ink" r="54"/><circle class="gold" r="18"/><path class="line pale-line" d="M0-22V-46M19 11 40 23M-19 11-40 23"/></g>)}
+            {lamps.map(k => <circle class="lamp" data-lamp cx={96 + k*42} cy="454" r="11"/>)}
+            <path class="ink" d="M348 446H400V466H348Z"/><path class="line" d="M84 500H300M84 524H300M84 548H300"/>
+            <path class="ink" d="M356 520H424V604H356Z"/><path class="wood" d="M424 600 604 616V628H424Z"/>
+            {after.schedule.map((member, k) => <g data-card transform={`translate(462 ${244 + k*104})`}>
+              <path class="paper" d="M18 0H300V88H0V18Z"/><text class="mono" x="20" y="36">BAR {member.ends.join('–')}</text><text class="mono" x="284" y="36" text-anchor="end" data-card-length>{length(member.length)}</text>
+              {Array.from({length: 13}, (_, h) => <rect class="ink" x={20 + h*20.5} y={50 + ((h * (k + 3) + k) % 3) * 11} width="9" height="8"/>)}
+            </g>)}
+            <Cat x={240} y={250} flip/>
+          </>}
+          {i === 2 && <>
+            <path class="deep" d="M190 512H510L540 562H160Z"/>
+            <rect class="cream" x="120" y="66" width="460" height="452" rx="92"/>
+            <circle class="ink" cx="350" cy="282" r="202"/><circle class="screen" cx="350" cy="282" r="186"/>
+            <path class="glow faint" d="M196 200H504M172 282H528M196 364H504M268 116V448M350 98V466M432 116V448"/>
+            <path class="glow dash" d="M210 372V322L320 267 430 322V372"/>
+            <g data-tube><path class="glow" data-hall d="M210 372V322L342 267 474 322V372M210 322H474"/><path class="glow dash" data-middle d="M342 220V410"/><circle class="glow-dot" data-ridge cx="342" cy="267" r="7"/></g>
+            <text class="mono green" x="276" y="402" text-anchor="middle" data-half-a>12</text><text class="mono green" x="408" y="402" text-anchor="middle" data-half-b>12</text>
+            <path class="line" data-coil d="M560 440q26-14 22 8t24 6 18 20"/>
+            <path class="wood" d="M186 560H760V580H186ZM700 580H724V620H700Z"/>
+            <g data-pedal><path class="tomato" d="M596 508H696V522H596Z"/><path class="line" d="M646 522V560"/></g>
+            <Cat x={350} y={66}/>
+          </>}
+          {i === 3 && <>
+            <path class="wood" d="M60 498H596V522H60ZM88 522H112V620H88ZM548 522H572V620H548Z"/>
+            <path class="cream" d="M206 92H594V382H206Z"/><path class="screen" d="M230 116H570V350H230Z"/><path class="cream" d="M330 382H470V424H330Z"/>
+            <path class="cream" d="M196 430H604L622 498H178Z"/>
+            {[0,1,2].map(r => <path class="line keys" d={`M${206 - r*5} ${446 + r*17}H${594 + r*5}`}/>)}
+            {[['SPAN','24 m','span'],['RISE','5 m','rise'],['LOAD','12 kN','load'],['RAFTER',length(L)+' m','rafter'],['TIE',force(after.tie)+' kN','tie']].map(([name, value, key], k) => <g data-row={key}>
+              <rect class="cell" data-hot x="238" y={126 + k*44} width="324" height="38"/><text class="mono green" x="250" y={153 + k*44}>B{k+2} {name}</text><text class="mono green" x="552" y={153 + k*44} text-anchor="end" data-value>{value}</text></g>)}
+            <path class="line link" data-link d="M580 146H610V300H580M610 344H580M610 300V344"/>
+            <Cat x={300} y={92} flip/>
+          </>}
+          {i === 4 && <>
+            <path class="deep" d="M116 150H740V166H116ZM720 40H740V150H720Z"/>
+            <path class="wood" d="M196 466H770V490H196ZM232 490H258V620H232ZM700 490H726V620H700Z"/>
+            <path class="offcut" data-offcut d={`M${saw} 424H752V466H${saw}Z`}/>
+            <path class="timber" data-beam d={`M220 424H${saw}V466H220Z`}/>
+            <path class="line faint" data-grain d={`M232 438H${saw - 14}M240 452H${saw - 30}`}/>
+            <g data-saw transform={`translate(${saw} 0)`}><path class="ink" d="M-34 166H34V190H-34Z"/><g data-drop transform="translate(0 0)"><path class="line" d="M0 150V286"/><path class="tomato" d="M-52 262H52V312H-52Z"/><g data-blade transform="translate(0 330)"><circle class="cream" r="50"/><path class="line" d="M0-50 9-38M50 0 38 9M0 50-9 38M-50 0-38-9M35-35 32-20M35 35 20 32M-35 35-32 20M-35-35-20-32"/><circle class="ink" r="8"/></g></g></g>
+            <path class="line thin" data-size d={`M220 514H${saw}M220 504V524M${saw} 504V524`}/><text class="mono" x={(220 + saw) / 2} y="546" text-anchor="middle" data-cut>{length(L)} m</text>
+            <g data-stamp><path class="line" d="M136 352 300 352"/><path class="tomato" d="M262 352H342V384H262Z"/><path class="gold" d="M122 340H198V356H122Z"/><circle class="ink" cx="226" cy="352" r="9"/></g>
+            <text class="mono stamp" x="302" y="454" text-anchor="middle" data-mark>R-01</text>
+            <path class="gold" d="M380 620q90-40 190 0Z"/>
+            <Cat x={330} y={620}/>
+          </>}
+          {i === 5 && <>
+            <path class="gold" d="M106 300H252V318H106Z"/><path class="line" d="M130 318V620"/>
+            <path class="line" d="M420 170V112"/><circle class="tomato" cx="420" cy="104" r="15"/>
+            <rect class="paper" x="236" y="168" width="368" height="452" rx="74"/><path class="ink" d="M588 560H612V612H588Z"/>
+            <rect class="ink" x="286" y="212" width="268" height="122" rx="40"/>
+            <g class="face"><circle cx="366" cy="262" r="13"/><circle cx="474" cy="262" r="13"/><path d="M382 288Q420 320 458 288"/></g>
+            <circle class="ink" cx="420" cy="452" r="74"/><circle class="pale" cx="420" cy="452" r="60"/>
+            <g data-new><circle class="ball-new" cx="420" cy="452" r="44"/><text class="ball-text" x="420" y="465" text-anchor="middle" data-new-text>24</text></g>
+            <g data-old transform="translate(420 452)"><circle class="ball-old" r="44"/><text class="ball-text" y="13" text-anchor="middle">20</text></g>
+            <g data-bubble><path class="paper" d="M540 36H786V142H640L596 184 602 142H540Z"/><text class="mono" x="663" y="76" text-anchor="middle">Tie pulls</text><text class="mono big" x="663" y="122" text-anchor="middle" data-says>12.0 kN</text></g>
+            <Cat x={60} y={620}/>
+          </>}
+          <path class="hatch" d={i % 2 ? 'M598 620H682V640H598Z' : 'M118 620H202V640H118Z'}/>
+        </svg>
+      </div>
+    </section>
+  ))}
+
+  <section id="solution" class="storey ground" data-stop aria-labelledby="solution-name" style="--wall:#f6e3b4">
+    <div class="copy">
+      <p class="micro">Ground floor <span>The hall</span></p>
+      <h2 id="solution-name">Nothing <em>in the way.</em></h2>
+      <p class="lead" data-verdict>The assistant had yesterday’s number. A 20 m roof pulls 12.0 kN. Yours is 24 m wide and pulls 14.4 kN, <strong>20% more</strong>. The sum was fine. The number going in was old.</p>
+      <Maths/>
+      <div class="actions"><a class="go" href="/writing/making-structures/">Making Structures <Icon name="arrow-right"/></a><a class="next" href="#start">Back to the roof ↑</a></div>
+    </div>
+    <div class="room" data-room>
+      <p class="year" aria-hidden="true" data-span>24 m</p>
+      <svg viewBox="0 0 800 640" role="img" aria-label="The finished hall. The ball rolls across a clear floor with no post in the middle.">
+        <path class="pipe" d="M604-400H676V18H604Z"/><path class="ink" d="M594 8H686V30H594Z"/>
+        <path class="pale" data-inside d="M136 620V366L400 256 664 366V620Z"/>
+        <path class="line faint" d="M136 620H664"/>
+        <path class="timber" data-posts d="M124 366H148V620H124ZM652 366H676V620H652Z"/>
+        <path class="rafters" data-rafters d="M112 376 400 256 688 376"/><path class="red thick" data-hall-tie d="M136 366H664"/>
+        <text class="mono big" x="400" y="348" text-anchor="middle" data-hall-pull>14.4 kN</text>
+        <path class="line thin" data-hall-size d="M136 604H664M136 594V614M664 594V614"/>
+        <g class="flags"><path d="M190 390l14 34 14-34ZM260 390l14 34 14-34ZM330 390l14 34 14-34ZM456 390l14 34 14-34ZM526 390l14 34 14-34ZM596 390l14 34 14-34Z"/></g>
+        <g class="table"><path class="wood" d="M330 520H470V534H330ZM346 534H358V620H346ZM442 534H454V620H442Z"/></g>
+        <Cat x={400} y={520}/>
+      </svg>
+    </div>
+  </section>
+  <div class="ball" data-ball aria-hidden="true" hidden><span>24</span></div>
+</div>

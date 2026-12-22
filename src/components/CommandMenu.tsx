@@ -211,8 +211,11 @@ function CommandMenu({ entries, ref }: { entries: SearchEntry[]; ref: Ref<Change
     if (url.hash && url.pathname === window.location.pathname && url.search === window.location.search) {
       // Same page: wait for the dialog to release the scroll lock, then jump to the section.
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        history.pushState(null, '', url.hash);
-        document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView({ block: 'start' });
+        const id = decodeURIComponent(url.hash.slice(1));
+        const handled = !window.dispatchEvent(new CustomEvent('fieldbook:navigate', { detail: id, cancelable: true }));
+        if (handled) return;
+        if (location.hash !== url.hash) history.pushState(null, '', url.hash);
+        document.getElementById(id)?.scrollIntoView({ block: 'start' });
       }));
       return;
     }

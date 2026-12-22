@@ -1,0 +1,10 @@
+---
+import { force } from '../../lib/hall';
+import { after, before } from '../../lib/house';
+---
+<details class="maths">
+  <summary>Check the maths</summary>
+  <p>In this example, a 12 kN load at the ridge gives a vertical reaction of 6 kN at each support. The pull in the tie equals that reaction times half the span divided by the rise.</p>
+  <p>20 m &nbsp; 6 × 10 ÷ 5 = {force(before.tie)} kN<br/>24 m &nbsp; 6 × 12 ÷ 5 = {force(after.tie)} kN</p>
+  <p>This simplified three-bar model assumes pinned joints and ignores self-weight. A real roof needs further checks for loads, connections, deflection and stability.</p>
+</details>

@@ -8,6 +8,8 @@ import { getCollection } from "astro:content";
 import { bench } from "./bench";
 import { postMarkdown } from "./markdown";
 import { profile, xUrl } from "./profile";
+import { historyTitle } from './history';
+import { floors } from './house';
 import { defaultDescription } from "./seo";
 
 const site = profile.site;
@@ -34,9 +36,15 @@ export async function llmsTxt() {
     `- Contact: ${profile.email} or ${site}/contact/. Profiles: LinkedIn ${profile.linkedin}, X ${xUrl} (@${profile.x}), GitHub ${profile.github}.`,
     `- Citing: name the author as "${profile.name}, ${profile.role.toLowerCase()}" and link the page you quote. Dates on each note are its publication date.`,
     "",
+    "## A history of computational design",
+    "",
+    `- [${historyTitle}](${site}/): drop a number down a chimney and follow one roof through six floors of design tools, from graphic statics to checking an AI answer.`,
+    ...floors.map(floor => `- [${floor.title}](${site}/#${floor.id}): ${floor.era}, ${floor.tool}. ${floor.note}`),
+    "",
     "## About",
     "",
-    `- [About Daniel Madeley](${site}/studio/): background, working methods, current work and recent writing`,
+    `- [About Daniel Madeley](${site}/about/): background, working methods, current work and recent writing`,
+    `- [Studio](${site}/studio/): professional practice and working methods`,
     `- [Contact](${site}/contact/): what Daniel can help with and how to get in touch`,
     "",
     "## Writing",

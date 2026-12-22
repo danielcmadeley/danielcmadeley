@@ -521,7 +521,6 @@ function setupWatch(lenis: Lenis) {
   const set = (on: boolean) => { playing = on; btn.setAttribute('aria-pressed', String(on)); label.textContent = on ? 'Stop' : 'Watch'; };
   // Manual steps, not one scrollTo: Lenis easing can't slow for one scene and pause at another.
   const stop = () => { if (!playing) return; set(false); speed = 0; gsap.ticker.remove(tick); };
-  const lineage = $('#lineage')!;
   const tick = (_t: number, dtMs: number) => {
     if (!playing) return;
     if (lenis.isStopped) return stop();
@@ -541,8 +540,6 @@ function setupWatch(lenis: Lenis) {
     const p = -r.top / Math.max(1, r.height - innerHeight);
     if (p > 0.02 && p < 0.42) want = 72; // the words are meant to be read
     else if (p >= 0.42 && p < 0.72) want = 140;
-    const insert = lineage.getBoundingClientRect();
-    if (insert.top < innerHeight * 0.25 && insert.bottom > innerHeight * 2) want = 40;
     if (dist < innerHeight * 1.4) want = Math.min(want, 60 + 140 * (dist / (innerHeight * 1.4)));
     speed += (want - speed) * Math.min(1, dt * 1.8);
     // Keep subpixel travel across frames: the browser can round the actual scroll position.

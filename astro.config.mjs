@@ -29,7 +29,7 @@ function writingDates() {
     dates.set(`/writing/${file.replace(/\.md$/, "")}/`, new Date(field("updated") ?? field("date")));
   }
   const newest = new Date(Math.max(...[...dates.values()].map(Number)));
-  for (const path of ["/", "/writing/", "/studio/"]) dates.set(path, newest);
+  for (const path of ["/", "/about/", "/writing/", "/studio/"]) dates.set(path, newest);
   return dates;
 }
 const lastmod = writingDates();
@@ -42,9 +42,17 @@ export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || undefined,
   // Never inline scripts, however small: the production CSP allows only same-origin script files.
   vite: {
+    // Astro runs check, sync and build as production. Sharing one cache with them swaps production React in under a
+    // running dev server, which breaks site search (504, or "_jsxDEV is not a function"). Keep the two apart.
+    cacheDir: `node_modules/.vite/${process.env.NODE_ENV === "production" ? "production" : "development"}`,
     build: { chunkSizeWarningLimit: 1600, assetsInlineLimit: (file) => (/\.[cm]?[jt]sx?$/.test(file) ? false : undefined) },
-    // Lazily imported (the village game, the homepage film): pre-bundle them so dev never serves a stale-hash 504.
-    optimizeDeps: { include: ["phaser", "gsap", "gsap/ScrollTrigger", "gsap/Draggable", "gsap/InertiaPlugin", "lenis"] },
+    // Lazily imported (the village game, the homepage film, site search): pre-bundle them so dev never serves a stale-hash 504.
+    optimizeDeps: {
+      include: [
+        "phaser", "gsap", "gsap/ScrollTrigger", "gsap/Draggable", "gsap/InertiaPlugin", "lenis",
+        "react", "react-dom/client", "cmdk", "@radix-ui/react-dialog",
+      ],
+    },
   },
   integrations: [
     react(),

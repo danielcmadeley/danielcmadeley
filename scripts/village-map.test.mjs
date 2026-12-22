@@ -59,7 +59,7 @@ test("work, writing and contact each have a building with an interior", () => {
   assert.equal(
     village.places.some((p) => p.interior === "studio" || p.link === "/about/"),
     false,
-    "design studio is scenery; about page is gone",
+    "the studio cottage remains scenery and has no About doorway",
   );
 });
 

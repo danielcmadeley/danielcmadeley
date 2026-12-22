@@ -1,0 +1,149 @@
+---
+// D. The architect asks for the same small change six times. The reader makes it with the tools of each day.
+import Icon from '../../Icon.astro';
+import { chapters, historyTitle } from '../../../lib/history';
+import { force, length } from '../../../lib/hall';
+import { after, before, tools } from '../../../lib/previews';
+import Cite from '../Cite.astro';
+import Maths from '../Maths.astro';
+// 18 px to the metre. The ridge stays put, so the wider roof is flatter.
+const px = 18, cx = 300, base = 206, top = base - 5 * px;
+const x20 = 10 * px, x24 = 12 * px;
+const scenes = [
+  { form: 'Letter', ask: '“Dear Sir, might the hall be four metres wider? A trifling matter.”', line: 'Rub it out.', accent: 'Start again.',
+    how: 'Follow the dashed lines with the pencil. Then draw the pull in the tie and measure it.' },
+  { form: 'Memo', ask: '“To: Engineering. Span now 24 m. Nothing major.”', line: 'Change two cards.', accent: 'Run the lot.',
+    how: 'The ridge and the right-hand joint have moved. Punch a new card for each, then run the pack.' },
+  { form: 'Telephone', ask: '“It’s only the wall, darling.”', line: 'Grab the wall.', accent: 'That’s it.',
+    how: 'Drag the right wall out to 24 m. The drawing knows the ridge belongs in the middle.' },
+  { form: 'While you were out', ask: '“Architect rang. 24 m. Should be quick.”', line: 'Type one', accent: 'number.',
+    how: 'Put 24 in the span cell. Try anything from 10 to 40 while you’re there.' },
+  { form: 'Email', ask: '“Subject: Re: Re: FINAL hall v7 (24 m)”', line: 'The change got there', accent: 'before you.',
+    how: 'The model has updated the parts list. Two rafters are on the bench. Send the right one to the saw.' },
+  { form: 'Message', ask: '“quick one! what’s the tie pull on the 24 m hall?”', line: 'Just', accent: 'ask.',
+    how: 'You have worked this out before. Ask the assistant, then decide whether to send its answer.' },
+];
+const digits = [0,1,2,3,4,5,6,7,8,9];
+const cards = [{ joint: 1, was: '00', now: '00' }, { joint: 2, was: '10', now: '12' }, { joint: 3, was: '20', now: '24' }];
+const roof = (half: number) => `M${cx - half} ${base}L${cx} ${top} ${cx + half} ${base}Z`;
+const themes = ['light','light','dark','dark','light','light'];
+---
+<section id="start" class="request" data-stop>
+  <div class="copy">
+    <p class="micro">{historyTitle}</p>
+    <h1>One small <em>change.</em></h1>
+    <div class="slip">
+      <p>Lovely roof. Could the hall be <s>20</s> <b>24</b> metres wide?</p><p>Just one small change.</p><p class="sign">The architect</p>
+    </div>
+    <p class="lead">You’re the engineer. Make the same change six times, starting with a pencil in 1866. See how much work each new tool takes off your hands, and what it leaves you to do.</p>
+    <div class="actions"><a class="go" href="#forces">Pick up the pencil <Icon name="arrow-right"/></a><p class="author">By <a href="/about/">Daniel Madeley</a></p></div>
+  </div>
+  <svg class="big-numbers" viewBox="0 0 700 640" role="img" aria-label="A huge 20, crossed out, with 24 written over it."><text class="was" x="10" y="400">20</text><path pathLength="1" class="cross" d="M70 350Q280 200 560 100"/><path pathLength="1" class="cross two" d="M80 130Q310 240 570 372"/><text class="now" x="200" y="610">24</text></svg>
+</section>
+
+{chapters.map((chapter, i) => (
+  <section id={chapter.id} class={`job job-${chapter.id}`} data-stop data-job={chapter.id} data-theme={themes[i]} aria-labelledby={chapter.id+'-name'}>
+    <header class="brief">
+      <div>
+        <p class="micro">{chapter.era} <span>{tools[i]}</span></p>
+        <h2 id={chapter.id+'-name'}>{scenes[i].line} <em>{scenes[i].accent}</em></h2>
+      </div>
+      <div class="notes">
+        <p class="fact">{chapter.note.replace(' in 1866.', '.').replace(' in 1979.', '.')}<Cite ids={chapter.sourceIds}/></p>
+        <p class="ask"><span class="micro">{scenes[i].form}</span> {scenes[i].ask}</p>
+      </div>
+    </header>
+
+    <div class="surface">
+      {chapter.id === 'forces' && <>
+        <svg class="board" viewBox="0 0 600 270" role="img" aria-label="The old 20 metre roof in pencil, with the new 24 metre outline dashed over it.">
+          <path class="old" data-old d={roof(x20)}/><path class="guide" d={roof(x24)}/>
+          {[`M${cx - x24} ${base}L${cx} ${top}`, `M${cx} ${top}L${cx + x24} ${base}`, `M${cx + x24} ${base}H${cx - x24}`].map((d, k) => <path class:list={['stroke', { tie: k === 2 }]} data-stroke={k} d={d} pathLength="1"/>)}
+          <path class="size" d={`M${cx - x24} 240H${cx + x24}M${cx - x24} 233v14M${cx + x24} 233v14`}/><text x={cx} y="262" text-anchor="middle">24 m</text>
+          <g class="tool" data-tool data-off><circle r="24"/><g data-eraser><rect x="-20" y="-30" width="40" height="26" rx="4"/><path d="M-20-17H20"/></g><g data-pencil><path class="body" d="M9-25 74-112 95-97 29-12Z"/><path class="wood" d="M0 0 9-25 29-12Z"/><path class="lead-tip" d="M0 0 3-9 10-5Z"/></g></g>
+        </svg>
+        <svg class="scale-sheet" viewBox="0 0 400 270" role="img" aria-label="A force triangle. The red line is the pull in the tie, measured against a ruler marked in kilonewtons.">
+          <path class="old" d={`M40 190V${190 - 6 * 19}L${40 + after.tie * 19} 190`}/><text x="30" y="138" text-anchor="end">6</text>
+          <path class="guide" d={`M40 190H${40 + after.tie * 19}`}/><path class="stroke tie" data-stroke="3" d={`M40 190H${40 + after.tie * 19}`} pathLength="1"/>
+          <g class="rule"><rect x="26" y="204" width="354" height="42"/>{[0,2,4,6,8,10,12,14,16].map(k => <g><path d={`M${40 + k*19} 204v10`}/><text x={40 + k*19} y="236" text-anchor="middle">{k}</text></g>)}</g>
+          <text class="read" x="380" y="70" text-anchor="end" data-pull>{force(after.tie)} kN</text>
+          <g class="tool" data-tool data-off><circle r="24"/><g data-pencil><path class="body" d="M9-25 74-112 95-97 29-12Z"/><path class="wood" d="M0 0 9-25 29-12Z"/><path class="lead-tip" d="M0 0 3-9 10-5Z"/></g></g>
+        </svg>
+      </>}
+      {chapter.id === 'analysis' && <>
+        <div class="pack">
+          {cards.map(card => <button type="button" class="card" data-card={card.joint} data-was={card.was} data-now={card.now} data-value={card.now} aria-label={`Joint ${card.joint}, ${Number(card.now)} metres across`} disabled>
+            <span class="card-head">Joint {card.joint}<b data-card-value>{card.now} m</b></span>
+            <span class="holes" aria-hidden="true">{digits.map(row => [0,1].map(column => <i class:list={{ hole: Number(card.now[column]) === row }} data-hole={`${column}${row}`}>{row}</i>))}</span>
+          </button>)}
+        </div>
+        <pre class="printout" data-print aria-live="polite">{`BAR 1-2   ${length(after.rafter)} M
+BAR 2-3   ${length(after.rafter)} M
+BAR 1-3   ${length(after.spanM)} M
+PULL IN TIE  ${force(after.tie)} KN`}</pre>
+      </>}
+      {chapter.id === 'constraints' && <>
+        <svg class="tube" viewBox="0 0 900 330" role="img" aria-label="A glowing drawing of the hall. The right wall can be dragged.">
+          <path class="mesh" d={Array.from({length: 17}, (_, k) => `M${50 + k*50} 20V310`).join('') + Array.from({length: 6}, (_, k) => `M50 ${35 + k*50}H850`).join('')}/>
+          <path class="ghost" d="M170 270V200L370 100 570 200V270"/>
+          <path class="hall" data-hall d="M170 270V200L410 100 650 200V270M170 200H650"/><path class="middle" data-middle d="M410 60V290"/><circle data-ridge class="ridge" cx="410" cy="100" r="8"/>
+          <text data-left x="290" y="306" text-anchor="middle">12</text><text data-right x="530" y="306" text-anchor="middle">12</text>
+          <g class="grip" data-wall-grip transform="translate(650 200)" data-off><circle r="38"/><circle r="19"/><path d="M-6-6-12 0l6 6M6-6 12 0 6 6"/></g>
+        </svg>
+        <label class="wall-range" data-range hidden><span>Hall width</span><input type="range" min="16" max="28" step="1" value="20"/></label>
+      </>}
+      {chapter.id === 'spreadsheet' && <table class="cells">
+        <thead><tr aria-hidden="true"><td></td><td>A</td><td>B</td><td>C</td></tr></thead>
+        <tbody>
+          <tr class="typed"><td>2</td><th scope="row"><label for="span-cell">SPAN</label></th><td><input id="span-cell" type="text" inputmode="numeric" maxlength="2" value="24" autocomplete="off"/></td><td>M</td></tr>
+          <tr><td>3</td><th scope="row">RISE</th><td>5</td><td>M</td></tr>
+          <tr><td>4</td><th scope="row">LOAD</th><td>12</td><td>KN</td></tr>
+          <tr data-dependent><td>5</td><th scope="row">RAFTER</th><td data-rafter>{length(after.rafter)}</td><td>M</td></tr>
+          <tr data-dependent><td>6</td><th scope="row">TIE PULL</th><td data-tie>{force(after.tie)}</td><td>KN</td></tr>
+        </tbody>
+      </table>}
+      {chapter.id === 'fabrication' && <>
+        <svg class="bim" viewBox="0 0 600 240" role="img" aria-label="The model, with the left rafter marked R-01."><path class="solid" d={`M${cx} ${top}L${cx + x24} ${base}H${cx - x24}`}/><path class="picked" d={`M${cx - x24} ${base}L${cx} ${top}`}/><path class="size" d={`M${cx - x24} 226H${cx + x24}M${cx - x24} 219v14M${cx + x24} 219v14`}/><path class="flag" d="M192 161 150 96"/><rect x="66" y="62" width="100" height="36" rx="4"/><text x="116" y="87" text-anchor="middle">R-01</text><text x={cx} y="196" text-anchor="middle">24 m</text></svg>
+        <div class="timbers" role="group" aria-label="Choose a rafter for R-01">
+          {[before.rafter, after.rafter].map((l, k) => <button type="button" data-timber={k ? 'new' : 'old'} style={`--l:${(l / after.rafter * 100).toFixed(1)}%`} disabled><span>{length(l)} m</span></button>)}
+        </div>
+      </>}
+      {chapter.id === 'check' && <div class="thread" data-thread>
+        <p class="bubble them"><small>Architect</small>quick one! what’s the tie pull on the 24 m hall?</p>
+        <p class="bubble bot" data-draft><small>Assistant · simulated</small>The tie pulls <b>12.0 kN</b>. Happy to help with anything else!</p>
+        <p class="bubble you" data-reply><small>You</small>That’s the 20 m hall. We changed it, remember?</p>
+        <p class="bubble bot" data-fixed><small>Assistant · simulated</small>You’re right, I used the old drawing. At 24 m the tie pulls <b>14.4 kN</b>.</p>
+      </div>}
+    </div>
+
+    <footer class="bench-bar">
+      <p class="how" data-how>{scenes[i].how}</p>
+      <div class="actions">
+        <span class="moves" data-moves hidden><b>0</b> moves</span>
+        <button type="button" class="go" data-next-move hidden>Start</button>
+        {i === 5 && <button type="button" class="again" data-alt hidden>Looks fine, send it</button>}
+        <button type="button" class="again" data-redo hidden>Do it again</button>
+        <a class="next" href={'#' + (chapters[i+1]?.id ?? 'solution')}>{chapters[i+1]?.era ?? 'The bill'} <Icon name="arrow-right"/></a>
+      </div>
+    </footer>
+  </section>
+))}
+
+<section id="solution" class="bill" data-stop aria-labelledby="solution-name">
+  <div class="copy">
+    <p class="micro">The bill</p>
+    <h2 id="solution-name">The noticing <em>was you.</em></h2>
+    <p class="lead">Each tool took some of the redrawing off your hands. None of them knew which drawing you meant. The old roof pulls {force(before.tie)} kN and the new one pulls {force(after.tie)} kN. That’s <strong>20% more</strong>, from one small change.</p>
+    <Maths/>
+    <div class="actions"><a class="go" href="/writing/making-structures/">Making Structures <Icon name="arrow-right"/></a><a class="next" href="#start">Another change? ↑</a></div>
+  </div>
+  <div class="receipt">
+    <p class="receipt-head">One small change<br/><span>20 m to 24 m</span></p>
+    <table><caption class="sr">Your moves with each tool</caption><tbody>
+      {chapters.map((chapter, i) => <tr><th scope="row">{chapter.era}<small>{tools[i]}</small></th><td data-bill={chapter.id}>{['5 moves','3 moves','1 move','1 move','1 move','2 moves'][i]}</td></tr>)}
+      <tr class="total"><th scope="row">Spotting the old number</th><td data-bill-notice>You</td></tr>
+    </tbody></table>
+    <p class="receipt-note">Counts are for this toy roof. Real jobs took longer, and still do.</p>
+    <p class="receipt-foot">Thank you. Please change again.</p>
+  </div>
+</section>

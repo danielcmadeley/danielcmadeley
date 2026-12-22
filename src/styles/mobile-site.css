@@ -57,3 +57,6 @@
 }
 @keyframes site-index-in { from { translate: -100% 0; } }
 @keyframes site-index-out { to { translate: -100% 0; } }
+@media (max-width: 759px), (max-width: 899px) and (max-height: 500px) {
+  .fb-index:not([data-index-mode="history"]) .fb-index-elsewhere { display: none; }
+}

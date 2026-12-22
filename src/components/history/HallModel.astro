@@ -1,0 +1,13 @@
+---
+const { clear = false } = Astro.props;
+const base = '/field-book/history/' + (clear ? 'ending' : 'start');
+---
+<div class="history-cover-art">
+  <img src={`${base}-1200.webp`} srcset={`${base}-1200.webp 1200w, ${base}-2000.webp 2000w`}
+    sizes="(max-width: 759px) 160vw, 100vw" width="2752" height="1536"
+    fetchpriority={clear ? 'auto' : 'high'} loading={clear ? 'lazy' : 'eager'}
+    alt={clear ? 'The plank passes through the open middle of the revised model hall.' : 'A little robot carrying a long plank bumps into a red post in the middle of the model hall.'}/>
+  {!clear && <svg class="hall-circle" viewBox="0 0 512 286" aria-hidden="true">
+    <path pathLength="1" d="M388 129C343 97 329 169 340 236S390 272 394 203S373 104 350 135"/>
+  </svg>}
+</div>

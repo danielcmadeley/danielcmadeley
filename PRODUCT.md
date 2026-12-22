@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-`danielcmadeley.com` is Daniel Madeley's personal portfolio and technical writing site. A successful visit can mean finding relevant work, understanding Daniel's contribution, making contact, or finding an article worth reading or following through RSS.
+`danielcmadeley.com` opens with an illustrated history of computational design in architecture, engineering and construction, told as a house the reader drops a number through. Daniel Madeley’s profile and original Field Book portfolio live on About. A successful visit can mean finding relevant work, understanding Daniel's contribution, making contact, or finding an article worth reading or following through RSS.
 
 ## Positioning
 

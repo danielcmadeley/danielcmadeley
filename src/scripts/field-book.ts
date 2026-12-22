@@ -6,15 +6,6 @@ import { setupActToys } from './fb/act';
 // otherwise the scroll film (./fb/film.ts) is loaded as a separate same-origin chunk.
 
 export function setupFieldBook() {
-  // Old village bookmarks (/?place=… or /?time=…) now belong to /village/.
-  const legacy = new URLSearchParams(location.search);
-  if (legacy.has('place') || legacy.has('time')) {
-    const forward = new URLSearchParams();
-    for (const key of ['place', 'time']) { const v = legacy.get(key); if (v) forward.set(key, v); }
-    location.replace(`/village/?${forward.toString().replace(/%3A/gi, ':')}`); // the village reads time=HH:MM literally
-    return;
-  }
-
   // The act's toys are controls, not motion: they work on every tier.
   setupActToys();
 
